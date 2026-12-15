@@ -2,10 +2,9 @@
 name: Deploy Flutter Web to GitHub Pages
 
 # WHEN does this run?
+# Manual-only now that the live site is hosted on Vercel.
 on:
-  push:
-    branches: [main]      # every time you push to main
-  workflow_dispatch:      # also lets you run it manually with a button
+  workflow_dispatch:      # run manually if you ever publish to GitHub Pages again
 
 # Permissions GitHub needs to publish your site
 permissions:
@@ -148,50 +147,6 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-
-      # Post-deploy health check: confirms the public forum can still be read
-      # and that the reply_to_name column exists on pakikiramay_replies.
-      - name: Post-deploy database health check
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: |
-          base="${SUPABASE_URL%/}/rest/v1"
-
-          echo "Checking forum read access (pakikiramay_messages)..."
-          messages_resp=$(curl --silent --show-error --fail-with-body \
-            --retry 3 --retry-delay 5 --max-time 30 \
-            "${base}/pakikiramay_messages?select=id,name,message,approved,created_at&limit=1" \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
-            -H "Accept-Profile: public")
-
-          case "$messages_resp" in
-            \[*\]) echo "pakikiramay_messages is readable." ;;
-            *)
-              echo "::error::Health check failed: pakikiramay_messages returned unexpected response: ${messages_resp}"
-              exit 1
-              ;;
-          esac
-
-          echo "Checking pakikiramay_replies.reply_to_name column..."
-          replies_resp=$(curl --silent --show-error --fail-with-body \
-            --retry 3 --retry-delay 5 --max-time 30 \
-            "${base}/pakikiramay_replies?select=id,post_id,author_name,message,reply_to_name,created_at&limit=1" \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
-            -H "Accept-Profile: public")
-
-          case "$replies_resp" in
-            \[*\]) echo "pakikiramay_replies.reply_to_name exists and is readable." ;;
-            *)
-              echo "::error::Health check failed: pakikiramay_replies.reply_to_name check returned: ${replies_resp}"
-              exit 1
-              ;;
-          esac
-
-          echo "Post-deploy health check passed."
-
 
       # Post-deploy health check: confirms the public forum can still be read
       # and that the reply_to_name column exists on pakikiramay_replies.

@@ -6,6 +6,10 @@
 name: Apply database migrations
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
   workflow_dispatch:
 
 permissions:

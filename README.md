@@ -6,7 +6,8 @@ Flutter memorial app for Lola Anita.
 
 Credentials are never stored in code — they are read at build time.
 
-- **Live site (GitHub Pages):** repo **Settings → Secrets and variables → Actions** → add:
+- **Live site (Vercel):** import this GitHub repository in Vercel (`vercel.json` + `scripts/vercel-build.sh` handle the Flutter web build automatically, including on private repos). Optionally set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Vercel **Project Settings → Environment Variables**.
+- **GitHub Actions (database migrations & manual GitHub Pages deploy):** repo **Settings → Secrets and variables → Actions** → add:
   - `SUPABASE_URL` — project URL (`https://mpvkblyvfizjiatsrkck.supabase.co`).
   - `SUPABASE_PUBLISHABLE_KEY` — the **publishable** key (`sb_publishable_...`) from Supabase **Settings → API Keys**.
   - `SUPABASE_DB_URL` — the **Session pooler** Postgres URI (`postgresql://postgres.mpvkblyvfizjiatsrkck:PASSWORD@aws-0-....pooler.supabase.com:5432/postgres`) from Supabase **Connect → Connection string → URI → Session pooler**. Used only by GitHub Actions to run database migrations; never baked into the web app.
