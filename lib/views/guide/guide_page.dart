@@ -213,7 +213,14 @@ class _GuidePageState extends State<GuidePage> {
 
   @override
   void dispose() {
-    _guideController?.isGuideOpen = false;
+    final controller = _guideController;
+    if (controller != null &&
+        (controller.isGuideOpen || controller.inputLocked)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controller.isGuideOpen = false;
+        controller.unlockInput();
+      });
+    }
     super.dispose();
   }
 

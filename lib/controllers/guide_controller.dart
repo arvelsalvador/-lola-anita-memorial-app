@@ -52,6 +52,7 @@ class GuideController extends ChangeNotifier {
   bool get inputLocked => _inputLocked;
 
   set isGuideOpen(bool value) {
+    if (_disposed) return;
     if (_isGuideOpen != value) {
       _isGuideOpen = value;
       if (value) {
@@ -171,9 +172,6 @@ class GuideController extends ChangeNotifier {
     final startGuide = onStartGuide;
     if (startGuide == null) return;
 
-    // Lock at the very start of the delay, before any guide timer runs.
-    lockInput();
-
     _autoStartTimer = Timer(const Duration(milliseconds: 1500), () {
       _autoStartTimer = null;
       try {
@@ -181,8 +179,6 @@ class GuideController extends ChangeNotifier {
           unlockInput();
           return;
         }
-        // The guide is already visible (for example a manual replay):
-        // keep the lock on; the finish path releases it.
         if (_isGuideOpen) return;
         if (!_guideEnabled || _seenGuides.contains(tabId)) {
           unlockInput();
