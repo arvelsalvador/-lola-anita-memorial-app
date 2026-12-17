@@ -1044,6 +1044,8 @@ class ForumController extends ChangeNotifier {
       _deviceId = await ReactionIdentity.deviceId();
       if (_disposed) return;
       final channel = client.channel('pakikiramay-feed');
+      _channel = channel;
+      var channelDone = false;
       channel
           .onPostgresChanges(
             event: PostgresChangeEvent.insert,
@@ -1133,7 +1135,10 @@ class ForumController extends ChangeNotifier {
             },
           )
           .subscribe((status, error) {
-        if (_disposed) return;
+        // Guard against re-entrant `closed` callbacks triggered by
+        // `client.removeChannel(channel)` — without this, a failed WebSocket
+        // recurses infinitely and overflows the call stack.
+        if (_disposed || channelDone || !identical(_channel, channel)) return;
         _realtimeConnected = status == RealtimeSubscribeStatus.subscribed;
         if (_realtimeConnected) {
           _remoteConnected = true;
@@ -1148,11 +1153,14 @@ class ForumController extends ChangeNotifier {
         } else if (status == RealtimeSubscribeStatus.channelError ||
             status == RealtimeSubscribeStatus.timedOut ||
             status == RealtimeSubscribeStatus.closed) {
+          channelDone = true;
           _realtimeDropped = true;
-          if (identical(_channel, channel)) {
-            _channel = null;
+          _channel = null;
+          if (status != RealtimeSubscribeStatus.closed) {
+            Future<void>.microtask(() {
+              unawaited(client.removeChannel(channel).catchError((_) => ''));
+            });
           }
-          unawaited(client.removeChannel(channel).catchError((_) => ''));
           _scheduleReconnect();
         }
         if (error != null) {
@@ -1160,9 +1168,9 @@ class ForumController extends ChangeNotifier {
         }
         notifyListeners();
       });
-      _channel = channel;
     } catch (e) {
       debugPrint('ForumController.subscribeRealtime skipped: $e');
+      _channel = null;
       _realtimeConnected = false;
       _scheduleReconnect();
       if (!_disposed) notifyListeners();
