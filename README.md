@@ -7,12 +7,12 @@ Flutter memorial app for Lola Anita.
 Credentials are never stored in code — they are read at build time.
 
 - **Live site (Vercel):** import this GitHub repository in Vercel (`vercel.json` + `scripts/vercel-build.sh` handle the Flutter web build automatically, including on private repos). Optionally set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Vercel **Project Settings → Environment Variables**.
-- **GitHub Actions (database migrations & manual GitHub Pages deploy):** repo **Settings → Secrets and variables → Actions** → add:
+- **GitHub Actions (database migrations & keep-alive):** repo **Settings → Secrets and variables → Actions** → add:
   - `SUPABASE_URL` — project URL (`https://mpvkblyvfizjiatsrkck.supabase.co`).
   - `SUPABASE_PUBLISHABLE_KEY` — the **publishable** key (`sb_publishable_...`) from Supabase **Settings → API Keys**.
   - `SUPABASE_DB_URL` — the **Session pooler** Postgres URI (`postgresql://postgres.mpvkblyvfizjiatsrkck:PASSWORD@aws-0-....pooler.supabase.com:5432/postgres`) from Supabase **Connect → Connection string → URI → Session pooler**. Used only by GitHub Actions to run database migrations; never baked into the web app.
 
-  The workflow in `.github/workflows/deploy.yml` applies pending database migrations, bakes `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` into the web build, deploys to GitHub Pages, and runs a post-deploy health check. If any secret is missing or a migration fails, the deploy stops.
+  The workflow in `.github/workflows/database.yml` applies pending database migrations and runs a database health check, and `.github/workflows/keep-alive.yml` keeps the free Supabase project awake.
 - **VS Code:** copy `env.example.json` to `env.json`, fill in the two values, then pick the **"nita (Windows + Supabase)"** launch config. `env.json` is git-ignored.
 - **Terminal:**
   ```
@@ -28,7 +28,7 @@ Database changes are tracked as versioned SQL files in `supabase/migrations/` (l
 
 - **Before the first migration (and before risky schema changes):** export a data backup using `supabase/data_export.sql` in the Supabase SQL Editor (see **Backups** below).
 - **One-time baseline / manual database-only run:** open **Actions → Apply database migrations → Run workflow** (`.github/workflows/database.yml`). This runs `supabase db push --db-url "$SUPABASE_DB_URL"` and verifies live database health without rebuilding the web app.
-- **Automatic on deploy:** every push to `main` runs the `database` job in `.github/workflows/deploy.yml` before `build`. If a migration fails, the web build and GitHub Pages deploy do not run.
+- **Automatic on migration changes:** every push to `main` that changes `supabase/migrations/**` automatically runs `.github/workflows/database.yml`.
 - **Adding a future migration:**
   1. Create a new SQL file in `supabase/migrations/` named with a UTC timestamp prefix, e.g. `supabase/migrations/20261115120000_short_description.sql`.
   2. Keep changes additive (`add column if not exists`, `create or replace function`, etc.) so existing open browser tabs keep working.

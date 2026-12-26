@@ -31,3 +31,10 @@ if [ -n "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
 fi
 
 flutter "${BUILD_ARGS[@]}"
+
+# Resolve Open Graph / Twitter URLs to the live Vercel domain at build time.
+SITE_HOST="${VERCEL_PROJECT_PRODUCTION_URL:-${VERCEL_URL:-}}"
+if [ -n "${SITE_HOST}" ] && [ -f "build/web/index.html" ]; then
+  SITE_URL="https://${SITE_HOST}"
+  sed -i "s|content=\"/\"|content=\"${SITE_URL}/\"|g; s|content=\"/og-image.jpg\"|content=\"${SITE_URL}/og-image.jpg\"|g" build/web/index.html
+fi
