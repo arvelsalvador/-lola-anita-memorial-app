@@ -35,6 +35,8 @@ class _DefaultRepo extends VisitorRepository {
 class _VisitorGateFormState extends State<VisitorGateForm> {
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _addressFocus = FocusNode();
   bool _sending = false;
   bool _submitted = false;
 
@@ -49,6 +51,8 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
   void dispose() {
     _nameController.dispose();
     _addressController.dispose();
+    _nameFocus.dispose();
+    _addressFocus.dispose();
     super.dispose();
   }
 
@@ -170,6 +174,7 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
           const SizedBox(height: 20),
           _GateField(
             controller: _nameController,
+            focusNode: _nameFocus,
             label: lang.t('visitor_name_label'),
             hint: lang.t('visitor_name_hint'),
             prefixIcon: Icons.person_outline,
@@ -178,10 +183,13 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
               final key => lang.t(key),
             },
             textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            onSubmitted: (_) => _addressFocus.requestFocus(),
           ),
           const SizedBox(height: 14),
           _GateField(
             controller: _addressController,
+            focusNode: _addressFocus,
             label: lang.t('visitor_address_label'),
             hint: lang.t('visitor_address_hint'),
             prefixIcon: Icons.location_on_outlined,
@@ -193,6 +201,8 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
               final key => lang.t(key),
             },
             textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
           ),
           if (!isValid &&
               (_submitted ||
@@ -262,18 +272,24 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
 
 class _GateField extends StatelessWidget {
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final String label;
   final String hint;
   final IconData prefixIcon;
   final String? error;
   final TextCapitalization textCapitalization;
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onSubmitted;
 
   const _GateField({
     required this.controller,
+    this.focusNode,
     required this.label,
     required this.hint,
     required this.prefixIcon,
     required this.textCapitalization,
+    this.textInputAction = TextInputAction.next,
+    this.onSubmitted,
     this.error,
   });
 
@@ -298,7 +314,10 @@ class _GateField extends StatelessWidget {
         const SizedBox(height: 6),
         TextField(
           controller: controller,
+          focusNode: focusNode,
           textCapitalization: textCapitalization,
+          textInputAction: textInputAction,
+          onSubmitted: onSubmitted,
           style: const TextStyle(
             fontFamily: 'Inter',
             fontSize: 14,

@@ -10,6 +10,21 @@ class _AboutDeveloperPage extends StatelessWidget {
   /// Opens the Family tab in the bottom nav (provided by Home).
   final VoidCallback? onViewFamily;
 
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.watch<LanguageProvider>();
+    return _DetailScaffold(
+      title: lang.t('settings_about_dev_title'),
+      child: _AboutDeveloperContent(onViewFamily: onViewFamily),
+    );
+  }
+}
+
+class _AboutDeveloperContent extends StatelessWidget {
+  const _AboutDeveloperContent({this.onViewFamily});
+
+  final VoidCallback? onViewFamily;
+
   static const _photo = 'assets/images/family_dp/arvel.jpg';
 
   /// Closes Settings entirely, then jumps to the real Family tab —
@@ -22,10 +37,8 @@ class _AboutDeveloperPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    return _DetailScaffold(
-      title: lang.t('settings_about_dev_title'),
-      child: Column(
-        children: [
+    return Column(
+      children: [
           OrnamentalCard(
             radius: 12,
             borderColor: AppColors.rose,
@@ -233,7 +246,6 @@ class _AboutDeveloperPage extends StatelessWidget {
             ),
           ),
         ],
-      ),
     );
   }
 }

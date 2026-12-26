@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 
 /// Bottom sheet listing who tapped the heart on a post or reply.
 ///
@@ -17,9 +18,10 @@ class LikersSheet extends StatefulWidget {
     BuildContext context, {
     required Future<List<String>> Function() loadNames,
   }) {
-    return showModalBottomSheet(
+    return Responsive.showAdaptiveModal<void>(
       context: context,
-      backgroundColor: Colors.transparent,
+      desktopMaxWidth: 420,
+      transparentSheet: true,
       builder: (_) => LikersSheet(loadNames: loadNames),
     );
   }
@@ -59,32 +61,36 @@ class _LikersSheetState extends State<LikersSheet> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
 
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.6,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: isDesktop
+            ? BorderRadius.circular(20)
+            : const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: EdgeInsets.fromLTRB(20, isDesktop ? 18 : 12, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.sandBorder,
-                  borderRadius: BorderRadius.circular(2),
+            if (!isDesktop)
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.sandBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
             Row(
               children: [
                 const Icon(

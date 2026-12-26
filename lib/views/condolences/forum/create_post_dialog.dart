@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:nita/controllers/forum_controller.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/data/security/spam_guard.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
 
@@ -15,10 +16,11 @@ class CreatePostDialog extends StatefulWidget {
   const CreatePostDialog({super.key, required this.controller});
 
   static Future<void> show(BuildContext context, {required ForumController controller}) {
-    return showModalBottomSheet(
+    return Responsive.showAdaptiveModal<void>(
       context: context,
+      desktopMaxWidth: 520,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      transparentSheet: true,
       builder: (_) => CreatePostDialog(controller: controller),
     );
   }
@@ -152,6 +154,7 @@ class _CreatePostDialogState extends State<CreatePostDialog> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -159,29 +162,32 @@ class _CreatePostDialogState extends State<CreatePostDialog> {
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
       padding: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: isDesktop
+            ? BorderRadius.circular(20)
+            : const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, isDesktop ? 18 : 12, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Drag bar
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.sandBorder,
-                    borderRadius: BorderRadius.circular(2),
+              // Drag bar (mobile/tablet sheet only)
+              if (!isDesktop)
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.sandBorder,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
 
               // Title Header
               Row(

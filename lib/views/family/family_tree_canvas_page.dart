@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/display_utils.dart';
@@ -58,6 +59,24 @@ class _FamilyTreeCanvasPageState extends State<FamilyTreeCanvasPage> {
   void initState() {
     super.initState();
     _buildLayout();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _centerCanvas();
+    });
+  }
+
+  void _centerCanvas() {
+    final size = MediaQuery.sizeOf(context);
+    final availableHeight = size.height - kToolbarHeight - 100;
+    final fitScale = ((size.width - 48) / _canvasSize.width).clamp(0.55, 1.0);
+    final dx = (size.width - _canvasSize.width * fitScale) / 2;
+    final dy = ((availableHeight - _canvasSize.height * fitScale) / 2).clamp(
+      16.0,
+      double.infinity,
+    );
+    _transform.value = Matrix4.identity()
+      ..translateByDouble(dx, dy, 0, 1)
+      ..scaleByDouble(fitScale, fitScale, fitScale, 1);
   }
 
   @override
@@ -293,82 +312,108 @@ class _FamilyTreeCanvasPageState extends State<FamilyTreeCanvasPage> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.cream,
-      appBar: AppBar(
-        backgroundColor: AppColors.cream,
-        elevation: 0,
-        foregroundColor: AppColors.warmDark,
-        title: Text(
-          lang.t('family_name'),
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w700,
-            color: AppColors.warmDark,
-          ),
-        ),
-      ),
-      body: Stack(
-        children: [
-          Listener(
-            onPointerSignal: (event) {
-              if (event is PointerScrollEvent &&
-                  HardwareKeyboard.instance.isControlPressed) {
-                final zoomIn = event.scrollDelta.dy < 0;
-                _zoomBy(zoomIn ? 1.1 : 0.9, focalPoint: event.localPosition);
-              }
-            },
-            child: InteractiveViewer(
-              transformationController: _transform,
-              minScale: 0.4,
-              maxScale: 2.5,
-              boundaryMargin: const EdgeInsets.all(200),
-              child: SizedBox(
-                width: _canvasSize.width,
-                height: _canvasSize.height,
-                child: Stack(
-                  children: [
-                    CustomPaint(
-                      size: _canvasSize,
-                      painter: _TreeEdgePainter(_edges),
-                    ),
-                    CustomPaint(
-                      size: _canvasSize,
-                      painter: _SiblingEdgePainter(_siblingEdges),
-                    ),
-                    for (final node in _nodes)
-                      Positioned(
-                        left: node.rect.left,
-                        top: node.rect.top,
-                        width: node.rect.width,
-                        height: node.rect.height,
-                        child: _TreeNodeCard(
-                          member: node.member,
-                          isRoot: node.isRoot,
-                        ),
-                      ),
-                  ],
-                ),
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).pop(),
+        const SingleActivator(LogicalKeyboardKey.equal): () => _zoomBy(1.2),
+        const SingleActivator(LogicalKeyboardKey.add): () => _zoomBy(1.2),
+        const SingleActivator(LogicalKeyboardKey.minus): () => _zoomBy(0.85),
+        const SingleActivator(LogicalKeyboardKey.digit0): _centerCanvas,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: AppColors.cream,
+          appBar: AppBar(
+            backgroundColor: AppColors.cream,
+            elevation: 0,
+            foregroundColor: AppColors.warmDark,
+            title: Text(
+              lang.t('family_name'),
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontWeight: FontWeight.w700,
+                color: AppColors.warmDark,
               ),
             ),
           ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 70,
-            child: _HintBanner(text: lang.t('family_tree_tap_hint')),
+          body: Stack(
+            children: [
+              Listener(
+                onPointerSignal: (event) {
+                  if (event is PointerScrollEvent &&
+                      HardwareKeyboard.instance.isControlPressed) {
+                    final zoomIn = event.scrollDelta.dy < 0;
+                    _zoomBy(zoomIn ? 1.1 : 0.9, focalPoint: event.localPosition);
+                  }
+                },
+                child: InteractiveViewer(
+                  transformationController: _transform,
+                  minScale: 0.4,
+                  maxScale: 2.5,
+                  boundaryMargin: const EdgeInsets.all(200),
+                  child: SizedBox(
+                    width: _canvasSize.width,
+                    height: _canvasSize.height,
+                    child: Stack(
+                      children: [
+                        CustomPaint(
+                          size: _canvasSize,
+                          painter: _TreeEdgePainter(_edges),
+                        ),
+                        CustomPaint(
+                          size: _canvasSize,
+                          painter: _SiblingEdgePainter(_siblingEdges),
+                        ),
+                        for (final node in _nodes)
+                          Positioned(
+                            left: node.rect.left,
+                            top: node.rect.top,
+                            width: node.rect.width,
+                            height: node.rect.height,
+                            child: _TreeNodeCard(
+                              member: node.member,
+                              isRoot: node.isRoot,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: isDesktop ? 20 : 70,
+                child: Align(
+                  alignment: isDesktop
+                      ? Alignment.bottomLeft
+                      : Alignment.bottomCenter,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: isDesktop ? 420 : double.infinity,
+                    ),
+                    child: _HintBanner(text: lang.t('family_tree_tap_hint')),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: isDesktop ? null : 16,
+                right: isDesktop ? 24 : 16,
+                bottom: isDesktop ? 20 : 16,
+                child: _ZoomControls(
+                  compact: isDesktop,
+                  onZoomOut: () => _zoomBy(0.8),
+                  onReset: _centerCanvas,
+                  onZoomIn: () => _zoomBy(1.25),
+                ),
+              ),
+            ],
           ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 16,
-            child: _ZoomControls(
-              onZoomOut: () => _zoomBy(0.8),
-              onZoomIn: () => _zoomBy(1.25),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -453,28 +498,33 @@ class _TreeNodeCard extends StatelessWidget {
     final initials = DisplayUtils.initialsOf(member.name);
     final avatarSize = isRoot ? 56.0 : 44.0;
 
-    return GestureDetector(
-      onTap: () => showMemberDetailSheet(context, member),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: isRoot ? 16 : 10,
-          vertical: isRoot ? 14 : 10,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: AppColors.gold.withValues(alpha: isRoot ? 0.5 : 0.25),
-            width: isRoot ? 1.4 : 1,
+    return HoverBuilder(
+      builder: (context, hovered) => GestureDetector(
+        onTap: () => showMemberDetailSheet(context, member),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: isRoot ? 16 : 10,
+            vertical: isRoot ? 14 : 10,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+          decoration: BoxDecoration(
+            color: AppColors.paper,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.gold.withValues(
+                alpha: hovered ? 0.85 : (isRoot ? 0.5 : 0.25),
+              ),
+              width: isRoot || hovered ? 1.4 : 1,
             ),
-          ],
-        ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.warmDark.withValues(
+                  alpha: hovered ? 0.14 : 0.08,
+                ),
+                blurRadius: hovered ? 14 : 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
@@ -549,6 +599,7 @@ class _TreeNodeCard extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -590,33 +641,51 @@ class _HintBanner extends StatelessWidget {
 
 class _ZoomControls extends StatelessWidget {
   final VoidCallback onZoomOut;
+  final VoidCallback onReset;
   final VoidCallback onZoomIn;
-  const _ZoomControls({required this.onZoomOut, required this.onZoomIn});
+  final bool compact;
+  const _ZoomControls({
+    required this.onZoomOut,
+    required this.onReset,
+    required this.onZoomIn,
+    this.compact = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.paper,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.25)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: AppColors.warmDark.withValues(alpha: 0.10),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Row(
+        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
         children: [
           IconButton(
+            tooltip: 'Zoom out (-)',
             icon: const Icon(Icons.remove_rounded),
             color: AppColors.warmDark,
             onPressed: onZoomOut,
           ),
-          const Expanded(child: SizedBox()),
+          if (!compact) const Expanded(child: SizedBox()),
           IconButton(
+            tooltip: 'Reset view (0)',
+            icon: const Icon(Icons.center_focus_strong_rounded, size: 20),
+            color: AppColors.warmMid,
+            onPressed: onReset,
+          ),
+          if (!compact) const Expanded(child: SizedBox()),
+          IconButton(
+            tooltip: 'Zoom in (+)',
             icon: const Icon(Icons.add_rounded),
             color: AppColors.warmDark,
             onPressed: onZoomIn,

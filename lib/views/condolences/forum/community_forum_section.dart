@@ -37,11 +37,8 @@ class _CommunityForumSectionState extends State<CommunityForumSection>
     with WidgetsBindingObserver {
   static const int _pageSize = 20;
   int _visibleCount = _pageSize;
-  final Set<String> _seenIds = {};
   int? _prevTotal;
   bool _disposed = false;
-  // Ids that arrived live since the last pass — only these animate in.
-  final Set<String> _newArrivals = {};
 
   // Identity memoization: one built ForumPostCard per post id. A card
   // widget is rebuilt only when its post instance changed (the
@@ -83,8 +80,6 @@ class _CommunityForumSectionState extends State<CommunityForumSection>
       widget.forumController.addListener(_onControllerChanged);
       unawaited(widget.forumController.startOnline());
       _cardCache.clear();
-      _newArrivals.clear();
-      _seenIds.clear();
       _prevTotal = null;
     }
   }
@@ -111,18 +106,7 @@ class _CommunityForumSectionState extends State<CommunityForumSection>
     if (_visibleCount > posts.length) {
       _visibleCount = posts.length;
     }
-    // Animate only live arrivals, never the initial load: the first
-    // pass marks everything seen with no animation, so 100 cached posts
-    // cost zero AnimationControllers. Deleted ids are pruned so both
-    // stay bounded.
-    final bool wasFirstBuild = _seenIds.isEmpty;
     final currentIds = posts.map((p) => p.id).toSet();
-    if (!wasFirstBuild) {
-      _newArrivals.addAll(currentIds.difference(_seenIds));
-    }
-    _newArrivals.retainAll(currentIds);
-    _seenIds.retainAll(currentIds);
-    _seenIds.addAll(currentIds);
     _cardCache.removeWhere((id, _) => !currentIds.contains(id));
     setState(() {});
   }
@@ -152,7 +136,7 @@ class _CommunityForumSectionState extends State<CommunityForumSection>
         cached.canEdit == canEdit &&
         cached.replySig == replySig.toString() &&
         cached.actionsKey == actionsKey) {
-      return _wrapIfNew(cached.widget, post.id);
+      return cached.widget;
     }
     final card = RepaintBoundary(
       child: ForumPostCard(
@@ -213,15 +197,7 @@ class _CommunityForumSectionState extends State<CommunityForumSection>
       replySig: replySig.toString(),
       actionsKey: actionsKey,
     );
-    return _wrapIfNew(card, post.id);
-  }
-
-  Widget _wrapIfNew(Widget card, String id) {
-    if (!_newArrivals.contains(id)) return card;
-    return _LiveInsertWrapper(
-      key: ValueKey('anim-$id'),
-      child: card,
-    );
+    return card;
   }
 
   @override
@@ -411,52 +387,6 @@ class _CachedCard {
     required this.replySig,
     this.actionsKey,
   });
-}
-
-/// Fades + slides a newly inserted card in so live arrivals don't jolt.
-class _LiveInsertWrapper extends StatefulWidget {
-  final Widget child;
-
-  const _LiveInsertWrapper({super.key, required this.child});
-
-  @override
-  State<_LiveInsertWrapper> createState() => _LiveInsertWrapperState();
-}
-
-class _LiveInsertWrapperState extends State<_LiveInsertWrapper>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _opacity;
-  late final Animation<Offset> _slide;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 350),
-    );
-    _opacity = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.06),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
-    _ctrl.forward();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _opacity,
-      child: SlideTransition(position: _slide, child: widget.child),
-    );
-  }
 }
 
 /// Compact pill showing offline status when viewing cached posts.

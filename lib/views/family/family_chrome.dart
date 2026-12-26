@@ -129,7 +129,8 @@ class FamilySummaryCard extends StatelessWidget {
 }
 
 /// Small footer note card at the bottom of the page, matching the
-/// screenshot's "connect family to memories" strip.
+/// screenshot's "connect family to memories" strip. Tapping opens the
+/// interactive pinch-zoom family tree canvas.
 class FamilyFooterNote extends StatelessWidget {
   const FamilyFooterNote({super.key});
 
@@ -137,45 +138,59 @@ class FamilyFooterNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
 
-    return OrnamentalCard(
-      radius: 12,
-      borderColor: AppColors.gold,
-      borderAlpha: 0.12,
-      borderWidth: 0.7,
-      shadowOpacity: 0.025,
-      shadowBlur: 6,
-      shadowOffset: const Offset(0, 2),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.insights_outlined,
-            size: 17,
-            color: AppColors.roseDeep,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              _familyText(
-                lang,
-                'family_footer_note',
-                'Ang mga miyembro ng pamilya ay maaaring ikonekta sa mga alaala.',
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.homeContent.copyWith(
-                fontSize: 11,
-                color: AppColors.muted,
-              ),
+    return HoverBuilder(
+      builder: (context, hovered) => Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          mouseCursor: SystemMouseCursors.click,
+          onTap: () {
+            Navigator.of(context).push(fadeRoute(const FamilyTreeCanvasPage()));
+          },
+          child: OrnamentalCard(
+            radius: 12,
+            borderColor: AppColors.gold,
+            borderAlpha: hovered ? 0.45 : 0.12,
+            borderWidth: hovered ? 1.0 : 0.7,
+            shadowOpacity: hovered ? 0.06 : 0.025,
+            shadowBlur: hovered ? 10 : 6,
+            shadowOffset: const Offset(0, 2),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.insights_outlined,
+                  size: 17,
+                  color: AppColors.roseDeep,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _familyText(
+                      lang,
+                      'family_footer_note',
+                      'Ang mga miyembro ng pamilya ay maaaring ikonekta sa mga alaala.',
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.homeContent.copyWith(
+                      fontSize: 11,
+                      color: hovered ? AppColors.textDark : AppColors.muted,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 17,
+                  color: hovered ? AppColors.roseDeep : AppColors.muted,
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 6),
-          const Icon(
-            Icons.chevron_right_rounded,
-            size: 17,
-            color: AppColors.muted,
-          ),
-        ],
+        ),
       ),
     );
   }

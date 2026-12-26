@@ -109,108 +109,170 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
   Widget _heroCard(LanguageProvider lang) {
     if (widget.images.isEmpty) return const SizedBox.shrink();
     final item = widget.images[_heroIndex % widget.images.length];
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = isDesktop ? 32.0 : 16.0;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 8),
       child: Semantics(
         button: true,
         label: lang.t('gallery_highlights'),
         child: KeyedSubtree(
           key: widget.surfaceKey,
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
+          child: HoverBuilder(
+            builder: (context, hovered) => Material(
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(18),
-              onTap: () {
-                final shuffled = List<GalleryImageItem>.of(widget.images)
-                  ..shuffle();
-                Navigator.of(context).push(
-                  fadeRoute(
-                    HighlightSlideshow(
-                      images: shuffled,
-                      galleryController: widget.galleryController,
-                    ),
-                  ),
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.paper,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.sandBorder, width: 1),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: 100,
-                      child: Row(
-                        children: [
-                          _heroPhotoStack(item),
-                          const SizedBox(width: 18),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  lang.t('gallery_highlights_title'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.copper,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: const BoxDecoration(
-                              color: AppColors.copper,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.chevron_right_rounded,
-                              color: AppColors.paper,
-                              size: 22,
-                            ),
-                          ),
-                        ],
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                mouseCursor: SystemMouseCursors.click,
+                onTap: () {
+                  final shuffled = List<GalleryImageItem>.of(widget.images)
+                    ..shuffle();
+                  Navigator.of(context).push(
+                    fadeRoute(
+                      HighlightSlideshow(
+                        images: shuffled,
+                        galleryController: widget.galleryController,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    // Explicit affordance: the card is the "play all"
-                    // entry point, so name the action instead of relying
-                    // on the play badge and chevron alone.
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        const Icon(
-                          Icons.play_circle_outline_rounded,
-                          size: 15,
-                          color: AppColors.copper,
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.all(isDesktop ? 18 : 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.paper,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: hovered
+                          ? AppColors.gold.withValues(alpha: 0.7)
+                          : AppColors.sandBorder,
+                      width: hovered ? 1.2 : 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.warmDark.withValues(
+                          alpha: hovered ? 0.10 : 0.04,
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          lang.t('gallery_tap_to_play'),
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.copper,
-                            letterSpacing: 0.1,
-                          ),
+                        blurRadius: hovered ? 18 : 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: 100,
+                        child: Row(
+                          children: [
+                            _heroPhotoStack(item),
+                            SizedBox(width: isDesktop ? 24 : 18),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    lang.t('gallery_highlights_title'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: isDesktop ? 15 : 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.copper,
+                                    ),
+                                  ),
+                                  if (isDesktop) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      '${widget.images.length} ${lang.t('gallery_photos')}',
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        color: AppColors.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            if (isDesktop)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.copper,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.play_arrow_rounded,
+                                      color: AppColors.paper,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      lang.t('gallery_tap_to_play'),
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.paper,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.copper,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: AppColors.paper,
+                                  size: 22,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (!isDesktop) ...[
+                        const SizedBox(height: 10),
+                        // Explicit affordance: the card is the "play all"
+                        // entry point, so name the action instead of relying
+                        // on the play badge and chevron alone.
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            const Icon(
+                              Icons.play_circle_outline_rounded,
+                              size: 15,
+                              color: AppColors.copper,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              lang.t('gallery_tap_to_play'),
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.copper,
+                                letterSpacing: 0.1,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -256,14 +318,11 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
           Positioned(
             right: 0,
             top: 0,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 600),
-              child: _stackPhoto(
-                frontItem,
-                key: ValueKey(_heroIndex),
-                size: 96,
-                showPlay: true,
-              ),
+            child: _stackPhoto(
+              frontItem,
+              key: ValueKey(_heroIndex),
+              size: 96,
+              showPlay: true,
             ),
           ),
         ],

@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/display_utils.dart';
@@ -219,6 +221,9 @@ class _WordsPageState extends State<WordsPage> {
               .where((q) => q.group == _filter)
               .toList(growable: false);
 
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = Responsive.horizontalPadding(context);
+
     return CustomScrollView(
       controller: widget.controller,
       primary: false,
@@ -226,7 +231,7 @@ class _WordsPageState extends State<WordsPage> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+            padding: EdgeInsets.fromLTRB(hPad, isDesktop ? 28 : 24, hPad, 0),
             child: Column(
               children: [
                 // ── Title (shared Family page header design) ─────────
@@ -253,52 +258,95 @@ class _WordsPageState extends State<WordsPage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: isDesktop ? 22 : 16),
               ],
             ),
           ),
         ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              // ── Featured card (only on "Lahat") ──────────────────────
-              if (_filter == null) ...[
-                RevealOnAppear(
-                  id: 'words-featured',
-                  index: 2,
-                  floatUp: true,
-                  child: _FeaturedQuoteCard(quote: data.featuredQuote),
-                ),
-                const SizedBox(height: 14),
-              ],
-              for (var i = 0; i < quotes.length; i++)
-                Padding(
-                  key: ValueKey(quotes[i].quoteKey),
-                  padding: const EdgeInsets.only(bottom: 12),
+        if (_filter == null)
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(hPad, 0, hPad, isDesktop ? 22 : 14),
+            sliver: SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 820 : double.infinity,
+                  ),
                   child: RevealOnAppear(
-                    id: 'words-quote-${quotes[i].quoteKey}',
-                    index: 3 + i,
+                    id: 'words-featured',
+                    index: 2,
                     floatUp: true,
-                    animate: i < 6,
-                    child: FamilyQuoteCard(quote: quotes[i]),
+                    child: _FeaturedQuoteCard(quote: data.featuredQuote),
                   ),
                 ),
-              if (quotes.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    lang.t('words_empty'),
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.homeContent.copyWith(
-                      color: AppColors.muted,
+              ),
+            ),
+          ),
+        if (quotes.isEmpty)
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              hPad,
+              0,
+              hPad,
+              Responsive.bottomNavClearance(context),
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(
+                  lang.t('words_empty'),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.homeContent.copyWith(
+                    color: AppColors.muted,
+                  ),
+                ),
+              ),
+            ),
+          )
+        else if (isDesktop)
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              hPad,
+              0,
+              hPad,
+              Responsive.bottomNavClearance(context),
+            ),
+            sliver: SliverMasonryGrid.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              childCount: quotes.length,
+              itemBuilder: (context, i) => RevealOnAppear(
+                key: ValueKey(quotes[i].quoteKey),
+                id: 'words-quote-${quotes[i].quoteKey}',
+                index: 3 + i,
+                floatUp: true,
+                animate: i < 6,
+                child: FamilyQuoteCard(quote: quotes[i]),
+              ),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 100),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                for (var i = 0; i < quotes.length; i++)
+                  Padding(
+                    key: ValueKey(quotes[i].quoteKey),
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: RevealOnAppear(
+                      id: 'words-quote-${quotes[i].quoteKey}',
+                      index: 3 + i,
+                      floatUp: true,
+                      animate: i < 6,
+                      child: FamilyQuoteCard(quote: quotes[i]),
                     ),
                   ),
-                ),
-              const SizedBox(height: 32),
-            ]),
+                const SizedBox(height: 32),
+              ]),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -378,32 +426,44 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.roseDeep : AppColors.paper,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
+    return HoverBuilder(
+      enabled: onTap != null,
+      builder: (context, hovered) => Material(
+        color: selected
+            ? AppColors.roseDeep
+            : (hovered
+                  ? AppColors.goldLight.withValues(alpha: 0.35)
+                  : AppColors.paper),
         borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Container(
-          // Elderly visitors tap these by hand — the former ~36px height
-          // was under the 44–48dp minimum the rest of the app enforces
-          // (see AppBottomNav). A minimum height constraint keeps the
-          // chip's visual look while guaranteeing the tap target.
-          constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected
-                  ? AppColors.roseDeep
-                  : AppColors.gold.withValues(alpha: 0.35),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          mouseCursor: onTap != null
+              ? SystemMouseCursors.click
+              : SystemMouseCursors.basic,
+          onTap: onTap,
+          child: Container(
+            // Elderly visitors tap these by hand — the former ~36px height
+            // was under the 44–48dp minimum the rest of the app enforces
+            // (see AppBottomNav). A minimum height constraint keeps the
+            // chip's visual look while guaranteeing the tap target.
+            constraints: const BoxConstraints(minHeight: 44),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected
+                    ? AppColors.roseDeep
+                    : (hovered
+                          ? AppColors.gold.withValues(alpha: 0.7)
+                          : AppColors.gold.withValues(alpha: 0.35)),
+              ),
             ),
-          ),
-          child: Text(
-            label,
-            style: AppTextStyles.homeContent.copyWith(
-              color: selected ? AppColors.paper : AppColors.warmMid,
+            child: Text(
+              label,
+              style: AppTextStyles.homeContent.copyWith(
+                color: selected ? AppColors.paper : AppColors.warmMid,
+              ),
             ),
           ),
         ),
@@ -422,6 +482,7 @@ class _FeaturedQuoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -443,7 +504,12 @@ class _FeaturedQuoteCard extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+        padding: EdgeInsets.fromLTRB(
+          isDesktop ? 28 : 18,
+          isDesktop ? 22 : 16,
+          isDesktop ? 28 : 18,
+          isDesktop ? 20 : 14,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -479,7 +545,7 @@ class _FeaturedQuoteCard extends StatelessWidget {
             Text(
               '\u201C${lang.t(quote.quoteKey)}\u201D',
               style: AppTextStyles.bodyQuote.copyWith(
-                fontSize: 17,
+                fontSize: isDesktop ? 19 : 17,
                 height: 1.55,
                 color: AppColors.warmDark,
               ),

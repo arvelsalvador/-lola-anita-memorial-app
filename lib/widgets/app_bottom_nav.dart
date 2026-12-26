@@ -2,6 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
+
+/// Navigation destination entry shared by the mobile/tablet bottom nav and
+/// the desktop top navigation bar.
+class AppNavItem {
+  final IconData icon;
+  final IconData activeIcon;
+  final String labelKey;
+
+  const AppNavItem(this.icon, this.activeIcon, this.labelKey);
+}
 
 /// Floating bottom navigation with the five tab entries.
 ///
@@ -17,12 +28,24 @@ class AppBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _items = [
-    (Icons.home_outlined, Icons.home_rounded, 'nav_home'),
-    (Icons.photo_library_outlined, Icons.photo_library_rounded, 'nav_gallery'),
-    (Icons.people_alt_outlined, Icons.people_alt_rounded, 'nav_family'),
-    (Icons.format_quote_outlined, Icons.format_quote_rounded, 'nav_words'),
-    (
+  static const List<AppNavItem> items = [
+    AppNavItem(Icons.home_outlined, Icons.home_rounded, 'nav_home'),
+    AppNavItem(
+      Icons.photo_library_outlined,
+      Icons.photo_library_rounded,
+      'nav_gallery',
+    ),
+    AppNavItem(
+      Icons.people_alt_outlined,
+      Icons.people_alt_rounded,
+      'nav_family',
+    ),
+    AppNavItem(
+      Icons.format_quote_outlined,
+      Icons.format_quote_rounded,
+      'nav_words',
+    ),
+    AppNavItem(
       Icons.local_fire_department_outlined,
       Icons.local_fire_department_rounded,
       'nav_condolences',
@@ -51,73 +74,78 @@ class AppBottomNav extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
       child: Row(
-        children: List.generate(_items.length, (i) {
+        children: List.generate(items.length, (i) {
+          final item = items[i];
           final active = selectedIndex == i;
           return Expanded(
             child: Semantics(
               button: true,
               selected: active,
-              label: lang.t(_items[i].$3),
-              child: GestureDetector(
-                onTap: () => onTap(i),
-                behavior: HitTestBehavior.opaque,
-                // 48px min tap target for elderly visitors.
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 6,
-                      horizontal: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: active
-                          ? AppColors.roseDeep.withValues(alpha: 0.08)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          active ? _items[i].$2 : _items[i].$1,
-                          color: active
-                              ? AppColors.roseDeep
-                              : AppColors.muted,
-                          size: 22,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          lang.t(_items[i].$3),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 10,
+              label: lang.t(item.labelKey),
+              child: HoverBuilder(
+                builder: (context, hovered) => GestureDetector(
+                  onTap: () => onTap(i),
+                  behavior: HitTestBehavior.opaque,
+                  // 48px min tap target for elderly visitors.
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 6,
+                        horizontal: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active
+                            ? AppColors.roseDeep.withValues(alpha: 0.08)
+                            : (hovered
+                                  ? AppColors.gold.withValues(alpha: 0.08)
+                                  : Colors.transparent),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            active ? item.activeIcon : item.icon,
                             color: active
                                 ? AppColors.roseDeep
-                                : AppColors.muted,
-                            fontWeight: active
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                                : (hovered
+                                      ? AppColors.warmDeep
+                                      : AppColors.muted),
+                            size: 22,
                           ),
-                        ),
-                        const SizedBox(height: 3),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          curve: Curves.easeOutCubic,
-                          width: active ? 16 : 4,
-                          height: 3,
-                          decoration: BoxDecoration(
-                            color: active
-                                ? AppColors.gold
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(2),
+                          const SizedBox(height: 2),
+                          Text(
+                            lang.t(item.labelKey),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 10,
+                              color: active
+                                  ? AppColors.roseDeep
+                                  : (hovered
+                                        ? AppColors.warmDeep
+                                        : AppColors.muted),
+                              fontWeight: active
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 3),
+                          Container(
+                            width: active ? 16 : 4,
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? AppColors.gold
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

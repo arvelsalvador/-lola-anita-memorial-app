@@ -132,9 +132,11 @@ class _SegmentedTabs extends StatelessWidget {
         children: [
           for (var i = 0; i < tabs.length; i++)
             Expanded(
-              child: GestureDetector(
-                onTap: () => onSelect(i),
-                behavior: HitTestBehavior.opaque,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () => onSelect(i),
+                  behavior: HitTestBehavior.opaque,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -225,6 +227,7 @@ class _SegmentedTabs extends StatelessWidget {
                       ),
                   ],
                 ),
+              ),
               ),
             ),
         ],
@@ -1005,35 +1008,38 @@ class _ReportReasonChips extends StatelessWidget {
           children: [
             for (var i = 0; i < labels.length; i++) ...[
               if (i > 0) const SizedBox(width: 4),
-              GestureDetector(
-                onTap: () => onSelect(i),
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: selected == i ? Colors.white : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(
-                      color: selected == i
-                          ? AppColors.stoneBorder.withValues(alpha: 0.6)
-                          : Colors.transparent,
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () => onSelect(i),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7,
                     ),
-                  ),
-                  child: Text(
-                    labels[i],
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 11.5,
-                      fontWeight: selected == i
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: selected == i
-                          ? AppColors.textDark
-                          : AppColors.muted,
+                    decoration: BoxDecoration(
+                      color: selected == i ? Colors.white : Colors.transparent,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(
+                        color: selected == i
+                            ? AppColors.stoneBorder.withValues(alpha: 0.6)
+                            : Colors.transparent,
+                      ),
+                    ),
+                    child: Text(
+                      labels[i],
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 11.5,
+                        fontWeight: selected == i
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: selected == i
+                            ? AppColors.textDark
+                            : AppColors.muted,
+                      ),
                     ),
                   ),
                 ),

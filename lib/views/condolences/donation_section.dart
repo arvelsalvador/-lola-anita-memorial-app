@@ -85,13 +85,10 @@ class _DonationCardBodyState extends State<DonationCardBody> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: _QrImage(
-            key: ValueKey(selected.qrAssetPath),
-            qrAssetPath: selected.qrAssetPath,
-            qrLabel: '${lang.t('donate_qr_label')} — ${selected.accountName}',
-          ),
+        _QrImage(
+          key: ValueKey(selected.qrAssetPath),
+          qrAssetPath: selected.qrAssetPath,
+          qrLabel: '${lang.t('donate_qr_label')} — ${selected.accountName}',
         ),
         const SizedBox(height: 8),
         Text(
@@ -432,9 +429,14 @@ class _OpenGcashButton extends StatelessWidget {
     await copyGcashNumber(context, account.copyNumber, copiedMessage);
     if (!context.mounted) return;
     if (kIsWeb) {
-      await showDialog<void>(
+      await showGeneralDialog<void>(
         context: context,
-        builder: (dialogContext) => _WebGcashGuideDialog(account: account),
+        barrierDismissible: true,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black54,
+        transitionDuration: Duration.zero,
+        pageBuilder: (dialogContext, _, _) =>
+            _WebGcashGuideDialog(account: account),
       );
       return;
     }

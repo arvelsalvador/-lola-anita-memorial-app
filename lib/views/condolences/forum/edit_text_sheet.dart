@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 
 /// Bottom sheet for editing your own post or reply text (fix #4).
 ///
@@ -28,10 +29,11 @@ class EditTextSheet extends StatefulWidget {
     required String initialText,
     required Future<bool> Function(String message) onSave,
   }) {
-    return showModalBottomSheet<bool>(
+    return Responsive.showAdaptiveModal<bool>(
       context: context,
+      desktopMaxWidth: 520,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      transparentSheet: true,
       builder: (_) => EditTextSheet(
         title: title,
         initialText: initialText,
@@ -115,6 +117,7 @@ class _EditTextSheetState extends State<EditTextSheet> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -122,28 +125,31 @@ class _EditTextSheetState extends State<EditTextSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
       padding: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: isDesktop
+            ? BorderRadius.circular(20)
+            : const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, isDesktop ? 18 : 12, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.sandBorder,
-                    borderRadius: BorderRadius.circular(2),
+              if (!isDesktop)
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.sandBorder,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

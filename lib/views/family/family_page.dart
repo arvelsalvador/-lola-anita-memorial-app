@@ -23,8 +23,10 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
@@ -241,8 +243,7 @@ class _FamilyPageState extends State<FamilyPage> {
       await Scrollable.ensureVisible(
         target,
         alignment: 0.08,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
+        duration: Duration.zero,
       );
       if (!mounted || widget.activeTab?.value != _familyTab) return;
       _memberRect.value = _memberRectOnScreen();
@@ -327,6 +328,8 @@ class _FamilyPageState extends State<FamilyPage> {
     const data = FamilyController.data;
     final groups = data.groups;
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = isDesktop ? 32.0 : 16.0;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -335,7 +338,12 @@ class _FamilyPageState extends State<FamilyPage> {
           controller: _pageController,
           cacheExtent: 1200,
           physics: locked ? const NeverScrollableScrollPhysics() : null,
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
+          padding: EdgeInsets.fromLTRB(
+            hPad,
+            isDesktop ? 28 : 20,
+            hPad,
+            isDesktop ? 48 : 110,
+          ),
           children: [
             const RevealOnAppear(
               id: 'family-header',
@@ -343,10 +351,17 @@ class _FamilyPageState extends State<FamilyPage> {
               child: FamilyPageHeader(),
             ),
             const SizedBox(height: 16),
-            const RevealOnAppear(
+            RevealOnAppear(
               id: 'family-search',
               index: 1,
-              child: FamilySearchBar(),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 744 : double.infinity,
+                  ),
+                  child: const FamilySearchBar(),
+                ),
+              ),
             ),
             const SizedBox(height: 18),
             RevealOnAppear(
@@ -399,10 +414,17 @@ class _FamilyPageState extends State<FamilyPage> {
                 const SizedBox(height: 18),
             ],
             const SizedBox(height: 12),
-            const RevealOnAppear(
+            RevealOnAppear(
               id: 'family-footer',
               index: 10,
-              child: FamilyFooterNote(),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 744 : double.infinity,
+                  ),
+                  child: const FamilyFooterNote(),
+                ),
+              ),
             ),
           ],
         ),

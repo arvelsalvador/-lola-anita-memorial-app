@@ -85,18 +85,29 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
 
-    return Scaffold(
-      backgroundColor: AppColors.viewerBackground,
-      body: Semantics(
-        button: true,
-        label: lang.t('remembrance_gate_label'),
-        hint: lang.t('remembrance_gate_subtitle'),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _lightCandle,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).pop(),
+        const SingleActivator(LogicalKeyboardKey.space): _lightCandle,
+        const SingleActivator(LogicalKeyboardKey.enter): _lightCandle,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: AppColors.viewerBackground,
+          body: Semantics(
+            button: true,
+            label: lang.t('remembrance_gate_label'),
+            hint: lang.t('remembrance_gate_subtitle'),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _lightCandle,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
@@ -135,9 +146,12 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
                 ),
               ),
               SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 30),
-                  child: Column(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 30),
+                      child: Column(
                     children: [
                       const Spacer(flex: 2),
                       StaggerEntrance(
@@ -333,15 +347,21 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
                     ],
                   ),
                 ),
+                  ),
+                ),
               ),
               Positioned(
                 top: 8,
                 right: 12,
                 child: FloatingCloseButton(
+                  tooltip: 'Close (Esc)',
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
             ],
+          ),
+        ),
+            ),
           ),
         ),
       ),

@@ -31,10 +31,8 @@ Widget guideArtFrameBuilder(
   bool wasSynchronouslyLoaded,
 ) {
   if (wasSynchronouslyLoaded) return child;
-  return AnimatedOpacity(
+  return Opacity(
     opacity: frame == null ? 0 : 1,
-    duration: const Duration(milliseconds: 160),
-    curve: Curves.easeOut,
     child: child,
   );
 }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/views/condolences/donation_section.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 
@@ -62,11 +63,15 @@ class _AbuloyTouchState extends State<AbuloyTouch> {
     showAbuloyDialog(context);
   }
 
-  Offset _defaultPosition(Size area, EdgeInsets padding) {
-    // Dock top-right, right margin 12px, just below the top bar.
+  Offset _defaultPosition(Size area, EdgeInsets padding, bool isDesktop) {
+    // Dock top-right just below the top bar; give extra desktop clearance
+    // for the 60px desktop header bar.
+    final rightGap = isDesktop ? 24.0 : 12.0;
+    final topBarHeight = isDesktop ? 61.0 : 53.0;
+    final topGap = isDesktop ? 14.0 : 8.0;
     return Offset(
-      area.width - 12 - AbuloyTouch.size,
-      padding.top + 53.0 + 8.0,
+      area.width - rightGap - AbuloyTouch.size,
+      padding.top + topBarHeight + topGap,
     );
   }
 
@@ -81,17 +86,19 @@ class _AbuloyTouchState extends State<AbuloyTouch> {
   Offset _clamp01(Offset f) =>
       Offset(f.dx.clamp(0.0, 1.0), f.dy.clamp(0.0, 1.0));
 
-  Offset _clamp(Offset pos, Size area, EdgeInsets padding) {
-    final maxX = (area.width - AbuloyTouch.size - 12.0).clamp(
-      12.0,
+  Offset _clamp(Offset pos, Size area, EdgeInsets padding, bool isDesktop) {
+    final edge = isDesktop ? 24.0 : 12.0;
+    final topBarHeight = isDesktop ? 61.0 : 53.0;
+    final maxX = (area.width - AbuloyTouch.size - edge).clamp(
+      edge,
       double.infinity,
     );
-    final minY = padding.top + 53.0 + 8.0;
+    final minY = padding.top + topBarHeight + 8.0;
     final maxY =
         (area.height - padding.bottom - AbuloyTouch.size - AbuloyTouch.margin)
             .clamp(minY, double.infinity);
     return Offset(
-      pos.dx.clamp(12.0, maxX),
+      pos.dx.clamp(edge, maxX),
       pos.dy.clamp(minY, maxY),
     );
   }
@@ -99,11 +106,13 @@ class _AbuloyTouchState extends State<AbuloyTouch> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
     final label = lang.t('donate_title');
     final area = widget.areaSize;
     final padding = MediaQuery.paddingOf(context);
-    final frac = _fraction ?? _toFraction(_defaultPosition(area, padding), area);
-    final pos = _clamp(_toPixels(frac, area), area, padding);
+    final frac =
+        _fraction ?? _toFraction(_defaultPosition(area, padding, isDesktop), area);
+    final pos = _clamp(_toPixels(frac, area), area, padding, isDesktop);
     return Positioned(
       left: pos.dx,
       top: pos.dy,
@@ -156,84 +165,92 @@ class AbuloyTouchVisual extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lift = dragging ? 1.0 : 0.0;
-    return Material(
-      color: Colors.transparent,
-      shape: const CircleBorder(),
-      elevation: 0,
-      child: SizedBox(
-        width: AbuloyTouch.size,
-        height: AbuloyTouch.size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Outer cream ring with subtle static shadow
-            Container(
-              width: AbuloyTouch.buttonSize,
-              height: AbuloyTouch.buttonSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.paper.withValues(alpha: 0.95),
-                border: Border.all(
-                  color: AppColors.gold.withValues(alpha: 0.35),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.warmDark.withValues(
-                      alpha: 0.16 + 0.08 * lift,
+    return HoverBuilder(
+      enabled: onTap != null,
+      builder: (context, hovered) => Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        elevation: 0,
+        child: SizedBox(
+          width: AbuloyTouch.size,
+          height: AbuloyTouch.size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Outer cream ring with subtle static shadow
+              Container(
+                width: AbuloyTouch.buttonSize,
+                height: AbuloyTouch.buttonSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.paper.withValues(alpha: 0.95),
+                  border: Border.all(
+                    color: AppColors.gold.withValues(
+                      alpha: hovered ? 0.65 : 0.35,
                     ),
-                    blurRadius: 10 + 4 * lift,
-                    offset: Offset(0, 3 + 2 * lift),
+                    width: 1,
                   ),
-                  BoxShadow(
-                    color: AppColors.gold.withValues(alpha: 0.15),
-                    blurRadius: 6,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-            ),
-            // Inner gold coin with paper border and white glyph
-            Container(
-              width: AbuloyTouch.coinSize,
-              height: AbuloyTouch.coinSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.gold,
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.glowGold,
-                    AppColors.gold,
-                    AppColors.copper,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(
+                        alpha: 0.16 + 0.08 * lift + (hovered ? 0.06 : 0.0),
+                      ),
+                      blurRadius: 10 + 4 * lift + (hovered ? 4 : 0),
+                      offset: Offset(0, 3 + 2 * lift),
+                    ),
+                    BoxShadow(
+                      color: AppColors.gold.withValues(
+                        alpha: hovered ? 0.28 : 0.15,
+                      ),
+                      blurRadius: 6,
+                      offset: const Offset(0, 1),
+                    ),
                   ],
-                  stops: [0.0, 0.58, 1.0],
-                ),
-                border: Border.all(color: AppColors.paper, width: 2.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    blurRadius: 4,
-                    offset: const Offset(-1, -1),
-                  ),
-                ],
-              ),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                splashColor: Colors.white.withValues(alpha: 0.25),
-                highlightColor: Colors.white.withValues(alpha: 0.12),
-                onTap: onTap,
-                child: const Center(
-                  child: Icon(
-                    Icons.volunteer_activism_outlined,
-                    size: 20,
-                    color: Colors.white,
-                  ),
                 ),
               ),
-            ),
-          ],
+              // Inner gold coin with paper border and white glyph
+              Container(
+                width: AbuloyTouch.coinSize,
+                height: AbuloyTouch.coinSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.gold,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.glowGold,
+                      AppColors.gold,
+                      AppColors.copper,
+                    ],
+                    stops: [0.0, 0.58, 1.0],
+                  ),
+                  border: Border.all(color: AppColors.paper, width: 2.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      blurRadius: 4,
+                      offset: const Offset(-1, -1),
+                    ),
+                  ],
+                ),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  mouseCursor: SystemMouseCursors.click,
+                  splashColor: Colors.white.withValues(alpha: 0.25),
+                  highlightColor: Colors.white.withValues(alpha: 0.12),
+                  onTap: onTap,
+                  child: const Center(
+                    child: Icon(
+                      Icons.volunteer_activism_outlined,
+                      size: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -272,10 +289,13 @@ Future<void> showAbuloyDialog(BuildContext context) {
   } catch (_) {
     // Haptics unavailable on desktop — the dialog still opens.
   }
-  return showDialog<void>(
+  return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
-    builder: (dialogContext) {
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: Colors.black54,
+    transitionDuration: Duration.zero,
+    pageBuilder: (dialogContext, _, _) {
       final lang = dialogContext.watch<LanguageProvider>();
       return Dialog(
         backgroundColor: Colors.transparent,
@@ -284,7 +304,9 @@ Future<void> showAbuloyDialog(BuildContext context) {
         child: Center(
           child: SingleChildScrollView(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: BoxConstraints(
+                maxWidth: Responsive.isDesktop(dialogContext) ? 460 : 420,
+              ),
               child: OrnamentalCard(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                 child: Column(

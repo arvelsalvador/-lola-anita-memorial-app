@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/models/admin_report_model.dart';
 
 /// Bottom sheet for reporting a post or reply.
@@ -33,10 +34,11 @@ class ReportSheet extends StatefulWidget {
     required Future<ReportSubmitOutcome> Function(String reason, String details)
         onSubmit,
   }) {
-    return showModalBottomSheet<ReportSubmitOutcome>(
+    return Responsive.showAdaptiveModal<ReportSubmitOutcome>(
       context: context,
+      desktopMaxWidth: 480,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      transparentSheet: true,
       builder: (_) => ReportSheet(
         targetId: targetId,
         targetKind: targetKind,
@@ -105,6 +107,7 @@ class _ReportSheetState extends State<ReportSheet> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -112,28 +115,31 @@ class _ReportSheetState extends State<ReportSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
       padding: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: isDesktop
+            ? BorderRadius.circular(20)
+            : const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, isDesktop ? 18 : 12, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.sandBorder,
-                    borderRadius: BorderRadius.circular(2),
+              if (!isDesktop)
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.sandBorder,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
               Row(
                 children: [
                   const Icon(

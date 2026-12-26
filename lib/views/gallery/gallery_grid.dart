@@ -65,43 +65,55 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   // never rebuilds this grid state.
 
   Widget _searchBar(LanguageProvider lang) {
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = isDesktop ? 32.0 : 16.0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Container(
-        key: _searchBarKey,
-        height: 46,
-        decoration: BoxDecoration(
-          color: AppColors.paper,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.stoneBorder, width: 1),
-        ),
-        child: TextField(
-          controller: _searchController,
-          onChanged: (value) => setState(() => _searchQuery = value),
-          style: const TextStyle(fontSize: 14, color: AppColors.warmDark),
-          decoration: InputDecoration(
-            hintText: lang.t('gallery_search_hint'),
-            hintStyle: const TextStyle(fontSize: 14, color: AppColors.muted),
-            prefixIcon: const Icon(
-              Icons.search_rounded,
-              size: 20,
-              color: AppColors.muted,
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 12),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: isDesktop ? 620 : double.infinity,
+          ),
+          child: Container(
+            key: _searchBarKey,
+            height: 46,
+            decoration: BoxDecoration(
+              color: AppColors.paper,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.stoneBorder, width: 1),
             ),
-            suffixIcon: _searchQuery.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: AppColors.muted,
-                    ),
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() => _searchQuery = '');
-                    },
-                  ),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _searchQuery = value),
+              style: const TextStyle(fontSize: 14, color: AppColors.warmDark),
+              decoration: InputDecoration(
+                hintText: lang.t('gallery_search_hint'),
+                hintStyle: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.muted,
+                ),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: AppColors.muted,
+                ),
+                suffixIcon: _searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: AppColors.muted,
+                        ),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      ),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
           ),
         ),
       ),
@@ -112,8 +124,10 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   /// icons and a rounded-rectangle shape rather than a full capsule, to
   /// match the simpler reference design.
   Widget _filterPills(LanguageProvider lang) {
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = isDesktop ? 32.0 : 16.0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -184,11 +198,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                   // (now active) is actually visible, not just selected
                   // off-screen.
                   if (_pillsScrollController.hasClients) {
-                    _pillsScrollController.animateTo(
-                      0,
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOutCubic,
-                    );
+                    _pillsScrollController.jumpTo(0);
                   }
                 },
                 style: TextButton.styleFrom(
@@ -232,23 +242,32 @@ class _GalleryGridViewState extends State<GalleryGridView> {
         ? AppColors.amber
         : AppColors.warmDark;
 
-    return Material(
-      key: key,
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.copper : unselectedBg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? Colors.transparent : unselectedBorder,
-              width: isRemembrances && !selected ? 1.4 : 1,
+    return HoverBuilder(
+      builder: (context, hovered) => Material(
+        key: key,
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          mouseCursor: SystemMouseCursors.click,
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.copper
+                  : (hovered
+                        ? (isRemembrances
+                              ? AppColors.gold.withValues(alpha: 0.24)
+                              : AppColors.goldLight.withValues(alpha: 0.35))
+                        : unselectedBg),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected
+                    ? Colors.transparent
+                    : (hovered ? AppColors.gold : unselectedBorder),
+                width: isRemembrances && !selected ? 1.4 : 1,
+              ),
             ),
-          ),
           alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -261,19 +280,20 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                 ),
                 const SizedBox(width: 5),
               ],
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  height: 1.25,
-                  color: selected ? AppColors.paper : unselectedTextColor,
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                    color: selected ? AppColors.paper : unselectedTextColor,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -296,6 +316,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
         fadeRoute(
           CandleGate(photoCount: count),
           duration: const Duration(milliseconds: 400),
+          animate: true,
         ),
       );
       if (lit != true || !mounted) return;
@@ -308,8 +329,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   /// the count (or the row) past the edge — this overflowed 14px in wide
   /// test fonts once image counts loaded in.
   Widget _listHeader(LanguageProvider lang, int count) {
+    final hPad = Responsive.isDesktop(context) ? 32.0 : 16.0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -562,29 +584,18 @@ class _GalleryGridViewState extends State<GalleryGridView> {
       return;
     }
     // A lazy ListView only estimates its full extent until the far end has
-    // been laid out. After the first slide, ease back to the real end if the
+    // been laid out. Jump to the end, then clamp on the next frame if the
     // estimate overshot, so the row never rests in blank trailing space.
-    controller
-        .animateTo(
-          controller.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 420),
-          curve: Curves.easeOutCubic,
-        )
-        .then((_) {
-          if (!mounted || !controller.hasClients) return;
-          final max = controller.position.maxScrollExtent;
-          if (controller.position.pixels > max + 0.5) {
-            controller
-                .animateTo(
-                  max,
-                  duration: const Duration(milliseconds: 140),
-                  curve: Curves.easeOut,
-                )
-                .then((_) => _publishHulingArawRect());
-            return;
-          }
-          _publishHulingArawRect();
-        });
+    controller.jumpTo(controller.position.maxScrollExtent);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !controller.hasClients) return;
+      final max = controller.position.maxScrollExtent;
+      if (controller.position.pixels > max + 0.5) {
+        controller.jumpTo(max);
+      }
+      _publishHulingArawRect();
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   /// Tells the guide where the gold pill ended up, so it can ring it inside
@@ -616,8 +627,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     Scrollable.ensureVisible(
       cardContext,
       alignment: 0,
-      duration: const Duration(milliseconds: 360),
-      curve: Curves.easeOutCubic,
+      duration: Duration.zero,
     ).then((_) => _publishFeaturedCardRect());
   }
 
@@ -696,7 +706,12 @@ class _GalleryGridViewState extends State<GalleryGridView> {
       .where((g) => widget.images.any((i) => i.group == g))
       .toList();
 
-  int _columnsFor(double width) => width >= 900 ? 3 : 2;
+  int _columnsFor(double width) {
+    if (width >= Responsive.wideDesktopBreakpoint) return 5;
+    if (width >= Responsive.desktopBreakpoint) return 4;
+    if (width >= Responsive.mobileBreakpoint) return 3;
+    return 2;
+  }
 
   void _openLightbox(List<GalleryImageItem> images, int index) {
     Navigator.of(context).push(
@@ -771,11 +786,16 @@ class _GalleryGridViewState extends State<GalleryGridView> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: EdgeInsets.fromLTRB(
+            Responsive.isDesktop(context) ? 32 : 16,
+            4,
+            Responsive.isDesktop(context) ? 32 : 16,
+            0,
+          ),
           sliver: SliverMasonryGrid.count(
             crossAxisCount: _columnsFor(MediaQuery.sizeOf(context).width),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
+            mainAxisSpacing: Responsive.isDesktop(context) ? 14 : 8,
+            crossAxisSpacing: Responsive.isDesktop(context) ? 14 : 8,
             childCount: images.length,
             itemBuilder: (context, index) {
               final item = images[index];
@@ -804,7 +824,11 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             },
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 120)),
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: Responsive.isDesktop(context) ? 56 : 120,
+          ),
+        ),
       ],
     );
   }
@@ -829,16 +853,6 @@ class _PhotoCard extends StatelessWidget {
   final bool locked;
   final VoidCallback onTap;
 
-  // A single shared Tween. TweenAnimationBuilder decides whether to
-  // restart an animation by comparing the *identity* of the tween it was
-  // given between rebuilds — a freshly-constructed `Tween(begin: 0, end: 1)`
-  // inline in build() is never `==` to the previous one, so it was
-  // restarting every card's entrance animation from frame zero on every
-  // unrelated setState (unlocking one photo replayed the whole grid's
-  // fade-in). A static field has one stable identity for the app's lifetime,
-  // so it's recognized as "unchanged" and the animation isn't restarted.
-  static final Tween<double> _fadeTween = Tween(begin: 0, end: 1);
-
   // Cycles through varied heights so the grid reads as masonry rather
   // than uniform tiles — mimics the natural variety of real photo
   // aspect ratios until/unless real image dimensions are read per file.
@@ -857,159 +871,184 @@ class _PhotoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-
-    return TweenAnimationBuilder<double>(
-      tween: _fadeTween,
-      duration: kRevealDuration,
-      curve: Interval((index % 8) * 0.05, 1, curve: Curves.easeOutCubic),
-      builder: (context, v, child) => Opacity(
-        opacity: v,
-        child: Transform.translate(
-          offset: Offset(0, 16 * (1 - v)),
-          child: child,
+    final photo = Image.asset(
+      item.path,
+      fit: BoxFit.cover,
+      cacheWidth: ImageDecode.width(400, context),
+      filterQuality: FilterQuality.high,
+      errorBuilder: (c, e, s) => Container(
+        color: AppColors.cream,
+        child: const Icon(
+          Icons.broken_image,
+          size: 32,
+          color: AppColors.muted,
         ),
       ),
-      child: Semantics(
-        button: true,
-        label: locked
-            ? lang.t('gallery_tap_to_reveal')
-            : lang.t(item.group.key),
-        child: GestureDetector(
+    );
+
+    return Semantics(
+      button: true,
+      label: locked
+          ? lang.t('gallery_tap_to_reveal')
+          : lang.t(item.group.key),
+      child: HoverBuilder(
+        builder: (context, hovered) => GestureDetector(
           onTap: onTap,
           child: AspectRatio(
             aspectRatio: _aspectRatioFor(index),
-            child: Hero(
-              tag: 'gallery_${item.path}',
-              child: OrnamentalCard(
-                clipBehavior: Clip.antiAlias,
-                radius: 16,
-                borderColor: AppColors.gold,
-                borderAlpha: 0.18,
-                borderWidth: 0.6,
-                shadowOpacity: 0.10,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Container(
-                      color: AppColors.cream,
-                      child: const Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.rose,
-                          ),
+            child: OrnamentalCard(
+              clipBehavior: Clip.antiAlias,
+              radius: 16,
+              borderColor: AppColors.gold,
+              borderAlpha: hovered ? 0.55 : 0.18,
+              borderWidth: hovered ? 1.1 : 0.6,
+              shadowOpacity: hovered ? 0.16 : 0.10,
+              shadowBlur: hovered ? 18 : 12,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    color: AppColors.cream,
+                    child: const Center(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.rose,
                         ),
                       ),
                     ),
-                    TweenAnimationBuilder<double>(
-                      // Blur breathing 10 -> 0 on unlock, so the photo eases
-                      // into focus rather than snapping. `end` genuinely
-                      // depends on `locked`, so this tween can't be const —
-                      // but that's fine, its identity is *meant* to change
-                      // exactly when `locked` changes.
-                      tween: Tween(begin: 0, end: locked ? 10 : 0),
-                      duration: const Duration(milliseconds: 500),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, sigma, child) =>
-                          // ImageFiltered forcibly allocates a saveLayer
-                          // every frame — once the blur has settled at
-                          // sigma 0 there is nothing left to draw, so
-                          // drop the wrapper and render the plain image
-                          // (its natural sharp rendering) instead.
-                          sigma > 0
-                          ? ImageFiltered(
-                              imageFilter: ImageFilter.blur(
-                                sigmaX: sigma,
-                                sigmaY: sigma,
-                              ),
-                              child: child,
-                            )
-                          : child!,
-                      child: Image.asset(
-                        item.path,
-                        fit: BoxFit.cover,
-                        cacheWidth: ImageDecode.width(400, context),
-                        filterQuality: FilterQuality.high,
-                        errorBuilder: (c, e, s) => Container(
-                          color: AppColors.cream,
-                          child: const Icon(
-                            Icons.broken_image,
-                            size: 32,
-                            color: AppColors.muted,
+                  ),
+                  if (locked)
+                    ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: photo,
+                    )
+                  else
+                    photo,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          AppColors.viewerBackground.withValues(
+                            alpha: hovered ? 0.72 : 0.65,
                           ),
-                        ),
+                        ],
+                        stops: const [0.35, 1.0],
                       ),
                     ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            AppColors.viewerBackground.withValues(alpha: 0.65),
-                          ],
-                          stops: const [0.35, 1.0],
-                        ),
-                      ),
-                    ),
-                    if (locked)
-                      Positioned.fill(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            // Warm golden veil instead of a grey one.
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                AppColors.glowGold.withValues(alpha: 0.22),
-                                AppColors.gold.withValues(alpha: 0.52),
-                              ],
-                            ),
-                          ),
+                  ),
+                  if (!locked)
+                    Positioned(
+                      left: 10,
+                      right: 10,
+                      bottom: 10,
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: hovered ? 1.0 : 0.0,
                           child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: AppColors.paper.withValues(
-                                    alpha: 0.92,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  // A small flame — the same candle that waits
-                                  // behind the Last Day gate.
-                                  Icons.local_fire_department_rounded,
-                                  size: 18,
-                                  color: AppColors.amber,
-                                ),
-                              ),
-                              const SizedBox(height: 7),
                               Text(
-                                lang.t('gallery_tap_to_reveal'),
+                                lang.t(item.group.key),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 9.5,
+                                  fontFamily: 'Inter',
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.paper,
-                                  shadows: [
-                                    Shadow(
-                                      color: AppColors.viewerBackground,
-                                      blurRadius: 4,
-                                    ),
-                                  ],
                                 ),
+                              ),
+                              const SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.place_rounded,
+                                    size: 11,
+                                    color: AppColors.goldLight,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Expanded(
+                                    child: Text(
+                                      lang.t(item.location ?? 'loc_lipa'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'Inter',
+                                        fontSize: 10.5,
+                                        color: AppColors.paper.withValues(
+                                          alpha: 0.85,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                  if (locked)
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          // Warm golden veil instead of a grey one.
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              AppColors.glowGold.withValues(alpha: 0.22),
+                              AppColors.gold.withValues(alpha: 0.52),
+                            ],
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: AppColors.paper.withValues(
+                                  alpha: 0.92,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                // A small flame — the same candle that waits
+                                // behind the Last Day gate.
+                                Icons.local_fire_department_rounded,
+                                size: 18,
+                                color: AppColors.amber,
+                              ),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              lang.t('gallery_tap_to_reveal'),
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.paper,
+                                shadows: [
+                                  Shadow(
+                                    color: AppColors.viewerBackground,
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

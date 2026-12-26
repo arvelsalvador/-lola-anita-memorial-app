@@ -101,7 +101,10 @@ class _CandleWidgetState extends State<CandleWidget>
 
     final onTap = widget.onTap;
     if (onTap == null) return candle;
-    return GestureDetector(onTap: onTap, child: candle);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, child: candle),
+    );
   }
 }
 

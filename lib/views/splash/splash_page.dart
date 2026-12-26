@@ -6,8 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/constants/app_routes.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/guide_art_precache.dart';
-import 'package:nita/core/utils/motion.dart';
 import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/views/home/home_page.dart';
 import 'package:nita/views/splash/entry_page.dart';
@@ -18,24 +18,11 @@ import 'package:nita/widgets/curved_memorial_header.dart';
 import 'package:nita/widgets/framed_memorial_portrait.dart';
 import 'package:nita/widgets/ornament_divider.dart';
 import 'package:nita/widgets/pulsing_diamond.dart';
-import 'package:nita/widgets/splash_video_backdrop.dart';
 
 /// Splash screen shown on app launch. Always the first screen: after
 /// [_autoAdvanceDelay] it advances on its own to the visitor form (name +
 /// address) for a new device, or opens [AppRoutes.home] directly for a
 /// remembered one. No tap is required.
-///
-/// The first screen speaks the memorial's own language: the dark warm
-/// ground and brand bar, a muted looping video clip behind everything, the
-/// arched "In Loving Memory" header over the framed portrait, her name in
-/// Playfair Display, the years in tracked gold, the quote in Playfair
-/// italic, and a lone gold diamond as a quiet ornament — all
-/// ornament drawn from the design system (glow, hairlines, diamonds), never
-/// petals or stars.
-///
-/// The clip is a convenience, never a dependency: if it can't decode (or
-/// the OS asks for reduced motion, in which case it rests on its first
-/// frame), the painted night-vigil backdrop shows instead.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 
@@ -43,32 +30,14 @@ class SplashPage extends StatefulWidget {
   State<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
-  static const _sequenceDuration = Duration(milliseconds: 2000);
+class _SplashPageState extends State<SplashPage> {
   static const _autoAdvanceDelay = Duration(seconds: 3);
-  static const _ambienceCycleDuration = Duration(seconds: 12);
   static const _portraitSize = 104.0;
-
-  late final AnimationController _sequenceCtrl;
-  late final AnimationController _ambienceCtrl;
-
-  late final Animation<double> _photoScale;
-  late final Animation<double> _photoOpacity;
-  late final Animation<double> _textOpacity;
-  late final Animation<double> _quoteOpacity;
-  late final Animation<double> _tapOpacity;
 
   bool _navigated = false;
 
-  /// True once the splash clip's first frame is up; drives the legibility
-  /// scrim so the painted fallback keeps its own look before then.
-  bool _videoReady = false;
-
   /// Visitor gate state: required name + address, asked once per device.
   /// Returning visitors (saved locally) skip the form entirely.
-  /// Keep the debug experience consistent with release builds: the gate is
-  /// only a test aid when explicitly enabled, not a default behavior that
-  /// forces new visitors to re-enter every debug run.
   static const _alwaysAskInDebugForTesting = false;
   final VisitorRepository _visitorRepo = const VisitorRepository();
   bool _hasVisitor = false;
@@ -76,56 +45,6 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-
-    _sequenceCtrl = AnimationController(
-      vsync: this,
-      duration: _sequenceDuration,
-    );
-
-    _ambienceCtrl = AnimationController(
-      vsync: this,
-      duration: _ambienceCycleDuration,
-    );
-    // Reduced motion: static ornaments instead of the drifting loop.
-    if (!animationsDisabled()) _ambienceCtrl.repeat();
-
-    _photoScale = Tween<double>(begin: 0.88, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _sequenceCtrl,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack),
-      ),
-    );
-    _photoOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _sequenceCtrl,
-        curve: const Interval(0.0, 0.35, curve: Curves.easeIn),
-      ),
-    );
-    _textOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _sequenceCtrl,
-        curve: const Interval(0.3, 0.8, curve: Curves.easeIn),
-      ),
-    );
-    _quoteOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _sequenceCtrl,
-        curve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-      ),
-    );
-    _tapOpacity = Tween<double>(begin: 0.0, end: 0.85).animate(
-      CurvedAnimation(
-        parent: _sequenceCtrl,
-        curve: const Interval(0.8, 1.0, curve: Curves.easeIn),
-      ),
-    );
-
-    // Reduced motion: skip the entrance choreography, show final state.
-    if (animationsDisabled()) {
-      _sequenceCtrl.value = 1.0;
-    } else {
-      _sequenceCtrl.forward();
-    }
     _autoAdvance();
 
     // Warm the guide artwork while the visitor is still on the splash, so the
@@ -171,12 +90,6 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
     debugPrint('SplashGate: hasVisitor=$hasVisitor');
   }
 
-  /// Called by [SplashVideoBackdrop] once the clip's first frame is ready.
-  void _onVideoReady() {
-    if (!mounted || _videoReady) return;
-    setState(() => _videoReady = true);
-  }
-
   /// Leaves the splash: remembered devices enter straight away; everyone
   /// else gets the name/address form.
   void _proceed() {
@@ -191,34 +104,21 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 400),
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            FadeTransition(opacity: animation, child: target),
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (context, animation, secondaryAnimation) => target,
       ),
     );
   }
 
-  @override
-  void dispose() {
-    _sequenceCtrl.dispose();
-    _ambienceCtrl.dispose();
-    super.dispose();
-  }
-
-  /// The drifting-ornament background, shared by the splash and the gate so
-  /// the gate rises out of the same night-vigil world.
+  /// Static night-vigil background behind the splash.
   Widget _ambience() {
-    return Positioned.fill(
+    return const Positioned.fill(
       child: ExcludeSemantics(
         child: RepaintBoundary(
-          child: AnimatedBuilder(
-            animation: _ambienceCtrl,
-            builder: (context, _) => CustomPaint(
-              painter: _NightVigilBackgroundPainter(
-                progress: animationsDisabled() ? 0.0 : _ambienceCtrl.value,
-              ),
-              size: Size.infinite,
-            ),
+          child: CustomPaint(
+            painter: _NightVigilBackgroundPainter(),
+            size: Size.infinite,
           ),
         ),
       ),
@@ -244,73 +144,35 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
             child: Semantics(
               label: lang.t('app_title'),
               child: Stack(
-                  children: [
-                    // Painted night-vigil backdrop — the ground, and the
-                    // fallback whenever the clip is unavailable.
-                    _ambience(),
-                    // Video ground: fades in over the painter once its first
-                    // frame is ready.
-                    Positioned.fill(
-                      child: SplashVideoBackdrop(
-                        asset: AppAssets.splashVideo,
-                        onReady: _onVideoReady,
-                      ),
-                    ),
-                    // Legibility scrim, faded in with the video so the painted
-                    // fallback keeps its own look before then. Keeps her name,
-                    // years and quote crisp over the moving clip.
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: AnimatedOpacity(
-                          opacity: _videoReady ? 1 : 0,
-                          duration: const Duration(milliseconds: 600),
-                          curve: Curves.easeOut,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  AppColors.heroScrim.withValues(alpha: 0.55),
-                                  AppColors.warmDark.withValues(alpha: 0.40),
-                                  AppColors.heroScrim.withValues(alpha: 0.66),
-                                ],
+                children: [
+                  _ambience(),
+                  Positioned.fill(
+                    child: SafeArea(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _SplashContent(
+                              portraitSize: Responsive.isDesktop(context)
+                                  ? 132.0
+                                  : _portraitSize,
+                              isDesktop: Responsive.isDesktop(context),
+                              lovingMemory: lang.t(
+                                'tribute_in_loving_memory',
                               ),
+                              name: grandmother.name,
+                              years:
+                                  '${grandmother.birthYear}  •  ${grandmother.passingYear}',
+                              quote: lang.t('splash_quote'),
                             ),
                           ),
                         ),
                       ),
                     ),
-                    Positioned.fill(
-                      child: SafeArea(
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: _SplashContent(
-                                sequenceCtrl: _sequenceCtrl,
-                                photoScale: _photoScale,
-                                photoOpacity: _photoOpacity,
-                                textOpacity: _textOpacity,
-                                quoteOpacity: _quoteOpacity,
-                                tapOpacity: _tapOpacity,
-                                portraitSize: _portraitSize,
-                                lovingMemory: lang.t(
-                                  'tribute_in_loving_memory',
-                                ),
-                                name: grandmother.name,
-                                years:
-                                    '${grandmother.birthYear}  •  ${grandmother.passingYear}',
-                                quote: lang.t('splash_quote'),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -321,26 +183,16 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
 class _SplashContent extends StatelessWidget {
   const _SplashContent({
-    required this.sequenceCtrl,
-    required this.photoScale,
-    required this.photoOpacity,
-    required this.textOpacity,
-    required this.quoteOpacity,
-    required this.tapOpacity,
     required this.portraitSize,
+    required this.isDesktop,
     required this.lovingMemory,
     required this.name,
     required this.years,
     required this.quote,
   });
 
-  final AnimationController sequenceCtrl;
-  final Animation<double> photoScale;
-  final Animation<double> photoOpacity;
-  final Animation<double> textOpacity;
-  final Animation<double> quoteOpacity;
-  final Animation<double> tapOpacity;
   final double portraitSize;
+  final bool isDesktop;
   final String lovingMemory;
   final String name;
   final String years;
@@ -356,99 +208,63 @@ class _SplashContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         // Arched "In Loving Memory" riding the top of the framed portrait.
-        AnimatedBuilder(
-          animation: sequenceCtrl,
-          builder: (context, child) => Opacity(
-            opacity: photoOpacity.value,
-            child: Transform.scale(scale: photoScale.value, child: child),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CurvedMemorialHeader(text: lovingMemory),
-              const SizedBox(height: 12),
-              FramedMemorialPortrait(size: portraitSize),
-            ],
+        CurvedMemorialHeader(text: lovingMemory),
+        const SizedBox(height: 12),
+        FramedMemorialPortrait(size: portraitSize),
+        SizedBox(height: isDesktop ? 30 : 26),
+        Text(
+          name,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'PlayfairDisplay',
+            fontFamilyFallback: _serifFallback,
+            fontSize: isDesktop ? 38 : 30,
+            fontWeight: FontWeight.w600,
+            color: AppColors.cream,
+            height: 1.1,
+            letterSpacing: 0.5,
           ),
         ),
-        const SizedBox(height: 26),
-        AnimatedBuilder(
-          animation: sequenceCtrl,
-          builder: (context, child) =>
-              Opacity(opacity: textOpacity.value, child: child),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                name,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'PlayfairDisplay',
-                  fontFamilyFallback: _serifFallback,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.cream,
-                  height: 1.1,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                years,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  color: AppColors.goldLight,
-                  letterSpacing: 3,
-                  fontWeight: FontWeight.w300,
-                ),
-              ),
-            ],
+        const SizedBox(height: 8),
+        Text(
+          years,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: isDesktop ? 15 : 14,
+            color: AppColors.goldLight,
+            letterSpacing: 3,
+            fontWeight: FontWeight.w300,
           ),
         ),
         const SizedBox(height: 20),
-        const OrnamentDivider(lineLength: 96, lineAlpha: 0.4),
+        OrnamentDivider(lineLength: isDesktop ? 140 : 96, lineAlpha: 0.4),
         const SizedBox(height: 20),
-        AnimatedBuilder(
-          animation: sequenceCtrl,
-          builder: (context, child) =>
-              Opacity(opacity: quoteOpacity.value, child: child),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 300),
-            child: Text(
-              quote,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'PlayfairDisplay',
-                fontFamilyFallback: _serifFallback,
-                fontStyle: FontStyle.italic,
-                fontSize: 15,
-                color: AppColors.petalBlush,
-                height: 1.6,
-              ),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: isDesktop ? 460 : 300),
+          child: Text(
+            quote,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'PlayfairDisplay',
+              fontFamilyFallback: _serifFallback,
+              fontStyle: FontStyle.italic,
+              fontSize: isDesktop ? 17 : 15,
+              color: AppColors.petalBlush,
+              height: 1.6,
             ),
           ),
         ),
         const SizedBox(height: 40),
-        AnimatedBuilder(
-          animation: sequenceCtrl,
-          builder: (context, child) =>
-              Opacity(opacity: tapOpacity.value, child: child),
-          child: const PulsingDiamond(),
-        ),
+        const Opacity(opacity: 0.85, child: PulsingDiamond()),
       ],
     );
   }
 }
 
-/// Night-vigil ambience: a soft gold glow behind the portrait, a few gold
-/// diamonds drifting slowly down the screen (the system's ornament, standing
-/// in for falling petals), and a quiet ground mist. All motion is a pure
-/// function of [progress]; pass 0 for a fully static backdrop.
+/// Static night-vigil backdrop: a soft gold glow behind the portrait, subtle
+/// gold diamonds, and a quiet ground mist.
 class _NightVigilBackgroundPainter extends CustomPainter {
-  _NightVigilBackgroundPainter({required this.progress});
-
-  final double progress;
+  const _NightVigilBackgroundPainter();
 
   static const _diamondCount = 16;
 
@@ -468,13 +284,11 @@ class _NightVigilBackgroundPainter extends CustomPainter {
       ).createShader(Rect.fromCircle(center: glowCenter, radius: glowRadius));
     canvas.drawCircle(glowCenter, glowRadius, glowPaint);
 
-    // Gold diamonds drifting down, deterministic from the index so no seed
-    // list is needed. Kept very faint — ornament, not decoration.
+    // Static gold diamonds scattered subtly across the vigil backdrop.
     final diamondPaint = Paint()..style = PaintingStyle.fill;
     for (var i = 0; i < _diamondCount; i++) {
       final x = ((i * 0.61803398875) % 1.0) * size.width;
-      final speed = 0.5 + (i % 4) * 0.3;
-      final y = ((i * 0.3571 + progress * speed) % 1.0) * size.height;
+      final y = ((i * 0.3571) % 1.0) * size.height;
       final side = 3.0 + (i % 3) * 1.5;
       final alpha = 0.05 + (i % 5) * 0.02;
       diamondPaint.color = AppColors.gold.withValues(alpha: alpha);
@@ -505,5 +319,5 @@ class _NightVigilBackgroundPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _NightVigilBackgroundPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      false;
 }

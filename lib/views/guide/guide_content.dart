@@ -70,12 +70,7 @@ const GuideStep navGuideStep = GuideStep(
   spotlight: GuideSpotlight.bottomNav,
 );
 
-/// Top bar first, then Abuloy, then the bottom nav.
-///
-/// The top bar comes first because it holds the two things a new visitor is
-/// most likely to need: the language switch and Settings. Abuloy follows
-/// because it is the one control that stays within reach on every tab, and
-/// the nav comes last as the map of the whole app.
+/// Top bar first, then the bottom nav.
 const List<GuideStep> guideSteps = [
   GuideStep(
     art: GuideArt.wave,
@@ -83,7 +78,6 @@ const List<GuideStep> guideSteps = [
     bodyKey: 'guide_topbar_body',
     spotlight: GuideSpotlight.topBar,
   ),
-  abuloyGuideStep,
   navGuideStep,
 ];
 

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:nita/core/utils/display_utils.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 
 /// Pill-shaped language switcher: flag + code + chevron, opens a bottom
 /// sheet with the app's three languages (Tagalog, Bicol, English).
@@ -25,13 +26,12 @@ class LanguageToggle extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
+        mouseCursor: SystemMouseCursors.click,
         onTap: () {
-          showModalBottomSheet(
+          Responsive.showAdaptiveModal<void>(
             context: context,
+            desktopMaxWidth: 380,
             backgroundColor: AppColors.paper,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
             builder: (context) => const _LanguageSheet(),
           );
         },
@@ -90,35 +90,50 @@ class _LanguageSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        padding: EdgeInsets.fromLTRB(24, isDesktop ? 20 : 8, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          // Drag handle — the standard modern bottom-sheet affordance.
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.warmDark.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(2),
+            if (!isDesktop) ...[
+              // Drag handle — the standard modern bottom-sheet affordance.
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.warmDark.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
+              const SizedBox(height: 14),
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    lang.t('settings_language'),
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                ),
+                if (isDesktop)
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    color: AppColors.muted,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+              ],
             ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            lang.t('settings_language'),
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textDark,
-            ),
-          ),
           const SizedBox(height: 16),
           _LangOption(
             flag: 'PH',
@@ -174,21 +189,29 @@ class _LangOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final isPlainCode = DisplayUtils.isPlainText(flag);
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.roseLight : AppColors.cream,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
+    return HoverBuilder(
+      builder: (context, hovered) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        mouseCursor: SystemMouseCursors.click,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
             color: selected
-                ? AppColors.rose
-                : AppColors.stoneBorder.withValues(alpha: 0.7),
-            width: 1,
+                ? AppColors.roseLight
+                : (hovered
+                      ? AppColors.goldLight.withValues(alpha: 0.25)
+                      : AppColors.cream),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? AppColors.rose
+                  : (hovered
+                        ? AppColors.gold.withValues(alpha: 0.6)
+                        : AppColors.stoneBorder.withValues(alpha: 0.7)),
+              width: 1,
+            ),
           ),
-        ),
         child: Row(
           children: [
             Text(
@@ -210,9 +233,10 @@ class _LangOption extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            if (selected)
-              const Icon(Icons.check_circle, color: AppColors.rose, size: 20),
-          ],
+              if (selected)
+                const Icon(Icons.check_circle, color: AppColors.rose, size: 20),
+            ],
+          ),
         ),
       ),
     );

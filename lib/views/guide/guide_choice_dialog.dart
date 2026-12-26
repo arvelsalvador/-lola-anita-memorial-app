@@ -15,30 +15,11 @@ Future<bool> showGuideChoiceDialog(BuildContext context) async {
     barrierDismissible: false,
     barrierColor: Colors.black.withValues(alpha: 0.60),
     barrierLabel: 'Guide choice',
-    transitionDuration: const Duration(milliseconds: 250),
-    transitionBuilder: (context, anim1, anim2, child) {
-      return FadeTransition(
-        opacity: anim1,
-        child: ScaleTransition(
-          scale: anim1.drive(const _DialogScaleTween()),
-          child: child,
-        ),
-      );
-    },
+    transitionDuration: Duration.zero,
     pageBuilder: (context, anim1, anim2) => const _GuideChoiceDialogWidget(),
   );
 
   return result ?? false;
-}
-
-class _DialogScaleTween extends Animatable<double> {
-  const _DialogScaleTween();
-
-  @override
-  double transform(double t) {
-    final curved = Curves.easeOutBack.transform(t);
-    return 0.92 + (1.0 - 0.92) * curved;
-  }
 }
 
 class _GuideChoiceDialogWidget extends StatefulWidget {

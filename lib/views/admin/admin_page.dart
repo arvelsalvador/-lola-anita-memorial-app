@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/constants/supabase_config.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/data/admin/admin_audit_log.dart';
 import 'package:nita/data/condolences/condolence_repository.dart';
@@ -1146,48 +1147,57 @@ class _ReportsAdminPageState extends State<_ReportsAdminPage> {
       _visitors.length,
       _candle.length,
     ];
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = isDesktop ? 32.0 : 20.0;
     return Scaffold(
       backgroundColor: AppColors.cream,
       body: SafeArea(
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: _AdminHeader(
-                  onBack: () => Navigator.of(context).maybePop(),
-                  onPinSettings: _openChangePin,
-                  onHistory: _openAuditHistory,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: isDesktop ? 1120 : double.infinity,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 0),
+                  child: _AdminHeader(
+                    onBack: () => Navigator.of(context).maybePop(),
+                    onPinSettings: _openChangePin,
+                    onHistory: _openAuditHistory,
+                  ),
                 ),
+                const SizedBox(height: 16),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: hPad),
+                  child: _SegmentedTabs(
+                    tabs: tabs,
+                    counts: counts,
+                    selected: _tab,
+                    onSelect: _onTabSelected,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: hPad),
+                  child: _AdminSearch(
+                    controller: _searchController,
+                    hint: _adminText('admin_search_hint'),
+                    onChanged: _onSearchChanged,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 24),
+                    child: _buildTabBody(lang),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-              child: _SegmentedTabs(
-                tabs: tabs,
-                counts: counts,
-                selected: _tab,
-                onSelect: _onTabSelected,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-              child: _AdminSearch(
-                controller: _searchController,
-                hint: _adminText('admin_search_hint'),
-                onChanged: _onSearchChanged,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                child: _buildTabBody(lang),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1436,56 +1446,72 @@ class _ReportsAdminPageState extends State<_ReportsAdminPage> {
   Widget _buildMessagesList(LanguageProvider lang) {
     final posts = _rangeFilteredPosts;
     final page = _page(posts, 1);
+    final isDesktop = Responsive.isDesktop(context);
+    final filterCard = _dateCard(
+      dates: _messageDates,
+      shown: posts.length,
+      total: _posts.length,
+      unit: 'messages',
+    );
+    final listWidget = posts.isEmpty
+        ? _emptyWithReset('admin_messages_empty', _messageDates)
+        : RefreshIndicator(
+            onRefresh: _load,
+            color: AppColors.warmDark,
+            child: ListView.separated(
+              itemCount: page.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, i) {
+                if (i == page.length) {
+                  return _loadMoreButton(1, posts.length);
+                }
+                final post = page[i];
+                final busy = _busy.contains(post.id);
+                return _AdminMessageCard(
+                  title: post.authorName,
+                  message: post.message,
+                  date: _adminDateTime(post.createdAt),
+                  badge: _adminText('admin_reports_post'),
+                  busy: busy,
+                  onEdit: () => _editPost(post),
+                  onDelete: () => _deletePost(post),
+                  repliesLabel: _adminText('admin_replies_label'),
+                  replyTiles: [
+                    for (final r in post.replies)
+                      _AdminReplyTile(
+                        name: r.authorName,
+                        message: r.message,
+                        date: _adminDateTime(r.createdAt),
+                        busy: _busy.contains(r.id),
+                        onEdit: () => _editReply(post.id, r),
+                        onDelete: () => _deleteReply(post.id, r),
+                      ),
+                  ],
+                );
+              },
+            ),
+          );
+
+    if (isDesktop) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 330,
+            child: SingleChildScrollView(child: filterCard),
+          ),
+          const SizedBox(width: 24),
+          Expanded(child: listWidget),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _dateCard(
-          dates: _messageDates,
-          shown: posts.length,
-          total: _posts.length,
-          unit: 'messages',
-        ),
+        filterCard,
         const SizedBox(height: 12),
-        Expanded(
-          child: posts.isEmpty
-              ? _emptyWithReset('admin_messages_empty', _messageDates)
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  color: AppColors.warmDark,
-                  child: ListView.separated(
-                    itemCount: page.length + 1,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, i) {
-                      if (i == page.length) {
-                        return _loadMoreButton(1, posts.length);
-                      }
-                      final post = page[i];
-                      final busy = _busy.contains(post.id);
-                      return _AdminMessageCard(
-                        title: post.authorName,
-                        message: post.message,
-                        date: _adminDateTime(post.createdAt),
-                        badge: _adminText('admin_reports_post'),
-                        busy: busy,
-                        onEdit: () => _editPost(post),
-                        onDelete: () => _deletePost(post),
-                        repliesLabel: _adminText('admin_replies_label'),
-                        replyTiles: [
-                          for (final r in post.replies)
-                            _AdminReplyTile(
-                              name: r.authorName,
-                              message: r.message,
-                              date: _adminDateTime(r.createdAt),
-                              busy: _busy.contains(r.id),
-                              onEdit: () => _editReply(post.id, r),
-                              onDelete: () => _deleteReply(post.id, r),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-        ),
+        Expanded(child: listWidget),
       ],
     );
   }
@@ -1493,55 +1519,77 @@ class _ReportsAdminPageState extends State<_ReportsAdminPage> {
   Widget _buildVisitorsList(LanguageProvider lang) {
     final visitors = _rangeFilteredVisitors;
     final page = _page(visitors, 2);
+    final isDesktop = Responsive.isDesktop(context);
+    final filterCard = _dateCard(
+      dates: _visitorDates,
+      shown: visitors.length,
+      total: _visitors.length,
+      unit: 'visitors',
+    );
+    final exportBtn = Align(
+      alignment: Alignment.centerRight,
+      child: TextButton.icon(
+        onPressed: visitors.isEmpty ? null : _exportVisitors,
+        icon: const Icon(Icons.copy_rounded, size: 15),
+        label: const Text('Copy CSV'),
+      ),
+    );
+    final listWidget = visitors.isEmpty
+        ? _emptyWithReset('admin_visitors_empty', _visitorDates)
+        : RefreshIndicator(
+            onRefresh: _load,
+            color: AppColors.warmDark,
+            child: ListView.separated(
+              itemCount: page.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, i) {
+                if (i == page.length) {
+                  return _loadMoreButton(2, visitors.length);
+                }
+                final v = page[i];
+                final busy = _busy.contains(v.id);
+                return _PlainAdminCard(
+                  badge: _adminText('admin_tab_visitors'),
+                  date: _adminDateTime(v.createdAt),
+                  title: v.name.isEmpty ? 'Anonymous' : v.name,
+                  message: v.address,
+                  busy: busy,
+                  onEdit: () => _editVisitor(v),
+                  onDelete: () => _deleteVisitor(v),
+                  showAsAddress: true,
+                  langLabel: _visitorLangLabel(lang, v.lang),
+                );
+              },
+            ),
+          );
+
+    if (isDesktop) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 330,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [filterCard, const SizedBox(height: 8), exportBtn],
+              ),
+            ),
+          ),
+          const SizedBox(width: 24),
+          Expanded(child: listWidget),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _dateCard(
-          dates: _visitorDates,
-          shown: visitors.length,
-          total: _visitors.length,
-          unit: 'visitors',
-        ),
+        filterCard,
         const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: visitors.isEmpty ? null : _exportVisitors,
-            icon: const Icon(Icons.copy_rounded, size: 15),
-            label: const Text('Copy CSV'),
-          ),
-        ),
+        exportBtn,
         const SizedBox(height: 4),
-        Expanded(
-          child: visitors.isEmpty
-              ? _emptyWithReset('admin_visitors_empty', _visitorDates)
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  color: AppColors.warmDark,
-                  child: ListView.separated(
-                    itemCount: page.length + 1,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, i) {
-                      if (i == page.length) {
-                        return _loadMoreButton(2, visitors.length);
-                      }
-                      final v = page[i];
-                      final busy = _busy.contains(v.id);
-                      return _PlainAdminCard(
-                        badge: _adminText('admin_tab_visitors'),
-                        date: _adminDateTime(v.createdAt),
-                        title: v.name.isEmpty ? 'Anonymous' : v.name,
-                        message: v.address,
-                        busy: busy,
-                        onEdit: () => _editVisitor(v),
-                        onDelete: () => _deleteVisitor(v),
-                        showAsAddress: true,
-                        langLabel: _visitorLangLabel(lang, v.lang),
-                      );
-                    },
-                  ),
-                ),
-        ),
+        Expanded(child: listWidget),
       ],
     );
   }
@@ -1549,53 +1597,75 @@ class _ReportsAdminPageState extends State<_ReportsAdminPage> {
   Widget _buildPrivateList(LanguageProvider lang) {
     final items = _rangeFilteredCandle;
     final page = _page(items, 3);
+    final isDesktop = Responsive.isDesktop(context);
+    final filterCard = _dateCard(
+      dates: _privateDates,
+      shown: items.length,
+      total: _candle.length,
+      unit: 'messages',
+    );
+    final exportBtn = Align(
+      alignment: Alignment.centerRight,
+      child: TextButton.icon(
+        onPressed: items.isEmpty ? null : _exportPrivate,
+        icon: const Icon(Icons.copy_rounded, size: 15),
+        label: const Text('Copy CSV'),
+      ),
+    );
+    final listWidget = items.isEmpty
+        ? _emptyWithReset('admin_private_empty', _privateDates)
+        : RefreshIndicator(
+            onRefresh: _load,
+            color: AppColors.warmDark,
+            child: ListView.separated(
+              itemCount: page.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, i) {
+                if (i == page.length) {
+                  return _loadMoreButton(3, items.length);
+                }
+                final c = page[i];
+                final busy = _busy.contains(c.id);
+                return _PlainAdminCard(
+                  badge: _adminText('admin_tab_private'),
+                  date: _adminDateTime(c.createdAt),
+                  title: c.name.isEmpty ? 'Anonymous' : c.name,
+                  message: c.message,
+                  busy: busy,
+                  onEdit: () => _editCandle(c),
+                  onDelete: () => _deleteCandle(c),
+                );
+              },
+            ),
+          );
+
+    if (isDesktop) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 330,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [filterCard, const SizedBox(height: 8), exportBtn],
+              ),
+            ),
+          ),
+          const SizedBox(width: 24),
+          Expanded(child: listWidget),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _dateCard(
-          dates: _privateDates,
-          shown: items.length,
-          total: _candle.length,
-          unit: 'messages',
-        ),
+        filterCard,
         const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: items.isEmpty ? null : _exportPrivate,
-            icon: const Icon(Icons.copy_rounded, size: 15),
-            label: const Text('Copy CSV'),
-          ),
-        ),
+        exportBtn,
         const SizedBox(height: 4),
-        Expanded(
-          child: items.isEmpty
-              ? _emptyWithReset('admin_private_empty', _privateDates)
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  color: AppColors.warmDark,
-                  child: ListView.separated(
-                    itemCount: page.length + 1,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, i) {
-                      if (i == page.length) {
-                        return _loadMoreButton(3, items.length);
-                      }
-                      final c = page[i];
-                      final busy = _busy.contains(c.id);
-                      return _PlainAdminCard(
-                        badge: _adminText('admin_tab_private'),
-                        date: _adminDateTime(c.createdAt),
-                        title: c.name.isEmpty ? 'Anonymous' : c.name,
-                        message: c.message,
-                        busy: busy,
-                        onEdit: () => _editCandle(c),
-                        onDelete: () => _deleteCandle(c),
-                      );
-                    },
-                  ),
-                ),
-        ),
+        Expanded(child: listWidget),
       ],
     );
   }

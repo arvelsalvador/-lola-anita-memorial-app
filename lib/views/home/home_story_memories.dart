@@ -24,6 +24,54 @@ class StoryPage extends StatelessWidget {
     const data = HomeController.data;
     final lang = context.watch<LanguageProvider>();
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = Responsive.horizontalPadding(context);
+
+    final wordsAndAbout = <Widget>[
+      _ScrollReveal(
+        id: 'label-her-words',
+        index: 0,
+        child: SectionLabel(lang.t('section_her_words')),
+      ),
+      const SizedBox(height: 12),
+      _ScrollReveal(
+        id: 'quote-card',
+        index: 1,
+        child: QuoteCard(
+          quote: lang.t(data.quoteKey),
+          attribution: lang.t(data.quoteAttributionKey),
+        ),
+      ),
+      const SizedBox(height: 28),
+      _ScrollReveal(
+        id: 'label-about-her',
+        index: 4,
+        child: SectionLabel(lang.t('section_about_her')),
+      ),
+      const SizedBox(height: 12),
+      _ScrollReveal(
+        id: 'about-card',
+        index: 5,
+        child: AboutCard(
+          text: lang.t(data.aboutKey),
+          onTap: onOpenGallery,
+        ),
+      ),
+    ];
+
+    final journeyColumn = <Widget>[
+      _ScrollReveal(
+        id: 'label-her-journey',
+        index: 2,
+        child: SectionLabel(lang.t('section_her_journey')),
+      ),
+      const SizedBox(height: 12),
+      _ScrollReveal(
+        id: 'timeline',
+        index: 3,
+        child: TimelineWidget(events: data.timeline),
+      ),
+    ];
 
     return CustomScrollView(
       controller: controller,
@@ -33,57 +81,85 @@ class StoryPage extends StatelessWidget {
           : const ClampingScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
+          padding: EdgeInsets.fromLTRB(
+            hPad,
+            isDesktop ? 32 : 24,
+            hPad,
+            Responsive.bottomNavClearance(context),
+          ),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              _ScrollReveal(
-                id: 'label-her-words',
-                index: 0,
-                child: SectionLabel(lang.t('section_her_words')),
-              ),
-              const SizedBox(height: 12),
-              _ScrollReveal(
-                id: 'quote-card',
-                index: 1,
-                child: QuoteCard(
-                  quote: lang.t(data.quoteKey),
-                  attribution: lang.t(data.quoteAttributionKey),
+              if (isDesktop)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: wordsAndAbout,
+                      ),
+                    ),
+                    const SizedBox(width: 36),
+                    Expanded(
+                      flex: 6,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: journeyColumn,
+                      ),
+                    ),
+                  ],
+                )
+              else ...[
+                _ScrollReveal(
+                  id: 'label-her-words',
+                  index: 0,
+                  child: SectionLabel(lang.t('section_her_words')),
                 ),
-              ),
-              const SizedBox(height: 28),
-              _ScrollReveal(
-                id: 'label-her-journey',
-                index: 2,
-                child: SectionLabel(lang.t('section_her_journey')),
-              ),
-              const SizedBox(height: 12),
-              _ScrollReveal(
-                id: 'timeline',
-                index: 3,
-                child: TimelineWidget(events: data.timeline),
-              ),
-              const SizedBox(height: 28),
-              _ScrollReveal(
-                id: 'label-about-her',
-                index: 4,
-                child: SectionLabel(lang.t('section_about_her')),
-              ),
-              const SizedBox(height: 12),
-              _ScrollReveal(
-                id: 'about-card',
-                index: 5,
-                child: AboutCard(
-                  text: lang.t(data.aboutKey),
-                  onTap: onOpenGallery,
+                const SizedBox(height: 12),
+                _ScrollReveal(
+                  id: 'quote-card',
+                  index: 1,
+                  child: QuoteCard(
+                    quote: lang.t(data.quoteKey),
+                    attribution: lang.t(data.quoteAttributionKey),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 32),
+                const SizedBox(height: 28),
+                _ScrollReveal(
+                  id: 'label-her-journey',
+                  index: 2,
+                  child: SectionLabel(lang.t('section_her_journey')),
+                ),
+                const SizedBox(height: 12),
+                _ScrollReveal(
+                  id: 'timeline',
+                  index: 3,
+                  child: TimelineWidget(events: data.timeline),
+                ),
+                const SizedBox(height: 28),
+                _ScrollReveal(
+                  id: 'label-about-her',
+                  index: 4,
+                  child: SectionLabel(lang.t('section_about_her')),
+                ),
+                const SizedBox(height: 12),
+                _ScrollReveal(
+                  id: 'about-card',
+                  index: 5,
+                  child: AboutCard(
+                    text: lang.t(data.aboutKey),
+                    onTap: onOpenGallery,
+                  ),
+                ),
+              ],
+              SizedBox(height: isDesktop ? 44 : 32),
               _ScrollReveal(
                 id: 'label-cherished-memories',
                 index: 6,
                 child: SectionLabel(lang.t('section_cherished_memories')),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               _ScrollReveal(
                 id: 'memories-section',
                 index: 7,
@@ -166,12 +242,18 @@ class _MemoriesSectionState extends State<MemoriesSection> {
   Widget build(BuildContext context) {
     final memories = HomeController.memoriesData.memories;
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = constraints.hasBoundedWidth
+        final totalWidth = constraints.hasBoundedWidth
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width - 40;
+        final useTwoColumns = isDesktop && totalWidth >= 820;
+        const columnGap = 20.0;
+        final cardWidth = useTwoColumns
+            ? (totalWidth - columnGap) / 2
+            : totalWidth;
         final photoWidth = (cardWidth * 0.38).roundToDouble();
         final textColumnWidth = cardWidth - photoWidth - 32;
 
@@ -196,6 +278,54 @@ class _MemoriesSectionState extends State<MemoriesSection> {
           276.0,
           (maxContentHeight + 56.0).ceilToDouble(),
         );
+
+        if (useTwoColumns) {
+          final rows = <Widget>[];
+          for (var i = 0; i < memories.length; i += 2) {
+            final hasSecond = i + 1 < memories.length;
+            rows.add(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _StaggeredEntry(
+                      key: ValueKey(memories[i].id),
+                      index: i,
+                      child: MemoryCard(
+                        memory: memories[i],
+                        index: i,
+                        cardHeight: cardHeight,
+                        photoWidth: photoWidth,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: columnGap),
+                  Expanded(
+                    child: hasSecond
+                        ? _StaggeredEntry(
+                            key: ValueKey(memories[i + 1].id),
+                            index: i + 1,
+                            child: MemoryCard(
+                              memory: memories[i + 1],
+                              index: i + 1,
+                              cardHeight: cardHeight,
+                              photoWidth: photoWidth,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            );
+            if (i + 2 < memories.length) {
+              rows.add(const SizedBox(height: 20));
+            }
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
+          );
+        }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,9 +492,6 @@ class MemoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final photoOnLeft = index.isEven;
-    // Unique per card, needed so Hero can match this thumbnail to the
-    // right full-screen preview when several cards are on screen.
-    final heroTag = 'memory-photo-${memory.id}';
     final photoRadius = BorderRadius.horizontal(
       left: photoOnLeft ? const Radius.circular(_radius) : Radius.zero,
       right: photoOnLeft ? Radius.zero : const Radius.circular(_radius),
@@ -411,21 +538,17 @@ class MemoryCard extends StatelessWidget {
             onTap: () => _openMemoryPhotoPreview(
               context,
               memory: memory,
-              heroTag: heroTag,
             ),
             child: Stack(
               // The slot is sized tightly by its Positioned parent in the card,
               // so expand forces the photo to fill the card's full height.
               fit: StackFit.expand,
               children: [
-                Hero(
-                  tag: heroTag,
-                  child: _MemoryPhoto(
-                    assetPath: memory.image,
-                    width: effectivePhotoWidth,
-                    height: effectiveCardHeight,
-                    borderRadius: photoRadius,
-                  ),
+                _MemoryPhoto(
+                  assetPath: memory.image,
+                  width: effectivePhotoWidth,
+                  height: effectiveCardHeight,
+                  borderRadius: photoRadius,
                 ),
                 Positioned(
                   bottom: 8,
@@ -654,28 +777,21 @@ class _PhotoPlaceholder extends StatelessWidget {
 void _openMemoryPhotoPreview(
   BuildContext context, {
   required MemoryItem memory,
-  required String heroTag,
 }) {
   Navigator.of(context).push(
     PageRouteBuilder(
       opaque: false,
       barrierColor: Colors.black.withValues(alpha: 0.88),
-      transitionDuration: const Duration(milliseconds: 260),
-      reverseTransitionDuration: const Duration(milliseconds: 200),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
       pageBuilder: (context, animation, secondaryAnimation) {
-        return FadeTransition(
-          opacity: animation,
-          child: _MemoryPhotoPreview(memory: memory, heroTag: heroTag),
-        );
+        return _MemoryPhotoPreview(memory: memory);
       },
     ),
   );
 }
 
-/// Full-screen photo viewer. Shares a Hero tag with the thumbnail in
-/// MemoryCard, so the photo grows smoothly from its card position into
-/// the full-screen view instead of just cross-fading in. Tap anywhere,
-/// or the close button, to dismiss.
+/// Full-screen photo viewer. Tap anywhere, or the close button, to dismiss.
 ///
 /// The photo keeps its own aspect ratio inside the screen: the destination
 /// used to be a square with [BoxFit.cover], which cut portrait photos off
@@ -683,8 +799,7 @@ void _openMemoryPhotoPreview(
 /// whole photo inside the available box with [BoxFit.contain].
 class _MemoryPhotoPreview extends StatelessWidget {
   final MemoryItem memory;
-  final String heroTag;
-  const _MemoryPhotoPreview({required this.memory, required this.heroTag});
+  const _MemoryPhotoPreview({required this.memory});
 
   @override
   Widget build(BuildContext context) {
@@ -694,65 +809,75 @@ class _MemoryPhotoPreview extends StatelessWidget {
     final maxHeight = screen.height * 0.78;
     final path = memory.image;
 
-    return GestureDetector(
-      onTap: () => Navigator.of(context).pop(),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Stack(
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: maxWidth,
-                    maxHeight: maxHeight,
-                  ),
-                  child: Hero(
-                    tag: heroTag,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: path == null
-                          ? _PhotoPlaceholder(
-                              width: maxWidth,
-                              height: maxWidth,
-                              borderRadius: BorderRadius.circular(12),
-                              iconSize: 64,
-                            )
-                          : Image.asset(
-                              path,
-                              fit: BoxFit.contain,
-                              filterQuality: FilterQuality.high,
-                              // Width-axis budget: the image is laid out at
-                              // its aspect-correct size inside the box above,
-                              // so a width decode covers both orientations
-                              // without squashing the aspect (the old
-                              // square trick did that).
-                              cacheWidth: ImageDecode.width(maxWidth, context),
-                              errorBuilder: (context, error, stackTrace) =>
-                                  _PhotoPlaceholder(
-                                    width: maxWidth,
-                                    height: maxWidth,
-                                    borderRadius: BorderRadius.circular(12),
-                                    iconSize: 64,
-                                  ),
-                            ),
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).pop(),
+      },
+      child: Focus(
+        autofocus: true,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).pop(),
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: SafeArea(
+              child: Stack(
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: maxWidth,
+                        maxHeight: maxHeight,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: path == null
+                            ? _PhotoPlaceholder(
+                                width: maxWidth,
+                                height: maxWidth,
+                                borderRadius: BorderRadius.circular(12),
+                                iconSize: 64,
+                              )
+                            : Image.asset(
+                                path,
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.high,
+                                // Width-axis budget: the image is laid out at
+                                // its aspect-correct size inside the box above,
+                                // so a width decode covers both orientations
+                                // without squashing the aspect (the old
+                                // square trick did that).
+                                cacheWidth: ImageDecode.width(
+                                  maxWidth,
+                                  context,
+                                ),
+                                errorBuilder: (context, error, stackTrace) =>
+                                    _PhotoPlaceholder(
+                                      width: maxWidth,
+                                      height: maxWidth,
+                                      borderRadius: BorderRadius.circular(12),
+                                      iconSize: 64,
+                                    ),
+                              ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    color: Colors.white,
-                    size: 28,
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: IconButton(
+                      tooltip: 'Close (Esc)',
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
                   ),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

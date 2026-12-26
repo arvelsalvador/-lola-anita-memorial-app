@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
-import 'package:nita/widgets/abuloy_touch.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/views/admin/admin_page.dart';
 
@@ -18,6 +18,7 @@ class _SettingEntry {
   final String titleKey;
   final String descKey;
   final WidgetBuilder page;
+  final WidgetBuilder detailContent;
 
   const _SettingEntry({
     required this.icon,
@@ -25,6 +26,7 @@ class _SettingEntry {
     required this.titleKey,
     required this.descKey,
     required this.page,
+    required this.detailContent,
   });
 }
 
@@ -41,6 +43,7 @@ List<_SettingEntry> _entriesFor(
     titleKey: 'settings_about_dev_title',
     descKey: 'settings_desc_dev',
     page: (_) => _AboutDeveloperPage(onViewFamily: onViewFamily),
+    detailContent: (_) => _AboutDeveloperContent(onViewFamily: onViewFamily),
   ),
   _SettingEntry(
     icon: Icons.info_outline_rounded,
@@ -48,6 +51,7 @@ List<_SettingEntry> _entriesFor(
     titleKey: 'settings_about_app_title',
     descKey: 'settings_desc_about',
     page: (_) => _AboutUsPage(onOpenTab: onOpenTab),
+    detailContent: (_) => _AboutUsContent(onOpenTab: onOpenTab),
   ),
 ];
 
@@ -75,6 +79,7 @@ class _SettingsPageState extends State<SettingsPage> {
   final TextEditingController _searchController = TextEditingController();
   int _footerTaps = 0;
   DateTime? _lastFooterTap;
+  int _desktopSelectedIndex = 0;
 
   @override
   void dispose() {
@@ -111,208 +116,267 @@ class _SettingsPageState extends State<SettingsPage> {
               )
               .toList();
 
+    final isDesktop = Responsive.isDesktop(context);
+    final selectedEntry = visible.isEmpty
+        ? null
+        : visible[_desktopSelectedIndex.clamp(0, visible.length - 1)];
+
+    Widget buildMenuCard({required bool masterDetail}) {
+      return OrnamentalCard(
+        radius: 12,
+        borderColor: AppColors.gold,
+        borderAlpha: 0.2,
+        borderWidth: 0.6,
+        shadowOpacity: 0.06,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    lang.t('settings_menu_title'),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textDark,
+                      fontFamily: 'Inter',
+                      fontFamilyFallback: ['Times New Roman', 'serif'],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: 28,
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: AppColors.gold.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: visible.length,
+              separatorBuilder: (context, _) => Divider(
+                height: 1,
+                thickness: 1,
+                indent: 66,
+                endIndent: 0,
+                color: AppColors.muted.withValues(alpha: 0.15),
+              ),
+              itemBuilder: (context, i) {
+                final entry = visible[i];
+                final active =
+                    masterDetail &&
+                    i == _desktopSelectedIndex.clamp(0, visible.length - 1);
+                return ListTile(
+                  selected: active,
+                  selectedTileColor: AppColors.goldLight.withValues(
+                    alpha: 0.28,
+                  ),
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: entry.iconColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(entry.icon, size: 20, color: entry.iconColor),
+                  ),
+                  title: Text(
+                    lang.t(entry.titleKey),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textDark,
+                      fontFamily: 'Inter',
+                      fontFamilyFallback: ['Times New Roman', 'serif'],
+                    ),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      lang.t(entry.descKey),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        color: AppColors.muted,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    size: 24,
+                    color: active ? AppColors.roseDeep : AppColors.muted,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 4,
+                  ),
+                  horizontalTitleGap: 14,
+                  onTap: () {
+                    if (masterDetail) {
+                      setState(() => _desktopSelectedIndex = i);
+                    } else {
+                      Navigator.of(context).push(fadeRoute(entry.page(context)));
+                    }
+                  },
+                );
+              },
+            ),
+          ],
+        ),
+      );
+    }
+
+    final footer = GestureDetector(
+      onTap: _onFooterTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          'Nanay Anita · ${lang.t('settings_about_app_version')}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 11.5,
+            color: AppColors.muted,
+          ),
+        ),
+      ),
+    );
+
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: _SettingsAppBar(title: lang.t('settings_title')),
-      body: LayoutBuilder(
-          builder: (context, viewport) => SingleChildScrollView(
-            child: Center(
+      body: isDesktop
+          ? Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
+                constraints: const BoxConstraints(maxWidth: 1080),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(32, 28, 32, 32),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 340,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _SearchBar(
+                              controller: _searchController,
+                              hint: lang.t('settings_search_hint'),
+                              onChanged: (v) => setState(() {
+                                _query = v;
+                                _desktopSelectedIndex = 0;
+                              }),
+                              onClear: () {
+                                _searchController.clear();
+                                setState(() {
+                                  _query = '';
+                                  _desktopSelectedIndex = 0;
+                                });
+                              },
+                            ),
+                            const SizedBox(height: 16),
+                            if (visible.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 32,
+                                ),
+                                child: Text(
+                                  lang.t('settings_search_empty'),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 13,
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                              )
+                            else
+                              buildMenuCard(masterDetail: true),
+                            const SizedBox(height: 24),
+                            footer,
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 32),
+                      Expanded(
+                        child: selectedEntry == null
+                            ? const SizedBox.shrink()
+                            : SingleChildScrollView(
+                                padding: const EdgeInsets.only(bottom: 32),
+                                child: selectedEntry.detailContent(context),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          : LayoutBuilder(
+              builder: (context, viewport) => SingleChildScrollView(
+                child: Center(
                   child: ConstrainedBox(
-                    // Fill the viewport so the footer rests at the bottom
-                    // on tall screens, scrolling naturally when crowded.
-                    constraints: BoxConstraints(
-                      minHeight: viewport.maxHeight - 44,
-                    ),
-                    child: Column(
-                      children: [
-                        _SearchBar(
-                          controller: _searchController,
-                          hint: lang.t('settings_search_hint'),
-                          onChanged: (v) => setState(() => _query = v),
-                          onClear: () {
-                            _searchController.clear();
-                            setState(() => _query = '');
-                          },
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                      child: ConstrainedBox(
+                        // Fill the viewport so the footer rests at the bottom
+                        // on tall screens, scrolling naturally when crowded.
+                        constraints: BoxConstraints(
+                          minHeight: viewport.maxHeight - 44,
                         ),
-                        const SizedBox(height: 16),
-                        if (visible.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 32),
-                            child: Text(
-                              lang.t('settings_search_empty'),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 13,
-                                color: AppColors.muted,
-                              ),
+                        child: Column(
+                          children: [
+                            _SearchBar(
+                              controller: _searchController,
+                              hint: lang.t('settings_search_hint'),
+                              onChanged: (v) => setState(() => _query = v),
+                              onClear: () {
+                                _searchController.clear();
+                                setState(() => _query = '');
+                              },
                             ),
-                          )
-                        else
-                          OrnamentalCard(
-                            radius: 12,
-                            borderColor: AppColors.gold,
-                            borderAlpha: 0.2,
-                            borderWidth: 0.6,
-                            shadowOpacity: 0.06,
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    20,
-                                    18,
-                                    20,
-                                    6,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        lang.t('settings_menu_title'),
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.textDark,
-                                          fontFamily: 'Inter',
-                                          fontFamilyFallback: [
-                                            'Times New Roman',
-                                            'serif',
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Container(
-                                        width: 28,
-                                        height: 2,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.gold.withValues(
-                                            alpha: 0.7,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            2,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                            const SizedBox(height: 16),
+                            if (visible.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 32,
+                                ),
+                                child: Text(
+                                  lang.t('settings_search_empty'),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 13,
+                                    color: AppColors.muted,
                                   ),
                                 ),
-                                ListView.separated(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: visible.length,
-                                  separatorBuilder: (context, _) => Divider(
-                                    height: 1,
-                                    thickness: 1,
-                                    indent: 66,
-                                    endIndent: 0,
-                                    color: AppColors.muted.withValues(
-                                      alpha: 0.15,
-                                    ),
-                                  ),
-                                  itemBuilder: (context, i) {
-                                    final entry = visible[i];
-                                    return ListTile(
-                                      leading: Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: entry.iconColor.withValues(
-                                            alpha: 0.12,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                        child: Icon(
-                                          entry.icon,
-                                          size: 20,
-                                          color: entry.iconColor,
-                                        ),
-                                      ),
-                                      title: Text(
-                                        lang.t(entry.titleKey),
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.textDark,
-                                          fontFamily: 'Inter',
-                                          fontFamilyFallback: [
-                                            'Times New Roman',
-                                            'serif',
-                                          ],
-                                        ),
-                                      ),
-                                      subtitle: Padding(
-                                        padding: const EdgeInsets.only(top: 2),
-                                        child: Text(
-                                          lang.t(entry.descKey),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontFamily: 'Inter',
-                                            fontSize: 12,
-                                            color: AppColors.muted,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ),
-                                      trailing: const Icon(
-                                        Icons.chevron_right_rounded,
-                                        size: 24,
-                                        color: AppColors.muted,
-                                      ),
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 20,
-                                            vertical: 4,
-                                          ),
-                                      horizontalTitleGap: 14,
-                                      onTap: () {
-                                        Navigator.of(context).push(
-                                          fadeRoute(
-                                            entry.page(context),
-                                          ),
-                                        );
-                                      },
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        const SizedBox(height: 32),
-                        const SizedBox(height: 24),
-                        GestureDetector(
-                          onTap: _onFooterTap,
-                          behavior: HitTestBehavior.opaque,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Text(
-                              'Nanay Anita Â· ${lang.t('settings_about_app_version')}',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 11.5,
-                                color: AppColors.muted,
-                              ),
-                            ),
-                          ),
+                              )
+                            else
+                              buildMenuCard(masterDetail: false),
+                            const SizedBox(height: 32),
+                            const SizedBox(height: 24),
+                            footer,
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
     );
   }
 }
@@ -437,19 +501,16 @@ class _DetailScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Covered by the assistive touch like every other page.
-    return AbuloyTouchScope(
-      child: Scaffold(
-        backgroundColor: AppColors.cream,
-        appBar: _SettingsAppBar(title: title),
-        body: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-                child: child,
-              ),
+    return Scaffold(
+      backgroundColor: AppColors.cream,
+      appBar: _SettingsAppBar(title: title),
+      body: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+              child: child,
             ),
           ),
         ),

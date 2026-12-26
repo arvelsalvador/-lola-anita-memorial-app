@@ -9,7 +9,6 @@ import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/guide_art_precache.dart';
-import 'package:nita/core/utils/motion.dart';
 import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
 import 'package:nita/views/guide/guide_content.dart';
@@ -579,35 +578,47 @@ class _GuidePageState extends State<GuidePage> {
       );
     }
 
-    return PopScope(
-      // Back goes to the previous stop; on the first stop it uses the same
-      // finish path as Done and Skip.
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) {
-          // Some other route owner popped us. Mark/scroll, but do not pop
-          // again from this already-disposed route.
-          _finishGuide(closeRoute: false);
-        } else if (_step > 0) {
-          _goToStep(_step - 1);
-        } else {
-          _finishGuide();
-        }
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): _close,
+        const SingleActivator(LogicalKeyboardKey.arrowRight): _advance,
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
+          if (_step > 0) _goToStep(_step - 1);
+        },
       },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(
-          statusBarColor: Colors.transparent,
-          systemNavigationBarColor: AppColors.charcoal,
-        ),
-        // Transparent so the route below (Home, Settings, or Gallery) shows
-        // through the scrim. The route itself is pushed with `opaque: false`.
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          // Keep the dim layer edge to edge. With the default `true`, any
-          // bottom inset (an on-screen keyboard, for instance) would shrink
-          // the body and leave a bright strip of the app undimmed.
-          resizeToAvoidBottomInset: false,
-          body: body,
+      child: Focus(
+        autofocus: true,
+        child: PopScope(
+          // Back goes to the previous stop; on the first stop it uses the same
+          // finish path as Done and Skip.
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) {
+              // Some other route owner popped us. Mark/scroll, but do not pop
+              // again from this already-disposed route.
+              _finishGuide(closeRoute: false);
+            } else if (_step > 0) {
+              _goToStep(_step - 1);
+            } else {
+              _finishGuide();
+            }
+          },
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light.copyWith(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: AppColors.charcoal,
+            ),
+            // Transparent so the route below (Home, Settings, or Gallery) shows
+            // through the scrim. The route itself is pushed with `opaque: false`.
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              // Keep the dim layer edge to edge. With the default `true`, any
+              // bottom inset (an on-screen keyboard, for instance) would shrink
+              // the body and leave a bright strip of the app undimmed.
+              resizeToAvoidBottomInset: false,
+              body: body,
+            ),
+          ),
         ),
       ),
     );
@@ -1445,9 +1456,9 @@ class _LitTopBar extends StatelessWidget {
   }
 }
 
-/// Bouncing pointer arrow that draws attention to the currently highlighted
-/// target. Loops a 6px vertical offset smoothly up and down.
-class _TourBouncingArrow extends StatefulWidget {
+/// Static pointer arrow that draws attention to the currently highlighted
+/// target.
+class _TourBouncingArrow extends StatelessWidget {
   /// Icon size. Shared with the Abuloy stop so the gap reserved above the
   /// bubble always matches the pointer that fills it.
   static const double size = 28;
@@ -1457,59 +1468,22 @@ class _TourBouncingArrow extends StatefulWidget {
   const _TourBouncingArrow({this.pointingUp = true});
 
   @override
-  State<_TourBouncingArrow> createState() => _TourBouncingArrowState();
-}
-
-class _TourBouncingArrowState extends State<_TourBouncingArrow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _bounceAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
-    _bounceAnim = Tween<double>(
-      begin: 0,
-      end: -6,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     const cream = Color(0xFFF7EDE4);
 
-    return AnimatedBuilder(
-      animation: _bounceAnim,
-      builder: (context, child) {
-        final offset = widget.pointingUp
-            ? _bounceAnim.value
-            : -_bounceAnim.value;
-        return Transform.translate(offset: Offset(0, offset), child: child);
-      },
-      child: Icon(
-        widget.pointingUp
-            ? Icons.arrow_upward_rounded
-            : Icons.arrow_downward_rounded,
-        size: _TourBouncingArrow.size,
-        color: cream,
-        shadows: [
-          Shadow(color: AppColors.gold.withValues(alpha: 0.65), blurRadius: 10),
-          Shadow(
-            color: AppColors.goldLight.withValues(alpha: 0.45),
-            blurRadius: 4,
-          ),
-        ],
-      ),
+    return Icon(
+      pointingUp
+          ? Icons.arrow_upward_rounded
+          : Icons.arrow_downward_rounded,
+      size: _TourBouncingArrow.size,
+      color: cream,
+      shadows: [
+        Shadow(color: AppColors.gold.withValues(alpha: 0.65), blurRadius: 10),
+        Shadow(
+          color: AppColors.goldLight.withValues(alpha: 0.45),
+          blurRadius: 4,
+        ),
+      ],
     );
   }
 }
@@ -1656,10 +1630,7 @@ class _Dialogue extends StatelessWidget {
   }
 }
 
-/// An animated wrapper for the vector illustration: the artwork itself paints
-/// as soon as its frame is available (no artificial entrance delay, which used
-/// to make a cached pose appear noticeably after the speech bubble), and pose
-/// changes cross-fade through the [AnimatedSwitcher].
+/// Static wrapper for the vector illustration.
 class _AliveVector extends StatelessWidget {
   final GuideArt art;
   final double? width;
@@ -1675,8 +1646,9 @@ class _AliveVector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget image = Image.asset(
+    final image = Image.asset(
       art.asset,
+      key: ValueKey(art),
       fit: fit,
       alignment: Alignment.bottomCenter,
       filterQuality: FilterQuality.medium,
@@ -1685,104 +1657,20 @@ class _AliveVector extends StatelessWidget {
       excludeFromSemantics: true,
     );
 
-    image = AnimatedSwitcher(
-      duration: const Duration(milliseconds: 240),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      child: KeyedSubtree(key: ValueKey(art), child: image),
-    );
-
     return SizedBox(width: width, height: height, child: image);
   }
 }
 
-/// An animated wrapper for the speech bubble dialog bar with a staggered entrance
-/// (scale + rise + fade) and smooth step-to-step cross transitions.
-class _AnimatedSpeechBubble extends StatefulWidget {
+/// Static wrapper for the speech bubble dialog bar.
+class _AnimatedSpeechBubble extends StatelessWidget {
   final Widget child;
   final int activeStep;
 
   const _AnimatedSpeechBubble({required this.child, required this.activeStep});
 
   @override
-  State<_AnimatedSpeechBubble> createState() => _AnimatedSpeechBubbleState();
-}
-
-class _AnimatedSpeechBubbleState extends State<_AnimatedSpeechBubble>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _fadeAnim;
-  late final Animation<double> _scaleAnim;
-  late final Animation<Offset> _slideAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    final noAnim = animationsDisabled();
-
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 320),
-    );
-
-    _fadeAnim = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.2, 1.0, curve: Curves.easeOut),
-    );
-    _scaleAnim = Tween<double>(begin: 0.93, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.2, 1.0, curve: Curves.easeOutBack),
-      ),
-    );
-    _slideAnim = Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
-        .animate(
-          CurvedAnimation(
-            parent: _controller,
-            curve: const Interval(0.2, 1.0, curve: Curves.easeOutCubic),
-          ),
-        );
-
-    if (noAnim) {
-      _controller.value = 1.0;
-    } else {
-      _controller.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 260),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (child, animation) {
-        final slide = Tween<Offset>(
-          begin: const Offset(0.04, 0),
-          end: Offset.zero,
-        ).animate(animation);
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(position: slide, child: child),
-        );
-      },
-      child: KeyedSubtree(
-        key: ValueKey(widget.activeStep),
-        child: FadeTransition(
-          opacity: _fadeAnim,
-          child: SlideTransition(
-            position: _slideAnim,
-            child: ScaleTransition(scale: _scaleAnim, child: widget.child),
-          ),
-        ),
-      ),
-    );
+    return KeyedSubtree(key: ValueKey(activeStep), child: child);
   }
 }
 

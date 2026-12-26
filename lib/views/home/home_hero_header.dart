@@ -38,11 +38,63 @@ class LolaHeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
 
     return Container(
       color: AppColors.warmDark,
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final screen = MediaQuery.sizeOf(context);
+          final wideBackdrop =
+              screen.height > 0 && (screen.width / screen.height) > (16 / 9);
+
+          final backdrop = Image.asset(
+            _backgroundAsset,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.high,
+            // Decode on the cover-limiting axis so both portrait phones and
+            // widescreen desktop monitors get crisp hero artwork.
+            cacheWidth: wideBackdrop
+                ? ImageDecode.width(screen.width, context)
+                : null,
+            cacheHeight: wideBackdrop
+                ? null
+                : ImageDecode.height(screen.height, context),
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox.shrink(),
+          );
+
+          final scrim = DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                // Alpha bytes preserved exactly (0x4D / 0x8C / 0xE6).
+                colors: [
+                  AppColors.heroScrim.withValues(
+                    alpha: 77 / 255,
+                  ), // ~30% at top
+                  AppColors.warmDark.withValues(
+                    alpha: 140 / 255,
+                  ), // ~55% mid
+                  AppColors.heroScrim.withValues(
+                    alpha: 230 / 255,
+                  ), // ~90% bottom
+                ],
+              ),
+            ),
+          );
+
+          if (isDesktop && constraints.maxWidth >= 960) {
+            return _buildDesktopHero(
+              context,
+              lang: lang,
+              constraints: constraints,
+              backdrop: backdrop,
+              scrim: scrim,
+            );
+          }
+
           final narrow = constraints.maxWidth < 380;
           final taglineFont = narrow ? 14.0 : 16.0;
           final nameFont = narrow ? 36.0 : 42.0;
@@ -80,46 +132,8 @@ class LolaHeroHeader extends StatelessWidget {
           return Stack(
             fit: StackFit.expand,
             children: [
-              // Full-bleed background image. Decoded at screen width so the
-              // header background never holds a full camera bitmap.
-              Image.asset(
-                _backgroundAsset,
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.high,
-                // Height-axis budget: the background is landscape
-                // (2560x1440) behind a portrait phone screen, so height
-                // is the cover-limiting axis.
-                cacheHeight: ImageDecode.height(
-                  MediaQuery.sizeOf(context).height,
-                  context,
-                ),
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-              // Warm dark scrim over the image so the cream text and gold
-              // frame stay readable; darker toward the bottom where the name
-              // and tagline sit.
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    // Alpha bytes preserved exactly (0x4D / 0x8C / 0xE6).
-                    colors: [
-                      AppColors.heroScrim.withValues(
-                        alpha: 77 / 255,
-                      ), // ~30% at top
-                      AppColors.warmDark.withValues(
-                        alpha: 140 / 255,
-                      ), // ~55% mid
-                      AppColors.heroScrim.withValues(
-                        alpha: 230 / 255,
-                      ), // ~90% bottom
-                    ],
-                  ),
-                ),
-              ),
-
+              backdrop,
+              scrim,
               Align(
                 alignment: Alignment.center,
                 child: MediaQuery.withClampedTextScaling(
@@ -207,6 +221,213 @@ class LolaHeroHeader extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  /// Desktop widescreen hero: places the arched header + framed portrait on
+  /// the left and her name, years, divider, tagline, and gallery cue on the
+  /// right so the banner balances wide viewports and keeps Story content
+  /// visible above the fold.
+  Widget _buildDesktopHero(
+    BuildContext context, {
+    required LanguageProvider lang,
+    required BoxConstraints constraints,
+    required Widget backdrop,
+    required Widget scrim,
+  }) {
+    final availableHeight = constraints.maxHeight;
+    final portraitBudget =
+        ((availableHeight - 86) / FramedMemorialPortrait.frameHeightScale)
+            .clamp(92.0, 160.0);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        backdrop,
+        scrim,
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1020),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: 940,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _memorialHeader(lang.t('tribute_in_loving_memory')),
+                          const SizedBox(height: 8),
+                          Semantics(
+                            label: lang.t('hero_portrait_label', {
+                              'name': model.name,
+                            }),
+                            image: true,
+                            child: _Pressable(
+                              borderRadius: BorderRadius.circular(
+                                portraitBudget *
+                                    FramedMemorialPortrait.frameHeightScale /
+                                    2,
+                              ),
+                              onTap: onTap,
+                              child: FramedMemorialPortrait(
+                                size: portraitBudget,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 56),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  model.name,
+                                  style: const TextStyle(
+                                    fontFamily: 'PlayfairDisplay',
+                                    fontFamilyFallback: _serifFallback,
+                                    fontSize: 48,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.cream,
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Semantics(
+                              label: lang.t('hero_years_label', {
+                                'birth': '${model.birthYear}',
+                                'passing': '${model.passingYear}',
+                              }),
+                              child: Text(
+                                '${model.birthYear}  •  ${model.passingYear}',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontFamilyFallback: _serifFallback,
+                                  fontSize: 18,
+                                  letterSpacing: 3,
+                                  color: AppColors.goldLight.withValues(
+                                    alpha: 0.92,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            const Row(
+                              children: [
+                                OrnamentDivider(
+                                  lineLength: 72,
+                                  lineAlpha: 0.5,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              lang.t('hero_tagline'),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'PlayfairDisplay',
+                                fontFamilyFallback: _serifFallback,
+                                fontStyle: FontStyle.italic,
+                                fontSize: 18,
+                                height: 1.5,
+                                color: AppColors.paleGold,
+                              ),
+                            ),
+                            if (onTap != null) ...[
+                              const SizedBox(height: 20),
+                              HoverBuilder(
+                                builder: (context, hovered) => Material(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(99),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(99),
+                                    mouseCursor: SystemMouseCursors.click,
+                                    onTap: onTap,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 18,
+                                        vertical: 10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: hovered
+                                            ? AppColors.gold.withValues(
+                                                alpha: 0.22,
+                                              )
+                                            : Colors.white.withValues(
+                                                alpha: 0.08,
+                                              ),
+                                        borderRadius: BorderRadius.circular(99),
+                                        border: Border.all(
+                                          color: AppColors.gold.withValues(
+                                            alpha: hovered ? 0.7 : 0.42,
+                                          ),
+                                          width: 0.9,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.photo_library_outlined,
+                                            size: 16,
+                                            color: AppColors.goldLight,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            lang.t('nav_gallery'),
+                                            style: const TextStyle(
+                                              fontFamily: 'Inter',
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.goldLight,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          const Icon(
+                                            Icons.arrow_forward_rounded,
+                                            size: 15,
+                                            color: AppColors.gold,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: OrnamentDivider(lineAlpha: 0.38),
+        ),
+      ],
     );
   }
 

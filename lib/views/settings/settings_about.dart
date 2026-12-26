@@ -8,6 +8,21 @@ class _AboutUsPage extends StatelessWidget {
 
   const _AboutUsPage({this.onOpenTab});
 
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.watch<LanguageProvider>();
+    return _DetailScaffold(
+      title: lang.t('settings_about_app_title'),
+      child: _AboutUsContent(onOpenTab: onOpenTab),
+    );
+  }
+}
+
+class _AboutUsContent extends StatelessWidget {
+  final ValueChanged<int>? onOpenTab;
+
+  const _AboutUsContent({this.onOpenTab});
+
   void _goTab(BuildContext context, int index) {
     Navigator.of(context).popUntil((route) => route.isFirst);
     onOpenTab?.call(index);
@@ -16,11 +31,9 @@ class _AboutUsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    return _DetailScaffold(
-      title: lang.t('settings_about_app_title'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
           OrnamentalCard(
             radius: 12,
             borderColor: AppColors.gold,
@@ -266,7 +279,6 @@ class _AboutUsPage extends StatelessWidget {
             ),
           ),
         ],
-      ),
     );
   }
 }

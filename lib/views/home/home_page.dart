@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
@@ -25,7 +26,6 @@ import 'package:nita/views/gallery/gallery_page.dart';
 import 'package:nita/views/settings/settings_page.dart';
 import 'package:nita/views/words/words_page.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
-import 'package:nita/widgets/abuloy_touch.dart';
 import 'package:nita/widgets/balanced_justify_text.dart';
 
 import 'package:nita/widgets/app_brand_bar.dart';
@@ -33,7 +33,6 @@ import 'package:nita/widgets/curved_memorial_header.dart';
 import 'package:nita/widgets/framed_memorial_portrait.dart';
 import 'package:nita/widgets/ornament_divider.dart';
 import 'package:nita/widgets/ornamental_card.dart';
-import 'package:nita/widgets/reveal_on_appear.dart';
 import 'package:nita/widgets/section_label.dart';
 import 'package:nita/widgets/install_app_dialog.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
@@ -208,24 +207,9 @@ class _HomeShellState extends State<HomeShell> {
   // rebuilding the rest of the shell on every scroll tick.
   final ValueNotifier<double> _storyOffset = ValueNotifier<double>(0);
 
-  // True just after a tab switch, so the hero collapse/expand plays as a
-  // short animated transition instead of snap-following the (just-reset)
-  // scroll offset. Cleared by a timer once the transition has finished.
-  bool _heroTabAnimating = false;
-
-  // Releases [_heroTabAnimating] after the tab-switch transition. Tracked so
-  // it can be canceled on dispose and before re-scheduling on rapid tab hops.
-  Timer? _heroTabTimer;
-
-  // Bumped every time the Story tab is re-entered, forcing StoryPage to
-  // remount with a fresh entrance animation and reset scroll state.
+  // Bumped every time the Story tab is re-entered, resetting StoryPage scroll
+  // state cleanly.
   int _storyVisitId = 0;
-
-  // Drives a quick fade on the tab body whenever the selected tab changes,
-  // so switching tabs reads as a soft cross-fade instead of an instant swap.
-  // (The IndexedStack switch itself is still instant — this just masks it.)
-  double _contentOpacity = 1;
-  Duration _contentFadeDuration = const Duration(milliseconds: 200);
 
   // Tells the gallery when the user switches tabs, so its "featured"
   // glows can reset when they come back to the gallery.
@@ -355,7 +339,6 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
-    _heroTabTimer?.cancel();
     _activeTab.dispose();
     _galleryGuideRequest.dispose();
     _familyGuideRequest.dispose();
@@ -404,11 +387,7 @@ class _HomeShellState extends State<HomeShell> {
     if (target != position.pixels) controller.jumpTo(target);
   }
 
-  void _onHeroDragStart(DragStartDetails details) {
-    // A tab-switch collapse/expand animation must not fight the finger.
-    _heroTabTimer?.cancel();
-    if (_heroTabAnimating) setState(() => _heroTabAnimating = false);
-  }
+  void _onHeroDragStart(DragStartDetails details) {}
 
   void _onHeroDragUpdate(DragUpdateDetails details) {
     _scrollStoryBy(-details.delta.dy);
@@ -444,17 +423,6 @@ class _HomeShellState extends State<HomeShell> {
       }
       _activeTab.value = widget.selectedTab;
       final tabId = _tabIdFor(widget.selectedTab);
-      // Duck the opacity with zero duration (an instant drop, not a fade),
-      // then switch to an animated duration for the rise once the new
-      // tab's scroll position has been reset — two different durations so
-      // the drop can't visually cancel out the rise before it starts.
-      setState(() {
-        _contentFadeDuration = Duration.zero;
-        _contentOpacity = 0;
-        // Give the hero an animated collapse/expand for the tab switch;
-        // otherwise it would snap to the about-to-be-reset scroll offset.
-        _heroTabAnimating = true;
-      });
       // The new tab always starts at the very top, even if it was scrolled
       // down the last time it was visited.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -475,21 +443,6 @@ class _HomeShellState extends State<HomeShell> {
         if (widget.selectedTab == 0) {
           _storyOffset.value = 0;
         }
-        setState(() {
-          _contentFadeDuration = const Duration(milliseconds: 200);
-          _contentOpacity = 1;
-        });
-      });
-      // Release the animated transition once it has had time to finish, so
-      // the hero returns to finger-tracking. A timer — rather than scroll
-      // notifications — avoids jumpTo's own notifications clearing the flag
-      // before the expand animation even starts. The timer is tracked and
-      // canceled on dispose/re-schedule so it never fires into a dead state.
-      _heroTabTimer?.cancel();
-      _heroTabTimer = Timer(const Duration(milliseconds: 340), () {
-        if (mounted && _heroTabAnimating) {
-          setState(() => _heroTabAnimating = false);
-        }
       });
     }
   }
@@ -507,21 +460,25 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final bodies = _buildBodies();
     final screenHeight = MediaQuery.sizeOf(context).height;
-    // Taller hero = bigger portrait: home_hero_header sizes the portrait
-    // from whatever height is left after its fixed text blocks, so the
-    // 150px cap there is only reached once this passes ~455.
-    // The hero shares a non-scrolling Column with the top bar and the
-    // content panel, which is the only flexible child. On short viewports
-    // (landscape phones, ~360px) the 460 floor would leave the panel no
-    // room at all and overflow the Column, so the hero is also capped at
-    // [_heroReservedExtent] below the screen. Phones tall enough for the
-    // 460-580 design range are unaffected.
-    final expandedHeight = math.min(
-      (screenHeight * 0.50).clamp(460.0, 580.0),
-      math.max(0.0, screenHeight - _heroReservedExtent),
-    );
+    final isDesktop = Responsive.isDesktop(context);
+    // Taller hero = bigger portrait on mobile/tablet; on desktop the hero
+    // switches to a widescreen horizontal layout so both the memorial hero
+    // and the opening story section sit comfortably above the fold.
+    final expandedHeight = isDesktop
+        ? math.min(
+            (screenHeight * 0.44).clamp(320.0, 400.0),
+            math.max(0.0, screenHeight - _heroReservedExtent),
+          )
+        : math.min(
+            (screenHeight * 0.50).clamp(460.0, 580.0),
+            math.max(0.0, screenHeight - _heroReservedExtent),
+          );
     final onStoryTab = widget.selectedTab == 0;
     final onCondolencesTab = widget.selectedTab == 4;
+    // On mobile/tablet the Pakikiramay gradient runs up behind a translucent
+    // top bar. On desktop the top bar carries persistent navigation across all
+    // five tabs, so it stays docked solidly at the top in the main Column.
+    final overlayTopBar = onCondolencesTab && !isDesktop;
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
 
     final topBar = _TopBar(
@@ -529,127 +486,115 @@ class _HomeShellState extends State<HomeShell> {
       onOpenFamily: () => widget.onTabChanged(2),
       onOpenTab: widget.onTabChanged,
       onOpenGuide: _openGuideForActiveTab,
-      backgroundColor: onCondolencesTab
+      backgroundColor: overlayTopBar
           ? AppColors.warmDark.withValues(alpha: 0.62)
           : null,
     );
 
-    final shell = Scaffold(
-      backgroundColor: AppColors.cream,
-      // The assistive touch floats over the whole body — top bar, hero,
-      // and content alike — so it can be parked anywhere on screen.
-      body: AbuloyTouchScope(
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                if (!onCondolencesTab) topBar,
-                // The memorial hero belongs to the home page only — on the other
-                // tabs (gallery, family, words, condolences) the pages show their
-                // own headers instead. On the Story tab its height is derived
-                // straight from the scroll offset, so the photo collapses and
-                // re-expands in lockstep with the finger. Tab switches play a
-                // short animated transition instead (see _heroTabAnimating).
-                ValueListenableBuilder<double>(
-                  valueListenable: _storyOffset,
-                  builder: (context, storyOffset, _) {
-                    final heroHeight = onStoryTab
-                        ? (expandedHeight - storyOffset).clamp(
-                            0.0,
-                            expandedHeight,
-                          )
-                        : 0.0;
-                    final heroContent = Listener(
-                      onPointerSignal: _onHeroPointerSignal,
-                      child: GestureDetector(
-                        // Opaque so even the transparent margins around the
-                        // portrait accept the drag. The portrait's tap-to-gallery
-                        // still wins on a tap — the drag recognizer only claims
-                        // the gesture once the finger actually moves.
-                        behavior: HitTestBehavior.opaque,
-                        onVerticalDragStart: _onHeroDragStart,
-                        onVerticalDragUpdate: _onHeroDragUpdate,
-                        onVerticalDragEnd: _onHeroDragEnd,
-                        child: OverflowBox(
-                          alignment: Alignment.topCenter,
-                          maxHeight: expandedHeight,
-                          child: AnimatedOpacity(
-                            opacity: onStoryTab ? 1 : 0,
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeOut,
-                            child: TickerMode(
-                              // The hero sits above the IndexedStack and is only
-                              // visible on the Story tab. Hidden behind opacity 0
-                              // it would still run its infinite animations (the
-                              // portrait's glow pulse in home_effects.dart and the
-                              // curved-header shimmer in home_hero_header.dart),
-                              // so mute its tickers while another tab is active.
-                              enabled: onStoryTab,
-                              child: _heroChild,
+    final shell = CallbackShortcuts(
+      bindings: locked
+          ? const <ShortcutActivator, VoidCallback>{}
+          : <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.digit1, alt: true): () =>
+                  widget.onTabChanged(0),
+              const SingleActivator(LogicalKeyboardKey.digit2, alt: true): () =>
+                  widget.onTabChanged(1),
+              const SingleActivator(LogicalKeyboardKey.digit3, alt: true): () =>
+                  widget.onTabChanged(2),
+              const SingleActivator(LogicalKeyboardKey.digit4, alt: true): () =>
+                  widget.onTabChanged(3),
+              const SingleActivator(LogicalKeyboardKey.digit5, alt: true): () =>
+                  widget.onTabChanged(4),
+            },
+      child: Focus(
+        autofocus: false,
+        child: Scaffold(
+          backgroundColor: AppColors.cream,
+          body: Stack(
+            children: [
+              Column(
+                children: [
+                  if (!overlayTopBar) topBar,
+                  // The memorial hero belongs to the home page only — on the other
+                  // tabs (gallery, family, words, condolences) the pages show their
+                  // own headers instead. On the Story tab its height is derived
+                  // straight from the scroll offset, so the photo collapses and
+                  // re-expands in lockstep with the finger.
+                  ValueListenableBuilder<double>(
+                    valueListenable: _storyOffset,
+                    builder: (context, storyOffset, _) {
+                      final heroHeight = onStoryTab
+                          ? (expandedHeight - storyOffset).clamp(
+                              0.0,
+                              expandedHeight,
+                            )
+                          : 0.0;
+                      final heroContent = Listener(
+                        onPointerSignal: _onHeroPointerSignal,
+                        child: GestureDetector(
+                          // Opaque so even the transparent margins around the
+                          // portrait accept the drag. The portrait's tap-to-gallery
+                          // still wins on a tap — the drag recognizer only claims
+                          // the gesture once the finger actually moves.
+                          behavior: HitTestBehavior.opaque,
+                          onVerticalDragStart: _onHeroDragStart,
+                          onVerticalDragUpdate: _onHeroDragUpdate,
+                          onVerticalDragEnd: _onHeroDragEnd,
+                          child: OverflowBox(
+                            alignment: Alignment.topCenter,
+                            maxHeight: expandedHeight,
+                            child: Opacity(
+                              opacity: onStoryTab ? 1 : 0,
+                              child: TickerMode(
+                                enabled: onStoryTab,
+                                child: _heroChild,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                    return ClipRect(
-                      child: _heroTabAnimating
-                          ? AnimatedContainer(
-                              key: const ValueKey('hero-collapse'),
-                              duration: const Duration(milliseconds: 280),
-                              curve: Curves.easeOutCubic,
-                              height: heroHeight,
-                              color: AppColors.warmDark,
-                              child: heroContent,
-                            )
-                          : Container(
-                              key: const ValueKey('hero-collapse'),
-                              height: heroHeight,
-                              color: AppColors.warmDark,
-                              child: heroContent,
-                            ),
-                    );
-                  },
-                ),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      // NestedScrollView is gone — nothing here needs outer/inner
-                      // sliver coordination anymore, since the hero isn't a sliver.
-                      SafeArea(
-                        top: false,
+                      );
+                      return ClipRect(
                         child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: AppColors.cream,
-                            borderRadius: onCondolencesTab
-                                ? BorderRadius.zero
-                                : const BorderRadius.vertical(
-                                    top: Radius.circular(26),
+                          key: const ValueKey('hero-collapse'),
+                          height: heroHeight,
+                          color: AppColors.warmDark,
+                          child: heroContent,
+                        ),
+                      );
+                    },
+                  ),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        // NestedScrollView is gone — nothing here needs outer/inner
+                        // sliver coordination anymore, since the hero isn't a sliver.
+                        SafeArea(
+                          top: false,
+                          child: Container(
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: AppColors.cream,
+                              borderRadius: overlayTopBar || isDesktop
+                                  ? BorderRadius.zero
+                                  : const BorderRadius.vertical(
+                                      top: Radius.circular(26),
+                                    ),
+                            ),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: Responsive.contentMaxWidth(
+                                    context,
                                   ),
-                          ),
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: Responsive.contentMaxWidth(context),
-                              ),
-                              child: AnimatedOpacity(
-                                opacity: _contentOpacity,
-                                duration: _contentFadeDuration,
-                                curve: Curves.easeOut,
+                                ),
                                 child: IndexedStack(
                                   index: widget.selectedTab,
                                   children: [
                                     for (int i = 0; i < bodies.length; i++)
                                       // IndexedStack keeps every tab mounted, so
-                                      // hidden tabs' infinite animations (the
-                                      // story scroll-reveals, the gallery's
-                                      // animation helpers, and even the
-                                      // condolence candle's flame flicker) would
-                                      // keep burning frames forever. TickerMode
-                                      // mutes every vsync-based ticker below it
-                                      // while its tab is not the active one;
-                                      // muted tickers simply stop and resume
-                                      // when re-enabled.
+                                      // keep TickerMode around each tab so the
+                                      // condolence candle's flame flicker pauses
+                                      // when another tab is active.
                                       TickerMode(
                                         key: ValueKey('tab-ticker-$i'),
                                         enabled: i == widget.selectedTab,
@@ -661,36 +606,40 @@ class _HomeShellState extends State<HomeShell> {
                             ),
                           ),
                         ),
-                      ),
 
-                      // Floating bottom navigation.
-                      Positioned(
-                        left: 20,
-                        right: 20,
-                        bottom: MediaQuery.paddingOf(context).bottom + 16,
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 500),
-                            child: AppBottomNav(
-                              selectedIndex: widget.selectedTab,
-                              onTap: widget.onTabChanged,
+                        // Floating bottom navigation on mobile & tablet;
+                        // desktop moves these tabs into AppBrandBar above.
+                        if (!isDesktop)
+                          Positioned(
+                            left: 20,
+                            right: 20,
+                            bottom: MediaQuery.paddingOf(context).bottom + 16,
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 500,
+                                ),
+                                child: AppBottomNav(
+                                  selectedIndex: widget.selectedTab,
+                                  onTap: widget.onTabChanged,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-            if (onCondolencesTab)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: topBar,
+                ],
               ),
-          ],
+              if (overlayTopBar)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: topBar,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -812,9 +761,12 @@ class _TopBarState extends State<_TopBar> {
       backgroundColor: widget.backgroundColor,
       greeting: greeting,
       helpTooltip: lang.t('guide_help_tooltip'),
+      settingsTooltip: lang.t('settings_title'),
       onHelpTap: widget.onOpenGuide,
       onHomeTap: _handleHomeTap,
       homeTooltip: homeTooltip,
+      selectedNavIndex: widget.selectedTab,
+      onNavTap: widget.onOpenTab,
       onSettingsTap: () {
         Navigator.of(context).push(
           fadeRoute(

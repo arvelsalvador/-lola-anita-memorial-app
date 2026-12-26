@@ -121,12 +121,10 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
 
   void _showTrackPicker() {
     final lang = context.read<LanguageProvider>();
-    showModalBottomSheet(
+    Responsive.showAdaptiveModal<void>(
       context: context,
+      desktopMaxWidth: 420,
       backgroundColor: AppColors.viewerBackground,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
@@ -135,14 +133,26 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  lang.t('gallery_choose_music'),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontWeight: FontWeight.w700,
-                    fontSize: 17,
-                    color: AppColors.paper,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        lang.t('gallery_choose_music'),
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                          color: AppColors.paper,
+                        ),
+                      ),
+                    ),
+                    if (Responsive.isDesktop(sheetContext))
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 20),
+                        color: AppColors.paper.withValues(alpha: 0.7),
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 Flexible(
@@ -254,218 +264,178 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     }
     final item = widget.images[_current.clamp(0, widget.images.length - 1)];
 
-    return Scaffold(
-      backgroundColor: AppColors.viewerBackground,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 800),
-            switchInCurve: Curves.easeInOut,
-            switchOutCurve: Curves.easeOut,
-            child: _KenBurnsPhoto(
-              key: ValueKey(_current),
-              item: item,
-              index: _current,
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.viewerBackground.withValues(alpha: 0.75),
-                  Colors.transparent,
-                  AppColors.viewerBackground.withValues(alpha: 0.65),
-                ],
-                stops: const [0.0, 0.45, 1.0],
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).pop(),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+            _goTo(_current - 1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+            _goTo(_current + 1),
+        const SingleActivator(LogicalKeyboardKey.space): _togglePlay,
+        const SingleActivator(LogicalKeyboardKey.keyM): () {
+          if (_hasMusic) _toggleMute();
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: AppColors.viewerBackground,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              _KenBurnsPhoto(
+                key: ValueKey(_current),
+                item: item,
+                index: _current,
               ),
-            ),
-          ),
-          SafeArea(
-            child: Stack(
-              children: [
-                Positioned(
-                  top: 8,
-                  right: 12,
-                  child: FloatingCloseButton(
-                    onPressed: () => Navigator.of(context).pop(),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.viewerBackground.withValues(alpha: 0.75),
+                      Colors.transparent,
+                      AppColors.viewerBackground.withValues(alpha: 0.65),
+                    ],
+                    stops: const [0.0, 0.45, 1.0],
                   ),
                 ),
-                // Photo counter pinned to the top-left so it never sits
-                // over the middle of the image.
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: PhotoCounterPill(
-                    current: _current,
-                    total: widget.images.length,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+              ),
+              SafeArea(
+                child: Stack(
                   children: [
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: Column(
-                        key: ValueKey(_current),
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            lang.t(item.group.key),
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 15,
-                              color: AppColors.paper,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            lang.t(item.location ?? 'loc_lipa'),
-                            style: const TextStyle(
-                              color: AppColors.paper,
-                              fontSize: 11,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                    Positioned(
+                      top: 8,
+                      right: 12,
+                      child: FloatingCloseButton(
+                        tooltip: 'Close (Esc)',
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircleIconButton(
-                          icon: Icons.skip_previous_rounded,
-                          onTap: () => _goTo(_current - 1),
-                        ),
-                        const SizedBox(width: 14),
-                        CircleIconButton(
-                          icon: _playing
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          size: 30,
-                          filled: true,
-                          onTap: _togglePlay,
-                        ),
-                        const SizedBox(width: 14),
-                        CircleIconButton(
-                          icon: Icons.skip_next_rounded,
-                          onTap: () => _goTo(_current + 1),
-                        ),
-                        if (_hasMusic) ...[
-                          const SizedBox(width: 14),
-                          CircleIconButton(
-                            icon: _muted
-                                ? Icons.volume_off_rounded
-                                : Icons.volume_up_rounded,
-                            onTap: _toggleMute,
-                          ),
-                          if (_availableTracks.length > 1) ...[
-                            const SizedBox(width: 14),
-                            CircleIconButton(
-                              icon: Icons.library_music_rounded,
-                              onTap: _showTrackPicker,
-                            ),
-                          ],
-                        ],
-                      ],
+                    // Photo counter pinned to the top-left so it never sits
+                    // over the middle of the image.
+                    Positioned(
+                      top: 12,
+                      left: 12,
+                      child: PhotoCounterPill(
+                        current: _current,
+                        total: widget.images.length,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Column(
+                          key: ValueKey(_current),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              lang.t(item.group.key),
+                              style: const TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 15,
+                                color: AppColors.paper,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              lang.t(item.location ?? 'loc_lipa'),
+                              style: const TextStyle(
+                                color: AppColors.paper,
+                                fontSize: 11,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CircleIconButton(
+                              icon: Icons.skip_previous_rounded,
+                              tooltip: 'Previous (←)',
+                              onTap: () => _goTo(_current - 1),
+                            ),
+                            const SizedBox(width: 14),
+                            CircleIconButton(
+                              icon: _playing
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              tooltip: _playing ? 'Pause (Space)' : 'Play (Space)',
+                              size: 30,
+                              filled: true,
+                              onTap: _togglePlay,
+                            ),
+                            const SizedBox(width: 14),
+                            CircleIconButton(
+                              icon: Icons.skip_next_rounded,
+                              tooltip: 'Next (→)',
+                              onTap: () => _goTo(_current + 1),
+                            ),
+                            if (_hasMusic) ...[
+                              const SizedBox(width: 14),
+                              CircleIconButton(
+                                icon: _muted
+                                    ? Icons.volume_off_rounded
+                                    : Icons.volume_up_rounded,
+                                tooltip: _muted ? 'Unmute (M)' : 'Mute (M)',
+                                onTap: _toggleMute,
+                              ),
+                              if (_availableTracks.length > 1) ...[
+                                const SizedBox(width: 14),
+                                CircleIconButton(
+                                  icon: Icons.library_music_rounded,
+                                  tooltip: lang.t('gallery_choose_music'),
+                                  onTap: _showTrackPicker,
+                                ),
+                              ],
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _KenBurnsPhoto extends StatefulWidget {
+class _KenBurnsPhoto extends StatelessWidget {
   final GalleryImageItem item;
   final int index;
 
   const _KenBurnsPhoto({super.key, required this.item, required this.index});
 
   @override
-  State<_KenBurnsPhoto> createState() => _KenBurnsPhotoState();
-}
-
-class _KenBurnsPhotoState extends State<_KenBurnsPhoto>
-    with SingleTickerProviderStateMixin {
-  // Static opening frame when the OS requests reduced motion.
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 5200),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (!animationsDisabled()) _controller.forward();
-  }
-
-  late final Animation<double> _scale = Tween<double>(
-    begin: _zoomOut ? 1.14 : 1.0,
-    end: _zoomOut ? 1.0 : 1.14,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
-  late final Animation<Offset> _pan = Tween<Offset>(
-    begin: _panFrom,
-    end: _panTo,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
-  bool get _zoomOut => widget.index.isOdd;
-
-  Offset get _panFrom => switch (widget.index % 4) {
-    0 => const Offset(-0.022, 0),
-    1 => const Offset(0.02, 0.014),
-    2 => const Offset(0, -0.022),
-    _ => const Offset(-0.016, 0.016),
-  };
-
-  Offset get _panTo => switch (widget.index % 4) {
-    0 => const Offset(0.022, 0),
-    1 => const Offset(-0.02, -0.014),
-    2 => const Offset(0, 0.022),
-    _ => const Offset(0.016, -0.016),
-  };
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) => FractionalTranslation(
-        translation: _pan.value,
-        child: Transform.scale(scale: _scale.value, child: child),
+    return Image.asset(
+      item.path,
+      fit: Responsive.isDesktop(context) ? BoxFit.contain : BoxFit.cover,
+      cacheWidth: ImageDecode.width(
+        Responsive.isDesktop(context) ? 1280 : 600,
+        context,
       ),
-      child: Image.asset(
-        widget.item.path,
-        fit: BoxFit.cover,
-        // DPR-aware decode budget for the zoomable Ken Burns slideshow.
-        cacheWidth: ImageDecode.width(600, context),
-        filterQuality: FilterQuality.high,
-        errorBuilder: (c, e, s) => const Center(
-          child: Icon(Icons.broken_image, size: 80, color: AppColors.muted),
-        ),
+      filterQuality: FilterQuality.high,
+      errorBuilder: (c, e, s) => const Center(
+        child: Icon(Icons.broken_image, size: 80, color: AppColors.muted),
       ),
     );
   }

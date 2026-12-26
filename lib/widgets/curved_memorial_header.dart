@@ -2,16 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/utils/motion.dart';
 
 /// "In Loving Memory" header that arcs along the top of a circle, matching
 /// the arched memorial reference graphic. Each letter is rotated to follow
 /// the curve, and a small gold dot flanks each end of the arch.
 ///
-/// One cycle sweeps a soft light across the letters, then rests before
-/// repeating — an occasional shimmer, not a constant glimmer. Stays static
-/// when the OS requests reduced motion. Shared by the home hero and the
-/// splash so both open with the same memorial voice.
+/// Shared by the home hero and the splash so both open with the same memorial
+/// voice.
 class CurvedMemorialHeader extends StatefulWidget {
   const CurvedMemorialHeader({super.key, required this.text});
 
@@ -27,31 +24,14 @@ class CurvedMemorialHeader extends StatefulWidget {
   State<CurvedMemorialHeader> createState() => _CurvedMemorialHeaderState();
 }
 
-class _CurvedMemorialHeaderState extends State<CurvedMemorialHeader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 4800),
-  );
-
+class _CurvedMemorialHeaderState extends State<CurvedMemorialHeader> {
   // Fallback fonts kick in on platforms (Android/Web) where the serif
   // asset isn't registered, so the text never silently disappears.
   static const _serifFallback = ['Times New Roman', 'serif'];
 
-  @override
-  void initState() {
-    super.initState();
-    if (!animationsDisabled()) _controller.repeat();
-  }
-
-  // Text layout here is expensive — one TextPainter per character — and
-  // the shimmer's AnimatedBuilder below rebuilds this widget on every
-  // animation frame, while the CustomPainter keeps painting the same
-  // painters across frames. The painters are therefore laid out once and
-  // cached until [dispose] (they must stay alive as long as they are
-  // painted — disposing right after layout would crash the next paint).
-  // Rebuilt only when the text or the text scale changes, e.g. on the
-  // language toggle or an accessibility font-size change.
+  // Text layout here is expensive — one TextPainter per character — so the
+  // painters are laid out once and cached until [dispose], rebuilt only when
+  // the text or text scale changes.
   TextPainter? _whole;
   List<TextPainter>? _chars;
   double _totalWidth = 0;
@@ -113,7 +93,6 @@ class _CurvedMemorialHeaderState extends State<CurvedMemorialHeader>
 
   @override
   void dispose() {
-    _controller.dispose();
     _whole?.dispose();
     _whole = null;
     if (_chars != null) {
@@ -147,23 +126,17 @@ class _CurvedMemorialHeaderState extends State<CurvedMemorialHeader>
     return Semantics(
       label: widget.text,
       header: true,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          return CustomPaint(
-            size: Size(width, height),
-            painter: _CurvedTextPainter(
-              chars: chars,
-              totalWidth: totalWidth,
-              glyphHeight: glyphHeight,
-              radius: radius,
-              dotAngle: dotAngle,
-              dotRadius: dotRadius,
-              color: AppColors.paleGold,
-              shimmerPhase: _controller.value,
-            ),
-          );
-        },
+      child: CustomPaint(
+        size: Size(width, height),
+        painter: _CurvedTextPainter(
+          chars: chars,
+          totalWidth: totalWidth,
+          glyphHeight: glyphHeight,
+          radius: radius,
+          dotAngle: dotAngle,
+          dotRadius: dotRadius,
+          color: AppColors.paleGold,
+        ),
       ),
     );
   }
@@ -178,7 +151,6 @@ class _CurvedTextPainter extends CustomPainter {
     required this.dotAngle,
     required this.dotRadius,
     required this.color,
-    required this.shimmerPhase,
   });
 
   final List<TextPainter> chars;
@@ -188,13 +160,6 @@ class _CurvedTextPainter extends CustomPainter {
   final double dotAngle;
   final double dotRadius;
   final Color color;
-
-  /// 0..1, looping continuously. Only the first [_sweepWindow] of each
-  /// cycle actually sweeps a light across the text; the rest of the cycle
-  /// is a quiet rest before the next pass.
-  final double shimmerPhase;
-
-  static const _sweepWindow = 0.35;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -215,26 +180,6 @@ class _CurvedTextPainter extends CustomPainter {
       );
     }
 
-    // Soft highlight traveling along the arc during the sweep window,
-    // sitting behind the letters like a light briefly catching the gold.
-    if (shimmerPhase <= _sweepWindow && totalWidth > 0) {
-      final sweepT = Curves.easeInOut.transform(shimmerPhase / _sweepWindow);
-      final highlightPos = -0.15 + sweepT * 1.3; // travels with slight overrun
-      if (highlightPos >= -0.05 && highlightPos <= 1.05) {
-        final angle = (highlightPos - 0.5) * (totalWidth / radius);
-        final hx = cx + radius * math.sin(angle);
-        final hy = cy - radius * math.cos(angle);
-        final glowPaint = Paint()
-          ..shader = RadialGradient(
-            colors: [
-              Colors.white.withValues(alpha: 0.45),
-              Colors.white.withValues(alpha: 0),
-            ],
-          ).createShader(Rect.fromCircle(center: Offset(hx, hy), radius: 16));
-        canvas.drawCircle(Offset(hx, hy), 16, glowPaint);
-      }
-    }
-
     // Letters laid along the arc, each rotated to follow the curve.
     var offset = -totalWidth / 2;
     for (final tp in chars) {
@@ -253,8 +198,7 @@ class _CurvedTextPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CurvedTextPainter oldDelegate) {
-    return oldDelegate.shimmerPhase != shimmerPhase ||
-        oldDelegate.chars.length != chars.length ||
+    return oldDelegate.chars.length != chars.length ||
         oldDelegate.totalWidth != totalWidth ||
         oldDelegate.radius != radius ||
         oldDelegate.dotAngle != dotAngle;

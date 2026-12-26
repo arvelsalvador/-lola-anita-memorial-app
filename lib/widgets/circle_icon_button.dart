@@ -12,6 +12,7 @@ class CircleIconButton extends StatelessWidget {
   final VoidCallback onTap;
   final double size;
   final bool filled;
+  final String? tooltip;
 
   /// When set, the tap target is a square of this size instead of the
   /// icon plus its default 11px padding.
@@ -31,6 +32,7 @@ class CircleIconButton extends StatelessWidget {
     required this.onTap,
     this.size = 22,
     this.filled = false,
+    this.tooltip,
     this.buttonSize,
     this.backgroundColor,
     this.foregroundColor,
@@ -45,16 +47,20 @@ class CircleIconButton extends StatelessWidget {
         foregroundColor ?? (filled ? AppColors.warmDark : AppColors.paper);
     final glyph = Icon(icon, size: size, color: ink);
 
-    return Material(
+    final button = Material(
       color: surface,
       shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         customBorder: const CircleBorder(),
+        mouseCursor: SystemMouseCursors.click,
         onTap: onTap,
         child: buttonSize == null
             ? Padding(padding: const EdgeInsets.all(11), child: glyph)
             : SizedBox(width: buttonSize, height: buttonSize, child: glyph),
       ),
     );
+    if (tooltip == null || tooltip!.isEmpty) return button;
+    return Tooltip(message: tooltip!, child: button);
   }
 }

@@ -61,10 +61,12 @@ class _DatePillFilterCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          GestureDetector(
-            onTap: onToggle,
-            behavior: HitTestBehavior.opaque,
-            child: Row(
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: onToggle,
+              behavior: HitTestBehavior.opaque,
+              child: Row(
               children: [
                 Container(
                   width: 44,
@@ -116,6 +118,7 @@ class _DatePillFilterCard extends StatelessWidget {
                 ),
               ],
             ),
+            ),
           ),
           if (expanded) ...[
             const SizedBox(height: 12),
@@ -162,21 +165,24 @@ class _DatePillFilterCard extends StatelessWidget {
                   ),
                 ),
                 if (filtered)
-                  GestureDetector(
-                    onTap: onClear,
-                    behavior: HitTestBehavior.opaque,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 4,
-                      ),
-                      child: Text(
-                        'Clear',
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.warmDeep,
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: onClear,
+                      behavior: HitTestBehavior.opaque,
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          'Clear',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.warmDeep,
+                          ),
                         ),
                       ),
                     ),
@@ -222,28 +228,31 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.warmDark : AppColors.cream,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected
-                ? AppColors.warmDark
-                : AppColors.stoneBorder.withValues(alpha: 0.8),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.warmDark : AppColors.cream,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected
+                  ? AppColors.warmDark
+                  : AppColors.stoneBorder.withValues(alpha: 0.8),
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          style: TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 12.5,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? Colors.white : AppColors.textDark,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 12.5,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? Colors.white : AppColors.textDark,
+            ),
           ),
         ),
       ),
@@ -475,10 +484,13 @@ class _WeekCalendarState extends State<_WeekCalendar> {
     );
     if (onTap == null) return Expanded(child: inner);
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: inner,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: inner,
+        ),
       ),
     );
   }
@@ -594,33 +606,36 @@ class _MonthPickerState extends State<_MonthPicker> {
               final m = i + 1;
               final selected =
                   _viewYear == widget.year && m == widget.month;
-              return GestureDetector(
-                onTap: () => widget.onPick(_viewYear, m),
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? AppColors.warmDark
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(19),
-                    border: Border.all(
+              return MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () => widget.onPick(_viewYear, m),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
                       color: selected
                           ? AppColors.warmDark
-                          : AppColors.stoneBorder.withValues(alpha: 0.8),
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(19),
+                      border: Border.all(
+                        color: selected
+                            ? AppColors.warmDark
+                            : AppColors.stoneBorder.withValues(alpha: 0.8),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    _adminMonthsShort[m - 1],
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 13,
-                      fontWeight: selected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: selected
-                          ? Colors.white
-                          : AppColors.textDark,
+                    child: Text(
+                      _adminMonthsShort[m - 1],
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 13,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: selected
+                            ? Colors.white
+                            : AppColors.textDark,
+                      ),
                     ),
                   ),
                 ),

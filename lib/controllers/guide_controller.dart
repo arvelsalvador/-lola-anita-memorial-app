@@ -230,13 +230,9 @@ class GuideController extends ChangeNotifier {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final controller = _scrollControllers[tabId];
       if (controller != null && controller.hasClients) {
-        controller.animateTo(
-          0,
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeOutCubic,
-        );
+        controller.jumpTo(0);
       }
-      // The scroll back to the top has started; the shell can take input
+      // The scroll back to the top has completed; the shell can take input
       // again. This is the single unlock point for every guide exit.
       unlockInput();
     });

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/utils/image_decode.dart';
-import 'package:nita/core/utils/motion.dart';
 
 /// Anita's portrait inside the memorial border art — a 1254×1254 gold wreath
 /// whose circular opening is ringed by pearls and flanked by lilies — with a
@@ -167,67 +166,31 @@ class FramedMemorialPortrait extends StatelessWidget {
   }
 }
 
-/// A slow, quiet warmth behind the portrait frame — a soft radial glow that
-/// breathes in and out over several seconds. Meant to feel like a candle's
-/// light, not a UI effect; kept subtle on purpose.
-class _GlowPulse extends StatefulWidget {
+/// A static, soft radial gold warmth behind the portrait frame.
+class _GlowPulse extends StatelessWidget {
   final double size;
   const _GlowPulse({required this.size});
 
   @override
-  State<_GlowPulse> createState() => _GlowPulseState();
-}
-
-class _GlowPulseState extends State<_GlowPulse>
-    with SingleTickerProviderStateMixin {
-  // Static mid-glow when the OS requests reduced motion.
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 3600),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (animationsDisabled()) {
-      _controller.value = 0.5;
-    } else {
-      _controller.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final t = Curves.easeInOut.transform(_controller.value);
-        final peak = AppColors.paleGold.withValues(alpha: 0.10 + 0.16 * t);
-        return Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            // Extra stops feather the tail: a two-stop ramp leaves a visible
-            // disc edge now that the border is narrower than the halo.
-            gradient: RadialGradient(
-              colors: [
-                peak,
-                peak.withValues(alpha: peak.a * 0.55),
-                peak.withValues(alpha: peak.a * 0.15),
-                peak.withValues(alpha: 0),
-              ],
-              stops: const [0, 0.45, 0.75, 1],
-            ),
-          ),
-        );
-      },
+    final peak = AppColors.paleGold.withValues(alpha: 0.18);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        // Extra stops feather the tail: a two-stop ramp leaves a visible
+        // disc edge now that the border is narrower than the halo.
+        gradient: RadialGradient(
+          colors: [
+            peak,
+            peak.withValues(alpha: peak.a * 0.55),
+            peak.withValues(alpha: peak.a * 0.15),
+            peak.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.45, 0.75, 1],
+        ),
+      ),
     );
   }
 }

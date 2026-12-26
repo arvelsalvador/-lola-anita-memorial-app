@@ -6,6 +6,7 @@ import 'package:nita/controllers/forum_controller.dart';
 import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/views/condolences/candle_section.dart';
@@ -168,8 +169,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
       await Scrollable.ensureVisible(
         ctx,
         alignment: 0.1,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
+        duration: Duration.zero,
       );
       await WidgetsBinding.instance.endOfFrame;
     }
@@ -183,8 +183,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
       await Scrollable.ensureVisible(
         ctx,
         alignment: 0.1,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
+        duration: Duration.zero,
       );
       await WidgetsBinding.instance.endOfFrame;
     }
@@ -198,8 +197,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
       await Scrollable.ensureVisible(
         ctx,
         alignment: 0.1,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
+        duration: Duration.zero,
       );
       await WidgetsBinding.instance.endOfFrame;
     }
@@ -268,8 +266,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
         await Scrollable.ensureVisible(
           target,
           alignment: 0.1,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
+          duration: Duration.zero,
         );
         await WidgetsBinding.instance.endOfFrame;
         if (!mounted || _guideOpen || widget.activeTab?.value != _condolencesTab) {
@@ -336,7 +333,8 @@ class _CondolencesPageState extends State<CondolencesPage> {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
-    final topBarHeight = MediaQuery.paddingOf(context).top + 53.0;
+    final isDesktop = Responsive.isDesktop(context);
+    final topBarHeight = isDesktop ? 0.0 : MediaQuery.paddingOf(context).top + 53.0;
 
     return RefreshIndicator(
       onRefresh: _handleRefresh,
@@ -348,45 +346,104 @@ class _CondolencesPageState extends State<CondolencesPage> {
         physics: locked
             ? const NeverScrollableScrollPhysics()
             : const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: RevealOnAppear(
-              id: 'condolences-hero',
-              index: 0,
-              child: _PakikiramayHeroContainer(
-                topPadding: topBarHeight,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-                      child: _PakikiramayHeader(
-                        title: lang.t('nav_condolences'),
-                        subtitle: lang.t('condolences_subtitle'),
-                      ),
+        slivers: isDesktop
+            ? [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(32, 28, 32, 48),
+                  sliver: SliverToBoxAdapter(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 410,
+                          child: RevealOnAppear(
+                            id: 'condolences-hero',
+                            index: 0,
+                            child: _PakikiramayHeroContainer(
+                              topPadding: 8,
+                              roundedAll: true,
+                              child: Column(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      20,
+                                      20,
+                                      20,
+                                      14,
+                                    ),
+                                    child: _PakikiramayHeader(
+                                      title: lang.t('nav_condolences'),
+                                      subtitle: lang.t('condolences_subtitle'),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                    ),
+                                    child: CandleSection(
+                                      condolencesController:
+                                          widget.condolencesController,
+                                      privateMessageKey: _privateMessageKey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 32),
+                        Expanded(
+                          child: CommunityForumSection(
+                            forumController: _forumController,
+                            forumHeaderKey: _forumHeaderKey,
+                            firstPostActionsKey: _actionsKey,
+                          ),
+                        ),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: CandleSection(
-                        condolencesController: widget.condolencesController,
-                        privateMessageKey: _privateMessageKey,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
-            sliver: SliverToBoxAdapter(
-              child: CommunityForumSection(
-                forumController: _forumController,
-                forumHeaderKey: _forumHeaderKey,
-                firstPostActionsKey: _actionsKey,
-              ),
-            ),
-          ),
-        ],
+              ]
+            : [
+                SliverToBoxAdapter(
+                  child: RevealOnAppear(
+                    id: 'condolences-hero',
+                    index: 0,
+                    child: _PakikiramayHeroContainer(
+                      topPadding: topBarHeight,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                            child: _PakikiramayHeader(
+                              title: lang.t('nav_condolences'),
+                              subtitle: lang.t('condolences_subtitle'),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: CandleSection(
+                              condolencesController:
+                                  widget.condolencesController,
+                              privateMessageKey: _privateMessageKey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
+                  sliver: SliverToBoxAdapter(
+                    child: CommunityForumSection(
+                      forumController: _forumController,
+                      forumHeaderKey: _forumHeaderKey,
+                      firstPostActionsKey: _actionsKey,
+                    ),
+                  ),
+                ),
+              ],
       ),
     );
   }
@@ -508,10 +565,12 @@ class _SprigPainter extends CustomPainter {
 class _PakikiramayHeroContainer extends StatelessWidget {
   final double topPadding;
   final Widget child;
+  final bool roundedAll;
 
   const _PakikiramayHeroContainer({
     required this.topPadding,
     required this.child,
+    this.roundedAll = false,
   });
 
   static const Color _top = Color(0xFF6B4A38);
@@ -520,12 +579,29 @@ class _PakikiramayHeroContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = roundedAll
+        ? BorderRadius.circular(24)
+        : const BorderRadius.vertical(bottom: Radius.circular(28));
+
     return Container(
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(28),
-        ),
-        gradient: LinearGradient(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: roundedAll
+            ? Border.all(
+                color: AppColors.gold.withValues(alpha: 0.25),
+                width: 0.8,
+              )
+            : null,
+        boxShadow: roundedAll
+            ? [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.08),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
+        gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
@@ -539,14 +615,12 @@ class _PakikiramayHeroContainer extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(28),
-                  ),
-                  gradient: RadialGradient(
+                  borderRadius: radius,
+                  gradient: const RadialGradient(
                     center: Alignment(0, -0.15),
                     radius: 0.6,
                     colors: [
@@ -559,7 +633,10 @@ class _PakikiramayHeroContainer extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(top: topPadding, bottom: 8),
+            padding: EdgeInsets.only(
+              top: topPadding,
+              bottom: roundedAll ? 24 : 8,
+            ),
             child: child,
           ),
         ],

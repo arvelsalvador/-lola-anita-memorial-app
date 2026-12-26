@@ -101,11 +101,10 @@
 
     #app-loader {
       display: none;
-      transition: opacity 400ms ease;
     }
 
     #app-loader.is-hidden {
-      opacity: 0;
+      display: none;
       pointer-events: none;
     }
 
@@ -115,7 +114,6 @@
       border-radius: 50%;
       border: 2px solid rgba(198, 161, 91, 0.22);
       border-top-color: #C6A15B;
-      animation: app-loader-spin 1s linear infinite;
     }
 
     .app-loader-title {
@@ -146,15 +144,6 @@
 
     .app-noscript {
       gap: 10px;
-    }
-
-    @keyframes app-loader-spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .app-loader-ring { animation: none; }
-      #app-loader { transition: none; }
     }
   </style>
 </head>
@@ -203,15 +192,8 @@
       function hideLoader() {
         if (hidden) return;
         hidden = true;
-        // Let the engine paint its first frame behind the overlay, so the
-        // dark splash fades in without a flash of empty page.
         window.requestAnimationFrame(function () {
-          window.requestAnimationFrame(function () {
-            loader.classList.add('is-hidden');
-            window.setTimeout(function () {
-              if (loader.parentNode) loader.parentNode.removeChild(loader);
-            }, 500);
-          });
+          if (loader.parentNode) loader.parentNode.removeChild(loader);
         });
       }
 

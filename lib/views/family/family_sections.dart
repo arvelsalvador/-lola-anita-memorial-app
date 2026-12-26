@@ -148,9 +148,12 @@ class FamilyGroupSection extends StatelessWidget {
 
               // Cap the grid at the per-card max width so cells never grow
               // past it on wide screens; Center keeps the block centered.
-              // (A per-cell Center would hand its child loose constraints
-              // and defeat the equal-height stretch.)
-              final gridMaxWidth = plotCols * 220.0 + (plotCols - 1) * 12;
+              // Desktop steps the per-card cap up slightly (240px vs 220px
+              // on tablet/mobile) so cards fill wider viewports harmoniously.
+              final maxCardWidth =
+                  Responsive.isDesktop(context) ? 240.0 : 220.0;
+              final gridMaxWidth =
+                  plotCols * maxCardWidth + (plotCols - 1) * 12;
 
               // The header's through-lines and the first descent must line
               // up with the first card of every branch column — each
@@ -436,18 +439,12 @@ class _FamilyApoSectionState extends State<FamilyApoSection> {
 
   void _nextPage() {
     if (_activePage >= _pageCount - 1) return;
-    _pageController.nextPage(
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
+    _pageController.jumpToPage(_activePage + 1);
   }
 
   void _prevPage() {
     if (_activePage <= 0) return;
-    _pageController.previousPage(
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
+    _pageController.jumpToPage(_activePage - 1);
   }
 
   @override
@@ -565,27 +562,30 @@ class _FamilyApoSectionState extends State<FamilyApoSection> {
                               ),
                             ),
                             // "Tingnan lahat" link — now opens the pinch-zoom tree.
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.of(
-                                  context,
-                                ).push(fadeRoute(const FamilyTreeCanvasPage()));
-                              },
-                              child: Text(
-                                _familyText(
-                                  lang,
-                                  'family_view_all_grandchildren',
-                                  'Tingnan lahat',
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.roseDeep,
-                                  decoration: TextDecoration
-                                      .underline, // hints it's tappable
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    fadeRoute(const FamilyTreeCanvasPage()),
+                                  );
+                                },
+                                child: Text(
+                                  _familyText(
+                                    lang,
+                                    'family_view_all_grandchildren',
+                                    'Tingnan lahat',
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.roseDeep,
+                                    decoration: TextDecoration
+                                        .underline, // hints it's tappable
+                                  ),
                                 ),
                               ),
                             ),
@@ -783,8 +783,7 @@ class _PageDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+    return Container(
       width: active ? 16 : 6,
       height: 6,
       decoration: BoxDecoration(
@@ -858,9 +857,11 @@ class _ApoCard extends StatelessWidget {
 
     // Whole card is the tap target — opens the shared detail sheet for
     // this grandchild (same popup as every other relative card).
-    return GestureDetector(
-      onTap: () => showMemberDetailSheet(context, member),
-      child: Column(
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => showMemberDetailSheet(context, member),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // ── Circular portrait or pastel initials ─────────────────
@@ -952,6 +953,7 @@ class _ApoCard extends StatelessWidget {
             ),
         ],
       ),
+    ),
     );
   }
 }
