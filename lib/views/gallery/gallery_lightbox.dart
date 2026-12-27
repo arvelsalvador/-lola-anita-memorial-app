@@ -30,7 +30,12 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
   late final PageController _controller = PageController(
     initialPage: _clampedInitial,
   );
+  final ScrollController _thumbController = ScrollController();
   late int _current = _clampedInitial;
+  final Set<String> _favorites = {};
+
+  static const double _thumbSize = 54.0;
+  static const double _thumbGap = 8.0;
 
   int get _clampedInitial {
     if (widget.images.isEmpty) return 0;
@@ -45,7 +50,25 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _precacheNeighbors(_current);
+      _scrollThumbIntoView(_current, animate: false);
     });
+  }
+
+  void _scrollThumbIntoView(int index, {bool animate = true}) {
+    if (!_thumbController.hasClients) return;
+    final pos = _thumbController.position;
+    final itemSpan = _thumbSize + _thumbGap;
+    final target = (index * itemSpan) - (pos.viewportDimension - _thumbSize) / 2;
+    final clamped = target.clamp(pos.minScrollExtent, pos.maxScrollExtent);
+    if (animate) {
+      _thumbController.animateTo(
+        clamped,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      _thumbController.jumpTo(clamped);
+    }
   }
 
   int _decodeWidth(BuildContext context) =>
@@ -86,25 +109,206 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
       widget.images[index].group == GalleryGroup.remembrances &&
       !widget.galleryController.isUnlocked(widget.images[index].path);
 
+  void _showViewerToast(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13,
+              color: AppColors.paper,
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.charcoal,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _showMoreSheet(LanguageProvider lang, GalleryImageItem item) {
+    final title = lang.t(item.group.key);
+    final location = lang.t(item.location ?? 'loc_lipa');
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.parchment,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.stoneBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'PlayfairDisplay',
+                  fontFamilyFallback: ['Times New Roman', 'serif'],
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.warmDark,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                location,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13,
+                  color: AppColors.muted,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.copy_rounded,
+                  color: AppColors.warmDark,
+                  size: 20,
+                ),
+                title: Text(
+                  lang.isEnglish ? 'Copy details' : 'Kopyahin ang detalye',
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    color: AppColors.warmDark,
+                  ),
+                ),
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: '$title — $location'));
+                  Navigator.pop(ctx);
+                  _showViewerToast(
+                    lang.isEnglish
+                        ? 'Photo details copied'
+                        : 'Nakopya ang detalye ng larawan',
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _navArrow({
     required IconData icon,
     required VoidCallback onTap,
     required bool isDesktop,
     required String tooltip,
+    bool enabled = true,
+    double? customSize,
   }) {
-    return Tooltip(
-      message: tooltip,
+    final size = customSize ?? (isDesktop ? 40.0 : 38.0);
+    return Opacity(
+      opacity: enabled ? 1.0 : 0.34,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: AppColors.cream,
+          shape: const CircleBorder(
+            side: BorderSide(color: AppColors.stoneBorder, width: 1.0),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            mouseCursor: enabled
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            onTap: enabled ? onTap : null,
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Center(
+                child: Icon(
+                  icon,
+                  color: AppColors.warmDark,
+                  size: isDesktop ? 24 : 22,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _actionButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    bool primary = false,
+    bool active = false,
+  }) {
+    final bgColor = primary
+        ? AppColors.sage
+        : active
+        ? AppColors.rose.withValues(alpha: 0.14)
+        : AppColors.cream;
+    final borderColor = primary
+        ? AppColors.sage
+        : active
+        ? AppColors.rose.withValues(alpha: 0.45)
+        : AppColors.stoneBorder;
+    final fgColor = primary
+        ? AppColors.parchment
+        : active
+        ? AppColors.rose
+        : AppColors.warmDark;
+
+    return Expanded(
       child: Material(
-        color: Colors.black.withValues(alpha: isDesktop ? 0.45 : 0.3),
-        shape: const CircleBorder(),
+        color: bgColor,
+        shape: StadiumBorder(
+          side: BorderSide(color: borderColor, width: 1.0),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          customBorder: const CircleBorder(),
+          customBorder: const StadiumBorder(),
           mouseCursor: SystemMouseCursors.click,
           onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.all(isDesktop ? 10 : 6),
-            child: Icon(icon, color: Colors.white, size: isDesktop ? 30 : 26),
+          child: SizedBox(
+            height: 40,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 16.5, color: fgColor),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: fgColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -114,6 +318,7 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
   @override
   void dispose() {
     _controller.dispose();
+    _thumbController.dispose();
     super.dispose();
   }
 
@@ -124,13 +329,20 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
       return const Scaffold(
         backgroundColor: AppColors.viewerBackground,
         body: Center(
-          child: Icon(Icons.broken_image, size: 80, color: Colors.grey),
+          child: Icon(Icons.broken_image, size: 80, color: AppColors.muted),
         ),
       );
     }
-    final item = widget.images[_current.clamp(0, widget.images.length - 1)];
+    final safeIndex = _current.clamp(0, widget.images.length - 1);
+    final item = widget.images[safeIndex];
     final isDesktop = Responsive.isDesktop(context);
-    final decodeWidth = _decodeWidth(context);
+    final isFavorited = _favorites.contains(item.path);
+    final ofWord = lang.isEnglish ? 'of' : (lang.isBicol ? 'kan' : 'ng');
+    final favLabel = lang.isEnglish ? 'Favorite' : 'Paborito';
+    final detailsLabel = lang.isEnglish ? 'Details' : 'Detalye';
+    final shareLabel = lang.isEnglish
+        ? 'Share'
+        : (lang.isBicol ? 'Iheras' : 'Ibahagi');
 
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -144,7 +356,7 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          backgroundColor: AppColors.viewerBackground,
+          backgroundColor: AppColors.cream,
           body: Stack(
             fit: StackFit.expand,
             children: [
@@ -153,6 +365,7 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                 onPageChanged: (i) {
                   setState(() => _current = i);
                   _precacheNeighbors(i);
+                  _scrollThumbIntoView(i);
                 },
                 itemCount: widget.images.length,
                 itemBuilder: (context, i) {
@@ -163,21 +376,43 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                     maxScale: 3.0,
                     child: Center(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isDesktop ? 72 : 0,
-                          vertical: isDesktop ? 48 : 0,
+                        padding: EdgeInsets.fromLTRB(
+                          isDesktop ? 76 : 16,
+                          isDesktop ? 64 : 74,
+                          isDesktop ? 76 : 16,
+                          isDesktop ? 228 : 238,
                         ),
-                        child: Image.asset(
-                          image.path,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.high,
-                          // Viewer tier: bounded decode instead of native
-                          // camera resolution (grid uses ~200-400).
-                          cacheWidth: decodeWidth,
-                          errorBuilder: (c, e, s) => const Icon(
-                            Icons.broken_image,
-                            size: 80,
-                            color: Colors.grey,
+                        child: Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            color: AppColors.parchment,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: AppColors.border,
+                              width: 1.0,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.warmDark.withValues(
+                                  alpha: 0.12,
+                                ),
+                                blurRadius: 28,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(15),
+                            child: Image.asset(
+                              image.path,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                              errorBuilder: (c, e, s) => const Icon(
+                                Icons.broken_image,
+                                size: 80,
+                                color: AppColors.muted,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -202,13 +437,13 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                           ),
                           child: Container(
                             decoration: BoxDecoration(
-                              // Warm golden veil instead of a grey one.
+                              // Soft botanical sage veil matching the Huling Araw palette.
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  AppColors.glowGold.withValues(alpha: 0.16),
-                                  AppColors.gold.withValues(alpha: 0.45),
+                                  AppColors.leafPale.withValues(alpha: 0.20),
+                                  AppColors.sage.withValues(alpha: 0.54),
                                 ],
                               ),
                             ),
@@ -219,35 +454,59 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                                   width: 64,
                                   height: 64,
                                   decoration: BoxDecoration(
-                                    color: AppColors.paper.withValues(
-                                      alpha: 0.92,
+                                    color: AppColors.parchment.withValues(
+                                      alpha: 0.95,
                                     ),
                                     shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.sage.withValues(
+                                        alpha: 0.4,
+                                      ),
+                                      width: 1.2,
+                                    ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppColors.gold.withValues(
-                                          alpha: 0.55,
+                                        color: AppColors.sageNight.withValues(
+                                          alpha: 0.32,
                                         ),
-                                        blurRadius: 24,
+                                        blurRadius: 22,
+                                        offset: const Offset(0, 6),
                                       ),
                                     ],
                                   ),
                                   child: const Icon(
-                                    // The same candle flame that waits behind the
-                                    // Last Day gate.
                                     Icons.local_fire_department_rounded,
                                     size: 32,
-                                    color: AppColors.amber,
+                                    color: AppColors.sage,
                                   ),
                                 ),
                                 const SizedBox(height: 16),
-                                Text(
-                                  lang.t('gallery_tap_to_reveal'),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.candleGlow,
-                                    letterSpacing: 0.6,
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.sageDark.withValues(
+                                      alpha: 0.78,
+                                    ),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: AppColors.leafPale.withValues(
+                                        alpha: 0.35,
+                                      ),
+                                      width: 0.9,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    lang.t('gallery_tap_to_reveal'),
+                                    style: const TextStyle(
+                                      fontFamily: 'Inter',
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.linen,
+                                      letterSpacing: 0.4,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -264,125 +523,276 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                 left: 0,
                 right: 0,
                 child: _ViewerChrome(
-                  current: _current,
-                  total: widget.images.length,
+                  label: '${safeIndex + 1} $ofWord ${widget.images.length}',
                   onClose: () => Navigator.of(context).pop(),
+                  onMore: () => _showMoreSheet(lang, item),
                 ),
               ),
 
-              if (_current > 0)
-                Positioned(
-                  left: isDesktop ? 24 : 12,
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: _navArrow(
-                      icon: Icons.chevron_left_rounded,
-                      onTap: _goPrev,
-                      isDesktop: isDesktop,
-                      tooltip: 'Previous (←)',
+              if (_isLocked(safeIndex))
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _navArrow(
+                            icon: Icons.chevron_left_rounded,
+                            onTap: _goPrev,
+                            isDesktop: isDesktop,
+                            tooltip: 'Previous (←)',
+                            enabled: safeIndex > 0,
+                          ),
+                          const SizedBox(width: 14),
+                          _navArrow(
+                            icon: Icons.chevron_right_rounded,
+                            onTap: _goNext,
+                            isDesktop: isDesktop,
+                            tooltip: 'Next (→)',
+                            enabled: safeIndex < widget.images.length - 1,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              if (_current < widget.images.length - 1)
-                Positioned(
-                  right: isDesktop ? 24 : 12,
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: _navArrow(
-                      icon: Icons.chevron_right_rounded,
-                      onTap: _goNext,
-                      isDesktop: isDesktop,
-                      tooltip: 'Next (→)',
-                    ),
-                  ),
-                ),
-              if (!_isLocked(_current))
+              if (!_isLocked(safeIndex))
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: SafeArea(
                     top: false,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        maxWidth: isDesktop ? 540 : double.infinity,
+                        maxWidth: isDesktop ? 560 : double.infinity,
                       ),
                       child: Container(
-                        key: ValueKey(_current),
                         width: double.infinity,
-                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
+                        margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                        padding: const EdgeInsets.fromLTRB(14, 16, 14, 10),
                         decoration: BoxDecoration(
-                          // Higher-opacity dark base plus a subtle warm
-                          // gradient at the top edge, so the card reads as
-                          // a distinct surface rather than blending into
-                          // the black backdrop behind the photo.
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.78),
-                              Colors.black.withValues(alpha: 0.88),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(22),
+                          color: AppColors.parchment.withValues(alpha: 0.97),
+                          borderRadius: BorderRadius.circular(24),
                           border: Border.all(
-                            color: AppColors.gold.withValues(alpha: 0.35),
-                            width: 1,
+                            color: AppColors.border,
+                            width: 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.4),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
+                              color: AppColors.warmDark.withValues(alpha: 0.10),
+                              blurRadius: 22,
+                              offset: const Offset(0, 6),
                             ),
                           ],
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Small accent line above the title draws the
-                            // eye to the card before you even read the text.
-                            Container(
-                              width: 32,
-                              height: 3,
-                              decoration: BoxDecoration(
-                                color: AppColors.gold,
-                                borderRadius: BorderRadius.circular(2),
+                            Row(
+                              children: [
+                                _navArrow(
+                                  icon: Icons.chevron_left_rounded,
+                                  onTap: _goPrev,
+                                  isDesktop: isDesktop,
+                                  tooltip: 'Previous (←)',
+                                  enabled: safeIndex > 0,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        lang.t(item.group.key),
+                                        style: const TextStyle(
+                                          fontFamily: 'PlayfairDisplay',
+                                          fontFamilyFallback: [
+                                            'Times New Roman',
+                                            'serif',
+                                          ],
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 22,
+                                          height: 1.15,
+                                          color: AppColors.warmDark,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(
+                                            Icons.location_on_outlined,
+                                            size: 14,
+                                            color: AppColors.sage,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Text(
+                                              lang.t(
+                                                item.location ?? 'loc_lipa',
+                                              ),
+                                              style: const TextStyle(
+                                                fontFamily: 'Inter',
+                                                color: AppColors.muted,
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _navArrow(
+                                  icon: Icons.chevron_right_rounded,
+                                  onTap: _goNext,
+                                  isDesktop: isDesktop,
+                                  tooltip: 'Next (→)',
+                                  enabled:
+                                      safeIndex < widget.images.length - 1,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            SizedBox(
+                              height: _thumbSize + 4,
+                              child: ListView.separated(
+                                controller: _thumbController,
+                                scrollDirection: Axis.horizontal,
+                                itemCount: widget.images.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: _thumbGap),
+                                itemBuilder: (context, i) {
+                                  final thumb = widget.images[i];
+                                  final selected = i == safeIndex;
+                                  final thumbLocked = _isLocked(i);
+                                  final thumbImage = Image.asset(
+                                    thumb.path,
+                                    width: _thumbSize,
+                                    height: _thumbSize,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: ImageDecode.width(
+                                      _thumbSize,
+                                      context,
+                                    ),
+                                    errorBuilder: (_, _, _) => Container(
+                                      color: AppColors.cream,
+                                      child: const Icon(
+                                        Icons.photo_outlined,
+                                        size: 18,
+                                        color: AppColors.muted,
+                                      ),
+                                    ),
+                                  );
+
+                                  return GestureDetector(
+                                    onTap: () => _controller.animateToPage(
+                                      i,
+                                      duration: const Duration(
+                                        milliseconds: 220,
+                                      ),
+                                      curve: Curves.easeOutCubic,
+                                    ),
+                                    child: AnimatedOpacity(
+                                      duration: const Duration(
+                                        milliseconds: 160,
+                                      ),
+                                      opacity: selected ? 1.0 : 0.62,
+                                      child: Container(
+                                        width: _thumbSize,
+                                        height: _thumbSize,
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          border: selected
+                                              ? Border.all(
+                                                  color: AppColors.sage,
+                                                  width: 2.2,
+                                                )
+                                              : Border.all(
+                                                  color: AppColors.border,
+                                                  width: 1.0,
+                                                ),
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            selected ? 8 : 10,
+                                          ),
+                                          child: thumbLocked
+                                              ? ImageFiltered(
+                                                  imageFilter: ImageFilter.blur(
+                                                    sigmaX: 6,
+                                                    sigmaY: 6,
+                                                  ),
+                                                  child: thumbImage,
+                                                )
+                                              : thumbImage,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            Container(
+                              height: 1,
+                              color: AppColors.border,
                             ),
                             const SizedBox(height: 10),
-                            Text(
-                              lang.t(item.group.key),
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontWeight: FontWeight.w700,
-                                fontSize: 20,
-                                color: AppColors.paper,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 8),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
-                                  Icons.place_rounded,
-                                  size: 13,
-                                  color: AppColors.goldLight,
+                                _actionButton(
+                                  icon: isFavorited
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  active: isFavorited,
+                                  label: favLabel,
+                                  onTap: () {
+                                    setState(() {
+                                      if (isFavorited) {
+                                        _favorites.remove(item.path);
+                                      } else {
+                                        _favorites.add(item.path);
+                                      }
+                                    });
+                                  },
                                 ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    lang.t(item.location ?? 'loc_lipa'),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                                const SizedBox(width: 8),
+                                _actionButton(
+                                  icon: Icons.info_outline_rounded,
+                                  label: detailsLabel,
+                                  onTap: () => _showMoreSheet(lang, item),
+                                ),
+                                const SizedBox(width: 8),
+                                _actionButton(
+                                  icon: Icons.share_outlined,
+                                  label: shareLabel,
+                                  primary: true,
+                                  onTap: () {
+                                    final text =
+                                        '${lang.t(item.group.key)} — ${lang.t(item.location ?? 'loc_lipa')}';
+                                    Clipboard.setData(
+                                      ClipboardData(text: text),
+                                    );
+                                    _showViewerToast(
+                                      lang.isEnglish
+                                          ? 'Ready to share'
+                                          : 'Handa nang ibahagi',
+                                    );
+                                  },
                                 ),
                               ],
                             ),
@@ -400,42 +810,64 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
   }
 }
 
-/// Top overlay for the full-screen photo viewer: a close button
-/// (top-right) and a "current / total" counter pill (top-left).
-/// Lives here (not the page shell) because the lightbox is its only user.
+/// Top overlay for the full-screen photo viewer: close icon on the left,
+/// localized counter ("2 ng 70") in the center, and overflow menu on the right.
 class _ViewerChrome extends StatelessWidget {
-  final int current;
-  final int total;
+  final String label;
   final VoidCallback onClose;
+  final VoidCallback onMore;
 
   const _ViewerChrome({
-    required this.current,
-    required this.total,
+    required this.label,
     required this.onClose,
+    required this.onMore,
   });
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      bottom: false,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         child: Row(
           children: [
-            const SizedBox(
-              width: 38,
-            ), // balances the close button's width so the counter stays centered
+            _chromeIconButton(icon: Icons.close_rounded, onTap: onClose),
             Expanded(
-              child: Text(
-                '${current + 1} / $total',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.paper,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.parchment.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.border,
+                      width: 1.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.warmDark.withValues(alpha: 0.06),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      color: AppColors.warmDark,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),
-            _chromeIconButton(icon: Icons.close_rounded, onTap: onClose),
+            _chromeIconButton(icon: Icons.more_horiz_rounded, onTap: onMore),
           ],
         ),
       ),
@@ -447,14 +879,21 @@ class _ViewerChrome extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: AppColors.viewerBackground.withValues(alpha: 0.55),
-      shape: const CircleBorder(),
+      color: AppColors.parchment.withValues(alpha: 0.94),
+      shape: const CircleBorder(
+        side: BorderSide(color: AppColors.border, width: 1.0),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         customBorder: const CircleBorder(),
+        mouseCursor: SystemMouseCursors.click,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(icon, color: AppColors.paper, size: 22),
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Center(
+            child: Icon(icon, color: AppColors.warmDark, size: 22),
+          ),
         ),
       ),
     );

@@ -39,7 +39,7 @@ List<_SettingEntry> _entriesFor(
 ) => [
   _SettingEntry(
     icon: Icons.person_outline_rounded,
-    iconColor: AppColors.gold,
+    iconColor: AppColors.sage,
     titleKey: 'settings_about_dev_title',
     descKey: 'settings_desc_dev',
     page: (_) => _AboutDeveloperPage(onViewFamily: onViewFamily),
@@ -47,7 +47,7 @@ List<_SettingEntry> _entriesFor(
   ),
   _SettingEntry(
     icon: Icons.info_outline_rounded,
-    iconColor: AppColors.rose,
+    iconColor: AppColors.sage,
     titleKey: 'settings_about_app_title',
     descKey: 'settings_desc_about',
     page: (_) => _AboutUsPage(onOpenTab: onOpenTab),
@@ -122,37 +122,44 @@ class _SettingsPageState extends State<SettingsPage> {
         : visible[_desktopSelectedIndex.clamp(0, visible.length - 1)];
 
     Widget buildMenuCard({required bool masterDetail}) {
-      return OrnamentalCard(
-        radius: 12,
-        borderColor: AppColors.gold,
-        borderAlpha: 0.2,
-        borderWidth: 0.6,
-        shadowOpacity: 0.06,
+      return Container(
+        decoration: BoxDecoration(
+          color: AppColors.parchment,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border, width: 1.0),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     lang.t('settings_menu_title'),
                     style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textDark,
-                      fontFamily: 'Inter',
+                      fontFamily: 'PlayfairDisplay',
                       fontFamilyFallback: ['Times New Roman', 'serif'],
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.warmDark,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 5),
                   Container(
                     width: 28,
-                    height: 2,
+                    height: 2.5,
                     decoration: BoxDecoration(
-                      color: AppColors.gold.withValues(alpha: 0.7),
+                      color: AppColors.sage.withValues(alpha: 0.75),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -163,12 +170,12 @@ class _SettingsPageState extends State<SettingsPage> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: visible.length,
-              separatorBuilder: (context, _) => Divider(
+              separatorBuilder: (context, _) => const Divider(
                 height: 1,
                 thickness: 1,
-                indent: 66,
-                endIndent: 0,
-                color: AppColors.muted.withValues(alpha: 0.15),
+                indent: 72,
+                endIndent: 16,
+                color: AppColors.border,
               ),
               itemBuilder: (context, i) {
                 final entry = visible[i];
@@ -177,26 +184,23 @@ class _SettingsPageState extends State<SettingsPage> {
                     i == _desktopSelectedIndex.clamp(0, visible.length - 1);
                 return ListTile(
                   selected: active,
-                  selectedTileColor: AppColors.goldLight.withValues(
-                    alpha: 0.28,
-                  ),
+                  selectedTileColor: AppColors.sage.withValues(alpha: 0.09),
                   leading: Container(
-                    width: 40,
-                    height: 40,
+                    width: 42,
+                    height: 42,
                     decoration: BoxDecoration(
                       color: entry.iconColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(13),
                     ),
                     child: Icon(entry.icon, size: 20, color: entry.iconColor),
                   ),
                   title: Text(
                     lang.t(entry.titleKey),
                     style: const TextStyle(
+                      fontFamily: 'Inter',
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
-                      fontFamily: 'Inter',
-                      fontFamilyFallback: ['Times New Roman', 'serif'],
+                      color: AppColors.warmDark,
                     ),
                   ),
                   subtitle: Padding(
@@ -207,7 +211,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: 'Inter',
-                        fontSize: 12,
+                        fontSize: 12.5,
                         color: AppColors.muted,
                         height: 1.4,
                       ),
@@ -215,12 +219,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   trailing: Icon(
                     Icons.chevron_right_rounded,
-                    size: 24,
-                    color: active ? AppColors.roseDeep : AppColors.muted,
+                    size: 22,
+                    color: active ? AppColors.sage : AppColors.muted,
                   ),
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 4,
+                    horizontal: 18,
+                    vertical: 6,
                   ),
                   horizontalTitleGap: 14,
                   onTap: () {
@@ -233,6 +237,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 );
               },
             ),
+            const SizedBox(height: 6),
           ],
         ),
       );
@@ -381,44 +386,88 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
-/// Slim dark app bar shared by the menu and detail pages: rounded
-/// chevron back on the left, centered title, no trailing action.
+/// Warm parchment top bar shared by Settings and its detail pages, matching
+/// the rest of the app's `AppBrandBar` and viewer chrome.
 class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   const _SettingsAppBar({required this.title});
 
   @override
-  Size get preferredSize => const Size.fromHeight(48);
+  Size get preferredSize => const Size.fromHeight(62);
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.charcoal,
-      foregroundColor: AppColors.goldLight,
-      centerTitle: true,
-      toolbarHeight: 48,
-      leading: IconButton(
-        icon: const Icon(Icons.chevron_left_rounded, size: 28),
-        onPressed: () => Navigator.of(context).maybePop(),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.cream,
+        border: const Border(
+          bottom: BorderSide(color: AppColors.border, width: 1.0),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
-          color: AppColors.goldLight,
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 62,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                Material(
+                  color: AppColors.paper.withValues(alpha: 0.9),
+                  shape: const CircleBorder(
+                    side: BorderSide(color: AppColors.border, width: 1.0),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    mouseCursor: SystemMouseCursors.click,
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: const SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Center(
+                        child: Icon(
+                          Icons.arrow_back_rounded,
+                          size: 20,
+                          color: AppColors.warmDark,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'PlayfairDisplay',
+                      fontFamilyFallback: ['Times New Roman', 'serif'],
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.warmDark,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 40),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Pill search input: light warm-gray fill, magnifier on the left,
-/// clear button when text is present.
+/// Pill search input matching the Gallery and Family search bars.
 class _SearchBar extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
@@ -433,27 +482,46 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       height: 48,
+      decoration: BoxDecoration(
+        color: AppColors.parchment,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border, width: 1.0),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       child: TextField(
         controller: controller,
         onChanged: onChanged,
         style: const TextStyle(
           fontFamily: 'Inter',
-          fontSize: 14,
-          color: AppColors.textDark,
+          fontSize: 14.5,
+          color: AppColors.warmDark,
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 14,
+            fontSize: 14.5,
             color: AppColors.muted,
           ),
-          prefixIcon: const Icon(
-            Icons.search_rounded,
-            size: 20,
-            color: AppColors.muted,
+          prefixIcon: const Padding(
+            padding: EdgeInsets.only(left: 14, right: 8),
+            child: Icon(
+              Icons.search_rounded,
+              size: 21,
+              color: AppColors.muted,
+            ),
+          ),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 42,
+            minHeight: 42,
           ),
           suffixIcon: controller.text.isEmpty
               ? null
@@ -465,27 +533,11 @@ class _SearchBar extends StatelessWidget {
                   ),
                   onPressed: onClear,
                 ),
-          filled: true,
-          fillColor: AppColors.paper,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: AppColors.gold.withValues(alpha: 0.3),
-              width: 0.8,
-            ),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 13,
+            horizontal: 4,
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: AppColors.gold.withValues(alpha: 0.3),
-              width: 0.8,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.rose, width: 1),
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
         ),
       ),
     );

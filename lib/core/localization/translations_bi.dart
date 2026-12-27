@@ -766,11 +766,19 @@ const Map<String, String> translationsBi = {
       'ladawan na may musika. Pindoton an volume button para i-mute, o an '
       'music button para pumili nin ibang kanta.',
   'gallery_guide_done': 'Nasabutan ko',
-  // ── Giya sa Pamilya: sarong card nin miyembro ──────────────────────────
+  // ── Giya sa Pamilya: guyodon, miyembro, asin zoom ───────────────────────
+  'family_guide_pan_title': 'Hiruon an puon kan pamilya',
+  'family_guide_pan_body':
+      'Guyodon an screen para maglipat sa parte kan puon kan pamilya na '
+      'gusto mong hilingon.',
   'family_guide_member_title': 'Pindoton an sarong miyembro',
   'family_guide_member_body':
       'Pindoton an card kan sarong miyembro para mahiling an saiyang personal '
       'na impormasyon: an istorya, pamilya, asin mga ladawan niya.',
+  'family_guide_zoom_title': 'Padakulaon o pasaditon',
+  'family_guide_zoom_body':
+      'Gamiton an + asin - na button sa gilid para mag-zoom in o mag-zoom '
+      'out sa screen.',
   'family_guide_done': 'Nasabutan ko',
   // ── Giya sa Mga Tataramon: mga filter pill ─────────────────────────────
   'words_guide_pills_title': 'Salaon an mga mensahe',

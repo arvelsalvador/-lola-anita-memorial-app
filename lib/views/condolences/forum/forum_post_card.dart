@@ -553,7 +553,7 @@ class _ForumPostCardState extends State<ForumPostCard> {
         border: Border.all(color: AppColors.stoneBorder, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppColors.warmDark.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 1),
           ),
@@ -1095,7 +1095,7 @@ class _ForumPostCardState extends State<ForumPostCard> {
                       bottom: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.paper,
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(color: AppColors.stoneBorder),
                     ),
@@ -1156,7 +1156,7 @@ class _ForumPostCardState extends State<ForumPostCard> {
                           backgroundColor: AppColors.warmDark,
                           disabledBackgroundColor: AppColors.warmDark
                               .withValues(alpha: 0.3),
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.linen,
                           minimumSize: const Size(36, 36),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           padding: EdgeInsets.zero,
@@ -1167,7 +1167,7 @@ class _ForumPostCardState extends State<ForumPostCard> {
                                 height: 14,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppColors.linen,
                                 ),
                               )
                             : const Icon(
@@ -1607,13 +1607,7 @@ class _MentionMessageText extends StatelessWidget {
 /// Pastel avatar background picked from the name hash, so each visitor
 /// keeps one stable color (mockup: cream, mint, lavender, ...).
 Color _avatarColor(String name) {
-  const palette = [
-    Color(0xFFF3E3C2),
-    Color(0xFFD9E9E0),
-    Color(0xFFDED9F2),
-    Color(0xFFF2DCCD),
-    Color(0xFFD5E4F5),
-  ];
+  const palette = AppColors.forumAvatarPalette;
   final clean = name.trim();
   if (clean.isEmpty) return palette[0];
   var hash = 0;
@@ -1630,7 +1624,7 @@ class _InitialAvatar extends StatelessWidget {
 
   const _InitialAvatar({
     required this.initials,
-    this.color = const Color(0xFFF3E3C2),
+    this.color = AppColors.goldLight,
   });
 
   @override
@@ -1659,12 +1653,12 @@ class _InitialAvatar extends StatelessWidget {
 
 /// True heart-red for liked state (not brown).
 class _LikeRed {
-  static const color = Color(0xFFD92D20);
+  static const color = AppColors.likeRed;
 }
 
 /// Memorial blue for @mentions (mockup style).
 class _MentionBlue {
-  static const color = Color(0xFF2B5CE6);
+  static const color = AppColors.mentionBlue;
 }
 
 /// Flat text action: icon + label, no fill, no border.

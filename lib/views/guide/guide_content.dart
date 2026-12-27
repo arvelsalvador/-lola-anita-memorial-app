@@ -27,7 +27,9 @@ enum GuideSpotlight {
   gallerySearchBar,
   galleryFilterPills,
   galleryFeaturedCard,
+  familyPan,
   familyMember,
+  familyZoom,
   wordsFilterPills,
   condolencesPrivateMessage,
   condolencesCommunityForum,
@@ -117,7 +119,15 @@ const List<GuideStep> galleryGuideSteps = [
   galleryFeaturedGuideStep,
 ];
 
-/// The Family tour's only stop: a member card. Tapping any card on the
+/// Step 1 of the Family tour: drag/pan the family tree to explore other areas.
+const GuideStep familyPanGuideStep = GuideStep(
+  art: GuideArt.touchPhone,
+  titleKey: 'family_guide_pan_title',
+  bodyKey: 'family_guide_pan_body',
+  spotlight: GuideSpotlight.familyPan,
+);
+
+/// Step 2 of the Family tour: a member node. Tapping any member on the
 /// Pamilya page opens that person's detail sheet.
 const GuideStep familyMemberGuideStep = GuideStep(
   art: GuideArt.pointUp,
@@ -126,7 +136,19 @@ const GuideStep familyMemberGuideStep = GuideStep(
   spotlight: GuideSpotlight.familyMember,
 );
 
-const List<GuideStep> familyGuideSteps = [familyMemberGuideStep];
+/// Step 3 of the Family tour: the + and - zoom buttons.
+const GuideStep familyZoomGuideStep = GuideStep(
+  art: GuideArt.pointUp,
+  titleKey: 'family_guide_zoom_title',
+  bodyKey: 'family_guide_zoom_body',
+  spotlight: GuideSpotlight.familyZoom,
+);
+
+const List<GuideStep> familyGuideSteps = [
+  familyPanGuideStep,
+  familyMemberGuideStep,
+  familyZoomGuideStep,
+];
 
 /// The Words (Mga Salita) tour's only stop: the filter pills row.
 const GuideStep wordsFilterPillsGuideStep = GuideStep(

@@ -73,24 +73,32 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
 
     return Column(
       children: [
-        OrnamentalCard(
+        Container(
           height: 48,
-          radius: 12,
-          borderColor: AppColors.gold,
-          borderAlpha: 0.16,
-          borderWidth: 0.8,
-          shadowOpacity: 0.02,
-          shadowBlur: 8,
-          shadowOffset: const Offset(0, 2),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppColors.parchment,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppColors.border,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.07),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              Icon(
-                Icons.search,
-                size: 19,
-                color: AppColors.warmMid.withValues(alpha: 0.8),
+              const Icon(
+                Icons.search_rounded,
+                size: 21,
+                color: AppColors.muted,
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 10),
               Expanded(
                 child: TextField(
                   controller: _controller,
@@ -98,21 +106,21 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                   onChanged: (value) => setState(() => _query = value),
                   style: const TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: 13.5,
-                    color: AppColors.textDark,
+                    fontSize: 14.5,
+                    color: AppColors.warmDark,
                   ),
                   decoration: InputDecoration.collapsed(
                     hintText: lang.t('family_search_hint'),
                     hintStyle: const TextStyle(
                       fontFamily: 'Inter',
-                      fontSize: 13.5,
+                      fontSize: 14.5,
                       color: AppColors.muted,
                     ),
                   ),
                 ),
               ),
               if (_query.isNotEmpty) ...[
-                const SizedBox(width: 9),
+                const SizedBox(width: 8),
                 InkWell(
                   onTap: () {
                     _controller.clear();
@@ -121,9 +129,9 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                   },
                   customBorder: const CircleBorder(),
                   child: const Icon(
-                    Icons.close,
-                    size: 19,
-                    color: AppColors.warmMid,
+                    Icons.close_rounded,
+                    size: 18,
+                    color: AppColors.muted,
                   ),
                 ),
               ],
@@ -156,8 +164,12 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                       ),
                     ),
                   )
-                : Column(
-                    children: [
+                : ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 220),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
                         child: Align(
@@ -179,6 +191,8 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                         _SearchResultTile(member: member),
                     ],
                   ),
+                ),
+              ),
           ),
         ],
       ],
@@ -211,7 +225,7 @@ class _SearchResultTile extends StatelessWidget {
               height: 38,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: member.photoPath == null ? bg : Colors.white,
+                color: member.photoPath == null ? bg : AppColors.paper,
               ),
               child: member.photoPath == null
                   ? Center(

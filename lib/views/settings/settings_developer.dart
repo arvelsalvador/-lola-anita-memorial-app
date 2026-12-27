@@ -39,66 +39,75 @@ class _AboutDeveloperContent extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
     return Column(
       children: [
-          OrnamentalCard(
-            radius: 12,
-            borderColor: AppColors.rose,
-            borderAlpha: 0.14,
-            borderWidth: 0.6,
-            shadowOpacity: 0.06,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                // Clean header wash: a soft gold fade behind the portrait.
-                // (The cropped spray corners used to sit here, but the
-                // aggressive crop upscaled them into a blurry wash.)
-                Container(
-                  height: 148,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        AppColors.goldLight.withValues(alpha: 0.55),
-                        AppColors.goldLight.withValues(alpha: 0),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.parchment,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.border, width: 1.0),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.06),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              // Soft botanical sage wash behind the developer portrait.
+              Container(
+                height: 152,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.sage.withValues(alpha: 0.14),
+                      AppColors.sage.withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+                child: Center(
+                  child: Container(
+                    width: 108,
+                    height: 108,
+                    padding: const EdgeInsets.all(3.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.parchment,
+                      border: Border.all(
+                        color: AppColors.warmBorder.withValues(alpha: 0.75),
+                        width: 1.1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.warmDark.withValues(alpha: 0.12),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
                       ],
                     ),
-                  ),
-                  child: Center(
                     child: Container(
-                      width: 96,
-                      height: 96,
+                      padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: AppColors.gold.withValues(alpha: 0.5),
-                          width: 2,
+                          color: AppColors.sage.withValues(alpha: 0.65),
+                          width: 1.4,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.warmDark.withValues(alpha: 0.15),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
                       ),
                       child: ClipOval(
                         child: Image.asset(
                           _photo,
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.high,
-                          cacheWidth: ImageDecode.width(96, context),
+                          cacheWidth: ImageDecode.width(108, context),
                           errorBuilder: (_, _, _) => Container(
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppColors.roseLight.withValues(alpha: 0.6),
-                                  AppColors.goldLight.withValues(alpha: 0.6),
-                                ],
-                              ),
+                              color: AppColors.sage.withValues(alpha: 0.14),
                             ),
                             child: const Text(
                               'AS',
@@ -106,7 +115,7 @@ class _AboutDeveloperContent extends StatelessWidget {
                                 fontFamily: 'Inter',
                                 fontSize: 28,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.roseDeep,
+                                color: AppColors.sage,
                               ),
                             ),
                           ),
@@ -115,137 +124,144 @@ class _AboutDeveloperContent extends StatelessWidget {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                  child: Column(
-                    children: [
-                      const Text(
-                        'Arvel Salvador',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textDark,
-                          fontFamily: 'Inter',
-                          fontFamilyFallback: ['Times New Roman', 'serif'],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
+                child: Column(
+                  children: [
+                    const Text(
+                      'Arvel Salvador',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'PlayfairDisplay',
+                        fontFamilyFallback: ['Times New Roman', 'serif'],
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.warmDark,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Divider(
+                            color: AppColors.border,
+                            thickness: 1,
+                          ),
                         ),
+                        const SizedBox(width: 12),
+                        Text(
+                          lang.t('settings_about_dev_role'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.3,
+                            color: AppColors.sage,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Divider(
+                            color: AppColors.border,
+                            thickness: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      lang.t('settings_about_dev_dedication'),
+                      textAlign: TextAlign.justify,
+                      style: AppTextStyles.bodyText.copyWith(
+                        color: AppColors.textDark,
                       ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              height: 1,
-                              color: AppColors.gold.withValues(alpha: 0.35),
-                            ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Divider(
+                            color: AppColors.border,
+                            thickness: 1,
                           ),
-                          const SizedBox(width: 10),
-                          Text(
-                            lang.t('settings_about_dev_role'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 13,
-                              letterSpacing: 0.4,
-                              color: AppColors.goldInk,
-                            ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          lang
+                              .t('settings_about_dev_built_with')
+                              .toUpperCase(),
+                          style: AppTextStyles.sectionLabel.copyWith(
+                            color: AppColors.sage,
+                            fontWeight: FontWeight.w600,
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              height: 1,
-                              color: AppColors.gold.withValues(alpha: 0.35),
-                            ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Divider(
+                            color: AppColors.border,
+                            thickness: 1,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        lang.t('settings_about_dev_dedication'),
-                        textAlign: TextAlign.justify,
-                        style: AppTextStyles.bodyText,
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              height: 1,
-                              color: AppColors.rose.withValues(alpha: 0.25),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            lang
-                                .t('settings_about_dev_built_with')
-                                .toUpperCase(),
-                            style: AppTextStyles.sectionLabel,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              height: 1,
-                              color: AppColors.rose.withValues(alpha: 0.25),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _StackGroup(
-                        label: lang.t('settings_stack_languages'),
-                        children: const [
-                          _TechChip(icon: Icons.web_rounded, label: 'HTML'),
-                          _TechChip(icon: Icons.palette_outlined, label: 'CSS'),
-                          _TechChip(
-                            icon: Icons.javascript_rounded,
-                            label: 'JavaScript',
-                          ),
-                          _TechChip(icon: Icons.dns_outlined, label: 'PHP'),
-                          _TechChip(
-                            icon: Icons.terminal_rounded,
-                            label: 'Python',
-                          ),
-                          _TechChip(
-                            icon: Icons.window_outlined,
-                            label: 'VB.NET',
-                          ),
-                          _TechChip(icon: Icons.code_rounded, label: 'Dart'),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _StackGroup(
-                        label: lang.t('settings_stack_frameworks'),
-                        children: const [
-                          _TechChip(icon: Icons.hub_outlined, label: 'React'),
-                          _TechChip(icon: Icons.flutter_dash, label: 'Flutter'),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _StackGroup(
-                        label: lang.t('settings_stack_tools'),
-                        children: const [
-                          _TechChip(
-                            icon: Icons.local_fire_department_rounded,
-                            label: 'Firebase',
-                          ),
-                          _TechChip(
-                            icon: Icons.source_outlined,
-                            label: 'GitHub',
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      _FamilyButton(
-                        label: lang.t('settings_about_dev_view_family'),
-                        onTap: () => _openFamily(context),
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _StackGroup(
+                      label: lang.t('settings_stack_languages'),
+                      children: const [
+                        _TechChip(icon: Icons.web_rounded, label: 'HTML'),
+                        _TechChip(icon: Icons.palette_outlined, label: 'CSS'),
+                        _TechChip(
+                          icon: Icons.javascript_rounded,
+                          label: 'JavaScript',
+                        ),
+                        _TechChip(icon: Icons.dns_outlined, label: 'PHP'),
+                        _TechChip(
+                          icon: Icons.terminal_rounded,
+                          label: 'Python',
+                        ),
+                        _TechChip(
+                          icon: Icons.window_outlined,
+                          label: 'VB.NET',
+                        ),
+                        _TechChip(icon: Icons.code_rounded, label: 'Dart'),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _StackGroup(
+                      label: lang.t('settings_stack_frameworks'),
+                      children: const [
+                        _TechChip(icon: Icons.hub_outlined, label: 'React'),
+                        _TechChip(icon: Icons.flutter_dash, label: 'Flutter'),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _StackGroup(
+                      label: lang.t('settings_stack_tools'),
+                      children: const [
+                        _TechChip(
+                          icon: Icons.local_fire_department_rounded,
+                          label: 'Firebase',
+                        ),
+                        _TechChip(
+                          icon: Icons.source_outlined,
+                          label: 'GitHub',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    _FamilyButton(
+                      label: lang.t('settings_about_dev_view_family'),
+                      onTap: () => _openFamily(context),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
+      ],
     );
   }
 }
@@ -265,7 +281,14 @@ class _StackGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppTextStyles.sectionLabel),
+          Text(
+            label,
+            style: AppTextStyles.sectionLabel.copyWith(
+              color: AppColors.muted,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.6,
+            ),
+          ),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: children),
         ],
@@ -284,19 +307,16 @@ class _TechChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.mistPaper,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.gold.withValues(alpha: 0.25),
-          width: 0.8,
-        ),
+        color: AppColors.cream,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.border, width: 1.0),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.warmDeep),
+          Icon(icon, size: 14, color: AppColors.sage),
           const SizedBox(width: 6),
           Text(
             label,
@@ -304,7 +324,7 @@ class _TechChip extends StatelessWidget {
               fontFamily: 'Inter',
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.warmDeep,
+              color: AppColors.warmDark,
             ),
           ),
         ],
@@ -313,7 +333,7 @@ class _TechChip extends StatelessWidget {
   }
 }
 
-/// Full-width brown gradient button opening the Family page.
+/// Full-width sage-green stadium pill button opening the Family page.
 class _FamilyButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
@@ -323,59 +343,46 @@ class _FamilyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 52,
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [AppColors.devCopper, AppColors.devCopperDeep],
+      height: 50,
+      child: ElevatedButton(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.sage,
+          foregroundColor: AppColors.linen,
+          elevation: 2,
+          shadowColor: AppColors.warmDark.withValues(alpha: 0.2),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.people_outline_rounded,
+              size: 20,
+              color: AppColors.linen,
             ),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.2),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.linen,
+                ),
               ),
-            ],
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: onTap,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.people_outline_rounded,
-                  size: 20,
-                  color: Colors.white,
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 20,
-                  color: Colors.white,
-                ),
-              ],
             ),
-          ),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.arrow_forward_rounded,
+              size: 19,
+              color: AppColors.linen,
+            ),
+          ],
         ),
       ),
     );

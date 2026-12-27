@@ -272,7 +272,7 @@ class _MemberPortrait extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white,
+        color: AppColors.paper,
         border: Border.all(
           color: AppColors.gold.withValues(alpha: ringAlpha),
           width: ringWidth,

@@ -137,7 +137,7 @@ class _CandlePainter extends CustomPainter {
         width: waxWidth * 2.1,
         height: 9,
       ),
-      Paint()..color = Colors.black.withValues(alpha: 0.35),
+      Paint()..color = AppColors.viewerBackground.withValues(alpha: 0.35),
     );
 
     // Golden saucer.
@@ -182,7 +182,7 @@ class _CandlePainter extends CustomPainter {
     final smokeOpacity = lit ? (1 - bloom).clamp(0.0, 1.0) : 1.0;
     if (smokeOpacity > 0) {
       final smokePaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.12 * smokeOpacity)
+        ..color = AppColors.white.withValues(alpha: 0.12 * smokeOpacity)
         ..strokeWidth = 1.6
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round;

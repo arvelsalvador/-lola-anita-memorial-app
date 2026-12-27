@@ -5,8 +5,8 @@
   "version": "0.2.0",
   "configurations": [
     {
-      // Runs without env.json. Uses the default credentials compiled into
-      // lib/core/constants/supabase_config.dart.
+      // Default: runs as a Windows desktop app without env.json. Uses the
+      // default credentials compiled into lib/core/constants/supabase_config.dart.
       "name": "nita (Windows)",
       "request": "launch",
       "type": "dart",
@@ -21,6 +21,21 @@
       "request": "launch",
       "type": "dart",
       "deviceId": "windows",
+      "toolArgs": ["--dart-define-from-file=env.json"]
+    },
+    {
+      // Launches Flutter Web in Microsoft Edge.
+      "name": "nita (Edge)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "edge"
+    },
+    {
+      // Launches in Edge using env.json for Supabase credentials.
+      "name": "nita (Edge + Supabase)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "edge",
       "toolArgs": ["--dart-define-from-file=env.json"]
     }
   ]

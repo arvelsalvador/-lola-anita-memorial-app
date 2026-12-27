@@ -66,36 +66,59 @@ class _GalleryGridViewState extends State<GalleryGridView> {
 
   Widget _searchBar(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 16.0;
+    final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 12),
-      child: Center(
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 16),
+      child: Align(
+        alignment: isDesktop ? Alignment.center : Alignment.centerLeft,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: isDesktop ? 620 : double.infinity,
           ),
           child: Container(
             key: _searchBarKey,
-            height: 46,
+            height: 48,
             decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.stoneBorder, width: 1),
+              color: AppColors.parchment,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppColors.border,
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.07),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: TextField(
               controller: _searchController,
               onChanged: (value) => setState(() => _searchQuery = value),
-              style: const TextStyle(fontSize: 14, color: AppColors.warmDark),
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 14.5,
+                color: AppColors.warmDark,
+              ),
               decoration: InputDecoration(
                 hintText: lang.t('gallery_search_hint'),
                 hintStyle: const TextStyle(
-                  fontSize: 14,
+                  fontFamily: 'Inter',
+                  fontSize: 14.5,
                   color: AppColors.muted,
                 ),
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  size: 20,
-                  color: AppColors.muted,
+                prefixIcon: const Padding(
+                  padding: EdgeInsets.only(left: 14, right: 8),
+                  child: Icon(
+                    Icons.search_rounded,
+                    size: 21,
+                    color: AppColors.muted,
+                  ),
+                ),
+                prefixIconConstraints: const BoxConstraints(
+                  minWidth: 42,
+                  minHeight: 42,
                 ),
                 suffixIcon: _searchQuery.isEmpty
                     ? null
@@ -111,7 +134,10 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                         },
                       ),
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 13,
+                  horizontal: 4,
+                ),
               ),
             ),
           ),
@@ -120,23 +146,18 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     );
   }
 
-  /// Plain-text pills — "Lahat" (all) plus one per category. No leading
-  /// icons and a rounded-rectangle shape rather than a full capsule, to
-  /// match the simpler reference design.
+  /// Full-capsule category pills — "Lahat" (all) plus one per category.
   Widget _filterPills(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 16.0;
+    final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 0),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // Taller than the pills themselves so Inter's descenders
-          // (the tails of "g" in "Pagdiriwang") are never clipped by
-          // the horizontal ListView's edge.
           SizedBox(
             key: _filterPillsKey,
-            height: 48,
+            height: 44,
             width: double.infinity,
             child: ShaderMask(
               shaderCallback: (bounds) => LinearGradient(
@@ -145,9 +166,6 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                 colors: [
                   AppColors.paper,
                   AppColors.paper,
-                  // No fade at all once there's nothing left to scroll
-                  // to — the gradient becomes fully opaque white,
-                  // meaning BlendMode.dstIn changes nothing.
                   _pillsCanScrollMore ? Colors.transparent : AppColors.paper,
                 ],
                 stops: const [0.0, 0.92, 1.0],
@@ -168,21 +186,12 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                       label: lang.t(group.key),
                       selected: _selectedGroup == group,
                       onTap: () => _onFilterTap(group),
-                      // The Last Day pill gets its own warm/gold look so
-                      // it reads as a distinct, meaningful section worth
-                      // tapping into — not just another category.
                       isRemembrances: group == GalleryGroup.remembrances,
-                      // Measured for the guide's second stop, which rings
-                      // this pill once the row has slid it into view.
                       key: group == GalleryGroup.remembrances
                           ? _hulingArawKey
                           : null,
                     ),
                   ],
-                  // Extra trailing space so the ShaderMask's fade doesn't
-                  // permanently dim the last real pill when the row isn't
-                  // scrolled — the fade now eases into empty padding
-                  // instead of the final chip's label.
                   const SizedBox(width: 24),
                 ],
               ),
@@ -194,9 +203,6 @@ class _GalleryGridViewState extends State<GalleryGridView> {
               child: TextButton(
                 onPressed: () {
                   _selectGroup(null);
-                  // Scroll the pill row back to the start so "All"
-                  // (now active) is actually visible, not just selected
-                  // off-screen.
                   if (_pillsScrollController.hasClients) {
                     _pillsScrollController.jumpTo(0);
                   }
@@ -211,7 +217,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.copper,
+                    color: AppColors.sage,
                   ),
                 ),
               ),
@@ -228,68 +234,70 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     bool isRemembrances = false,
     Key? key,
   }) {
-    // Unselected Remembrances pill: gold border + flame icon, so it
-    // stands out from ordinary category pills even before it's tapped.
-    // Selected state still falls back to the same warm-brown fill as
-    // every other active pill, for a consistent "this is active" signal.
+    const activeFill = AppColors.sage;
+    const activeText = AppColors.linen;
     final unselectedBg = isRemembrances
-        ? AppColors.gold.withValues(alpha: 0.14)
-        : AppColors.paper;
+        ? AppColors.sage.withValues(alpha: 0.12)
+        : AppColors.parchment;
     final unselectedBorder = isRemembrances
-        ? AppColors.gold
-        : AppColors.stoneBorder;
+        ? AppColors.sage.withValues(alpha: 0.55)
+        : AppColors.border;
     final unselectedTextColor = isRemembrances
-        ? AppColors.amber
-        : AppColors.warmDark;
+        ? AppColors.sage
+        : AppColors.textDark;
+    final pillRadius = BorderRadius.circular(999);
 
     return HoverBuilder(
       builder: (context, hovered) => Material(
         key: key,
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: pillRadius,
           mouseCursor: SystemMouseCursors.click,
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
             decoration: BoxDecoration(
               color: selected
-                  ? AppColors.copper
+                  ? activeFill
                   : (hovered
                         ? (isRemembrances
-                              ? AppColors.gold.withValues(alpha: 0.24)
-                              : AppColors.goldLight.withValues(alpha: 0.35))
+                              ? AppColors.sage.withValues(alpha: 0.22)
+                              : AppColors.cream)
                         : unselectedBg),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: pillRadius,
               border: Border.all(
                 color: selected
                     ? Colors.transparent
-                    : (hovered ? AppColors.gold : unselectedBorder),
-                width: isRemembrances && !selected ? 1.4 : 1,
+                    : (hovered
+                          ? (isRemembrances ? AppColors.sage : AppColors.gold)
+                          : unselectedBorder),
+                width: isRemembrances && !selected ? 1.2 : 0.8,
               ),
             ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isRemembrances) ...[
-                Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 14,
-                  color: selected ? AppColors.paper : unselectedTextColor,
-                ),
-                const SizedBox(width: 5),
-              ],
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isRemembrances) ...[
+                  Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 14,
+                    color: selected ? activeText : unselectedTextColor,
+                  ),
+                  const SizedBox(width: 5),
+                ],
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
-                    color: selected ? AppColors.paper : unselectedTextColor,
+                    fontFamily: 'Inter',
+                    fontSize: 13.5,
+                    fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                    height: 1.2,
+                    color: selected ? activeText : unselectedTextColor,
                   ),
                 ),
               ],
@@ -793,6 +801,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             0,
           ),
           sliver: SliverMasonryGrid.count(
+            key: ValueKey(
+              'gallery-grid-${_columnsFor(MediaQuery.sizeOf(context).width)}',
+            ),
             crossAxisCount: _columnsFor(MediaQuery.sizeOf(context).width),
             mainAxisSpacing: Responsive.isDesktop(context) ? 14 : 8,
             crossAxisSpacing: Responsive.isDesktop(context) ? 14 : 8,
@@ -833,15 +844,43 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     );
   }
 
-  /// Centered title reusing the shared Family page header design. The old
-  /// trailing search button is gone (it was never wired — the working
-  /// search bar sits directly below this header).
+  /// Centered bold Inter title and warm muted subtitle matching the other pages.
   Widget _header(LanguageProvider lang) {
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-      child: PageTitleHeader(
-        title: lang.t('nav_gallery'),
-        subtitle: lang.t('gallery_subtitle'),
+      padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              lang.t('nav_gallery'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                height: 1.1,
+                letterSpacing: -0.4,
+                color: AppColors.warmDark,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            lang.t('gallery_subtitle'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13.5,
+              fontWeight: FontWeight.w400,
+              height: 1.35,
+              color: AppColors.muted,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -874,7 +913,6 @@ class _PhotoCard extends StatelessWidget {
     final photo = Image.asset(
       item.path,
       fit: BoxFit.cover,
-      cacheWidth: ImageDecode.width(400, context),
       filterQuality: FilterQuality.high,
       errorBuilder: (c, e, s) => Container(
         color: AppColors.cream,
@@ -899,8 +937,8 @@ class _PhotoCard extends StatelessWidget {
             child: OrnamentalCard(
               clipBehavior: Clip.antiAlias,
               radius: 16,
-              borderColor: AppColors.gold,
-              borderAlpha: hovered ? 0.55 : 0.18,
+              borderColor: locked ? AppColors.sage : AppColors.gold,
+              borderAlpha: hovered ? 0.55 : (locked ? 0.35 : 0.18),
               borderWidth: hovered ? 1.1 : 0.6,
               shadowOpacity: hovered ? 0.16 : 0.10,
               shadowBlur: hovered ? 18 : 12,
@@ -999,13 +1037,13 @@ class _PhotoCard extends StatelessWidget {
                     Positioned.fill(
                       child: Container(
                         decoration: BoxDecoration(
-                          // Warm golden veil instead of a grey one.
+                          // Soft botanical sage veil matching the Huling Araw palette.
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              AppColors.glowGold.withValues(alpha: 0.22),
-                              AppColors.gold.withValues(alpha: 0.52),
+                              AppColors.leafPale.withValues(alpha: 0.24),
+                              AppColors.sage.withValues(alpha: 0.64),
                             ],
                           ),
                         ),
@@ -1013,33 +1051,47 @@ class _PhotoCard extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              width: 36,
-                              height: 36,
+                              width: 38,
+                              height: 38,
                               decoration: BoxDecoration(
-                                color: AppColors.paper.withValues(
-                                  alpha: 0.92,
+                                color: AppColors.parchment.withValues(
+                                  alpha: 0.94,
                                 ),
                                 shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.sage.withValues(alpha: 0.35),
+                                  width: 1.0,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.sageNight.withValues(
+                                      alpha: 0.22,
+                                    ),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                               ),
                               child: const Icon(
                                 // A small flame — the same candle that waits
                                 // behind the Last Day gate.
                                 Icons.local_fire_department_rounded,
-                                size: 18,
-                                color: AppColors.amber,
+                                size: 19,
+                                color: AppColors.sage,
                               ),
                             ),
-                            const SizedBox(height: 7),
+                            const SizedBox(height: 8),
                             Text(
                               lang.t('gallery_tap_to_reveal'),
                               style: const TextStyle(
-                                fontSize: 9.5,
+                                fontFamily: 'Inter',
+                                fontSize: 10,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.paper,
+                                color: AppColors.linen,
                                 shadows: [
                                   Shadow(
-                                    color: AppColors.viewerBackground,
-                                    blurRadius: 4,
+                                    color: AppColors.sageNight,
+                                    blurRadius: 5,
                                   ),
                                 ],
                               ),

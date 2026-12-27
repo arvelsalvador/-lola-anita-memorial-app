@@ -72,7 +72,7 @@ class _MemberPhotoViewer extends StatelessWidget {
                               const Icon(
                                 Icons.broken_image,
                                 size: 80,
-                                color: Colors.grey,
+                                color: AppColors.muted,
                               ),
                         ),
                       ),
@@ -90,7 +90,7 @@ class _MemberPhotoViewer extends StatelessWidget {
                     ),
                     icon: const Icon(
                       Icons.close_rounded,
-                      color: Colors.white,
+                      color: AppColors.linen,
                       size: 28,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
@@ -109,7 +109,7 @@ class _MemberPhotoViewer extends StatelessWidget {
                       fontFamily: 'Inter',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.linen,
                     ),
                   ),
                 ),
@@ -140,32 +140,82 @@ void showMemberDetailSheet(BuildContext context, FamilyMember member) {
       (member.quoteKey)?.isNotEmpty == true;
   Responsive.showAdaptiveModal<void>(
     context: context,
-    desktopMaxWidth: hasDetails ? 700 : 460,
-    backgroundColor: AppColors.paper,
+    desktopMaxWidth: hasDetails ? 680 : 460,
+    backgroundColor: AppColors.cream,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => _MemberDetailSheet(member: member),
   );
 }
 
-/// Reusable "full info" popup for one family member: large portrait, name,
-/// relation, years/age chip, status + tagline, photo count, bio, quote,
-/// and tag chips. Every block beyond name/role renders only when the model
-/// has data for it, so photo-less grandchildren get a compact sheet while
-/// siblings with bios get the full layout. Content scrolls when it exceeds
-/// the sheet's max height (80% of the screen).
+/// Editorial member-detail bottom sheet: double-ringed circular portrait,
+/// serif name, muted role subtitle, and soft ivory rounded cards for
+/// Buong Kuwento, Pagkakakilanlan, and Pamilya, plus a bottom outlined
+/// "Tingnan sa puno ng pamilya" button.
 class _MemberDetailSheet extends StatelessWidget {
   final FamilyMember member;
 
   const _MemberDetailSheet({required this.member});
+
+  static const Color _cardFill = AppColors.parchment;
+  static const Color _cardBorder = AppColors.border;
+  static const Color _dividerColor = AppColors.border;
+  static const Color _mutedInk = AppColors.muted;
+  static const Color _accentSienna = AppColors.sienna;
+
+  Widget _sectionHeading(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontFamily: 'PlayfairDisplay',
+        fontFamilyFallback: ['Times New Roman', 'serif'],
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+        color: AppColors.warmDark,
+      ),
+    );
+  }
+
+  Widget _infoCard({required Widget child, EdgeInsets? padding}) {
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: _cardFill,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _cardBorder, width: 1),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildRowsCard(List<({String label, String value})> rows) {
+    return _infoCard(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              const Divider(
+                height: 1,
+                thickness: 0.8,
+                indent: 16,
+                endIndent: 16,
+                color: _dividerColor,
+              ),
+            _SheetRow(label: rows[i].label, value: rows[i].value),
+          ],
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final isDesktop = Responsive.isDesktop(context);
 
-    // Birth–death years when present (root-style members), otherwise the
-    // localized age string for grandchildren.
     String? ageText;
     if (member.yearsLabel != null) {
       ageText = member.yearsLabel;
@@ -175,31 +225,99 @@ class _MemberDetailSheet extends StatelessWidget {
       ageText = lang.t('family_age_months', {'count': '${member.ageMonths}'});
     }
 
+    final identityRows = <({String label, String value})>[
+      if (member.birthplace != null)
+        (label: lang.t('family_sheet_birthplace'), value: member.birthplace!),
+      if (member.occupation != null)
+        (label: lang.t('family_sheet_occupation'), value: member.occupation!),
+      if (member.activeSince != null)
+        (label: lang.t('family_sheet_active_since'), value: member.activeSince!),
+      if (member.nickname != null)
+        (label: lang.t('family_sheet_nickname'), value: member.nickname!),
+    ];
+
+    final familyRows = <({String label, String value})>[
+      if (member.spouseName != null ||
+          member.childrenCount != null ||
+          member.grandchildrenCount != null)
+        (
+          label: lang.t('family_sheet_spouse'),
+          value: member.spouseName ?? lang.t('family_sheet_not_recorded'),
+        ),
+      if (member.childrenCount != null)
+        (
+          label: lang.t('family_sheet_children'),
+          value: lang.t('family_sheet_children_count', {
+            'count': '${member.childrenCount}',
+          }),
+        ),
+      if (member.grandchildrenCount != null)
+        (
+          label: lang.t('family_sheet_grandchildren'),
+          value: lang.t('family_sheet_grandchildren_count', {
+            'count': '${member.grandchildrenCount}',
+          }),
+        ),
+    ];
+
     final hasDetails =
         member.storyKey != null ||
         member.bioKey != null ||
-        member.birthplace != null ||
-        member.occupation != null ||
-        member.activeSince != null ||
-        member.nickname != null ||
-        member.spouseName != null ||
-        member.childrenCount != null ||
-        member.grandchildrenCount != null ||
+        identityRows.isNotEmpty ||
+        familyRows.isNotEmpty ||
         (member.quoteKey)?.isNotEmpty == true;
+
+    final roleText = lang.t(member.roleKey);
+    final viewTreeLabel = lang.isEnglish
+        ? 'View in family tree'
+        : (lang.isBicol
+              ? 'Hilingon sa puon kan pamilya'
+              : 'Tingnan sa puno ng pamilya');
+
+    final portraitWidget = Container(
+      width: 118,
+      height: 118,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.warmBorder, width: 1.5),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(2.5),
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: _cardFill,
+        ),
+        child: ClipOval(
+          child: member.photoPath != null
+              ? Image.asset(
+                  member.photoPath!,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.high,
+                  errorBuilder: (_, _, _) => _MemberPortrait(
+                    member: member,
+                    size: 108,
+                    ringWidth: 0,
+                    initialsFontSize: 32,
+                  ),
+                )
+              : _MemberPortrait(
+                  member: member,
+                  size: 108,
+                  ringWidth: 0,
+                  initialsFontSize: 32,
+                ),
+        ),
+      ),
+    );
 
     final profileSummary = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // ── Large portrait (taps open the full-screen viewer) ───
         Center(
           child: member.photoPath == null
-              ? _MemberPortrait(
-                  member: member,
-                  size: 150,
-                  ringWidth: 1.6,
-                  initialsFontSize: 36,
-                )
+              ? portraitWidget
               : Semantics(
                   button: true,
                   image: true,
@@ -218,11 +336,7 @@ class _MemberDetailSheet extends StatelessWidget {
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
                         onTap: () => showMemberPhotoViewer(context, member),
-                        child: FramedMemorialPortrait(
-                          size: 150,
-                          photoAsset: member.photoPath!,
-                          showGlow: false,
-                        ),
+                        child: portraitWidget,
                       ),
                     ),
                   ),
@@ -237,314 +351,161 @@ class _MemberDetailSheet extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 22,
+              fontFamily: 'PlayfairDisplay',
+              fontFamilyFallback: ['Times New Roman', 'serif'],
+              fontSize: 28,
+              height: 1.15,
               fontWeight: FontWeight.w700,
-              color: AppColors.textDark,
+              color: AppColors.warmDark,
             ),
           ),
         ),
+        if (roleText.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              roleText,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 13.5,
+                fontWeight: FontWeight.w400,
+                color: _mutedInk,
+              ),
+            ),
+          ),
+        ],
         if (ageText != null) ...[
-          const SizedBox(height: 10),
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              decoration: BoxDecoration(
-                color: AppColors.goldLight.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.gold.withValues(alpha: 0.3),
-                  width: 0.8,
-                ),
-              ),
-              child: Text(
-                ageText,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.warmDeep,
-                  letterSpacing: 0.3,
-                ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: _cardFill,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: _cardBorder, width: 0.9),
+            ),
+            child: Text(
+              ageText,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: _mutedInk,
               ),
             ),
-          ),
-        ],
-        if (member.statusLabel != null ||
-            (member.tagline)?.isNotEmpty == true) ...[
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (member.statusLabel != null) ...[
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.gold,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  member.statusLabel!,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.warmDeep,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          if ((member.tagline)?.isNotEmpty == true) ...[
-            const SizedBox(height: 3),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text(
-                member.tagline!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11.5,
-                  color: AppColors.warmMid,
-                ),
-              ),
-            ),
-          ],
-        ],
-        if (member.photoCount != null) ...[
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.photo_library_outlined,
-                size: 13,
-                color: AppColors.gold,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                '${member.photoCount} ${lang.t('family_photos_with')}',
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11.5,
-                  color: AppColors.warmMid,
-                ),
-              ),
-            ],
-          ),
-        ],
-        if (isDesktop && hasDetails && member.tags.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 6,
-            children: [for (final tag in member.tags) TagChip(label: tag)],
           ),
         ],
       ],
     );
 
-    final detailsList = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // ── Full story (falls back to the short bio) ──────────
-        if (member.storyKey != null || member.bioKey != null) ...[
-          if (!isDesktop) const SizedBox(height: 18),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: isDesktop ? 4 : 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lang.t('family_sheet_full_story').toUpperCase(),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: AppColors.gold,
-                  ),
+    final hPad = isDesktop ? 4.0 : 20.0;
+    final detailsList = Padding(
+      padding: EdgeInsets.symmetric(horizontal: hPad),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (member.storyKey != null || member.bioKey != null) ...[
+            if (!isDesktop) const SizedBox(height: 20),
+            _sectionHeading(lang.t('family_sheet_full_story')),
+            const SizedBox(height: 8),
+            _infoCard(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                member.storyKey != null
+                    ? lang.t(member.storyKey!)
+                    : lang.t(member.bioKey!),
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  height: 1.6,
+                  color: AppColors.textDark,
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Oversized opening quote mark hugging the text.
-                    Text(
-                      '\u201C',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 44,
-                        height: 1,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.gold.withValues(alpha: 0.45),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        member.storyKey != null
-                            ? lang.t(member.storyKey!)
-                            : lang.t(member.bioKey!),
-                        textAlign: TextAlign.justify,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: isDesktop ? 13.5 : 12.5,
-                          height: 1.7,
-                          color: AppColors.warmDark,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
-
-        // ── Identity ──────────────────────────────────────────
-        if (member.birthplace != null ||
-            member.occupation != null ||
-            member.activeSince != null ||
-            member.nickname != null) ...[
-          const SizedBox(height: 18),
-          const OrnamentDivider(),
-          const SizedBox(height: 12),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: isDesktop ? 4 : 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lang.t('family_sheet_identity').toUpperCase(),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: AppColors.gold,
-                  ),
+          ],
+          if (identityRows.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            _sectionHeading(lang.t('family_sheet_identity')),
+            const SizedBox(height: 8),
+            _buildRowsCard(identityRows),
+          ],
+          if (familyRows.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            _sectionHeading(lang.t('family_sheet_family')),
+            const SizedBox(height: 8),
+            _buildRowsCard(familyRows),
+          ],
+          if ((member.quoteKey)?.isNotEmpty == true) ...[
+            const SizedBox(height: 16),
+            _infoCard(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                '"${lang.t(member.quoteKey!)}"',
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13.5,
+                  height: 1.55,
+                  fontStyle: FontStyle.italic,
+                  color: AppColors.textDark,
                 ),
-                const SizedBox(height: 4),
-                if (member.birthplace != null)
-                  _SheetRow(
-                    icon: Icons.place_outlined,
-                    label: lang.t('family_sheet_birthplace'),
-                    value: member.birthplace!,
-                  ),
-                if (member.occupation != null)
-                  _SheetRow(
-                    icon: Icons.work_outline_rounded,
-                    label: lang.t('family_sheet_occupation'),
-                    value: member.occupation!,
-                  ),
-                if (member.activeSince != null)
-                  _SheetRow(
-                    icon: Icons.calendar_today_outlined,
-                    label: lang.t('family_sheet_active_since'),
-                    value: member.activeSince!,
-                  ),
-                if (member.nickname != null)
-                  _SheetRow(
-                    icon: Icons.badge_outlined,
-                    label: lang.t('family_sheet_nickname'),
-                    value: member.nickname!,
-                  ),
-              ],
+              ),
             ),
-          ),
-        ],
-
-        // ── Family ────────────────────────────────────────────
-        if (member.spouseName != null ||
-            member.childrenCount != null ||
-            member.grandchildrenCount != null) ...[
-          const SizedBox(height: 18),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: isDesktop ? 4 : 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lang.t('family_sheet_family').toUpperCase(),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: AppColors.gold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                _SheetRow(
-                  icon: Icons.people_outline_rounded,
-                  label: lang.t('family_sheet_spouse'),
-                  value:
-                      member.spouseName ?? lang.t('family_sheet_not_recorded'),
-                ),
-                if (member.childrenCount != null)
-                  _SheetRow(
-                    icon: Icons.family_restroom_rounded,
-                    label: lang.t('family_sheet_children'),
-                    value: lang.t('family_sheet_children_count', {
-                      'count': '${member.childrenCount}',
-                    }),
-                  ),
-                if (member.grandchildrenCount != null)
-                  _SheetRow(
-                    icon: Icons.escalator_warning_rounded,
-                    label: lang.t('family_sheet_grandchildren'),
-                    value: lang.t('family_sheet_grandchildren_count', {
-                      'count': '${member.grandchildrenCount}',
-                    }),
-                  ),
-              ],
-            ),
-          ),
-        ],
-
-        // ── Quote ───────────────────────────────────────────────
-        if ((member.quoteKey)?.isNotEmpty == true) ...[
-          const SizedBox(height: 16),
-          Container(
-            margin: EdgeInsets.symmetric(horizontal: isDesktop ? 4 : 28),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.cream,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.gold.withValues(alpha: 0.25),
-                width: 0.8,
+          ],
+          const SizedBox(height: 20),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              backgroundColor: _cardFill.withValues(alpha: 0.45),
+              foregroundColor: _accentSienna,
+              side: BorderSide(
+                color: _accentSienna.withValues(alpha: 0.65),
+                width: 1.1,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             child: Text(
-              '"${lang.t(member.quoteKey!)}"',
+              viewTreeLabel,
               style: const TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 12.5,
-                height: 1.5,
-                color: AppColors.warmDeep,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: _accentSienna,
               ),
             ),
           ),
         ],
+      ),
+    );
 
-        // ── Tag chips (shown inline on mobile, or when compact on desktop)
-        if ((!isDesktop || !hasDetails) && member.tags.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 6,
-            children: [for (final tag in member.tags) TagChip(label: tag)],
+    final closeButton = Tooltip(
+      message: lang.t('family_sheet_close'),
+      child: Material(
+        color: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: _cardBorder, width: 1.0),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          mouseCursor: SystemMouseCursors.click,
+          onTap: () => Navigator.of(context).pop(),
+          child: const SizedBox(
+            width: 36,
+            height: 36,
+            child: Icon(
+              Icons.close_rounded,
+              size: 19,
+              color: AppColors.warmDark,
+            ),
           ),
-        ],
-      ],
+        ),
+      ),
     );
 
     if (isDesktop && hasDetails) {
@@ -552,17 +513,10 @@ class _MemberDetailSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 10, 0),
+            padding: const EdgeInsets.fromLTRB(20, 14, 14, 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                IconButton(
-                  tooltip: lang.t('family_sheet_close'),
-                  icon: const Icon(Icons.close, size: 20),
-                  color: AppColors.warmMid,
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
+              children: [closeButton],
             ),
           ),
           Flexible(
@@ -571,12 +525,12 @@ class _MemberDetailSheet extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(width: 240, child: profileSummary),
+                  SizedBox(width: 230, child: profileSummary),
                   Container(
                     width: 1,
                     height: 220,
                     margin: const EdgeInsets.symmetric(horizontal: 20),
-                    color: AppColors.gold.withValues(alpha: 0.22),
+                    color: _dividerColor,
                   ),
                   Expanded(child: detailsList),
                 ],
@@ -589,39 +543,37 @@ class _MemberDetailSheet extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.8,
+        maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).padding.bottom + (isDesktop ? 28 : 20),
+          bottom: MediaQuery.of(context).padding.bottom + (isDesktop ? 28 : 22),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Drag handle + close button share the top band ────────
             SizedBox(
-              height: 44,
+              height: 52,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   if (!isDesktop)
-                    Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.muted.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(2),
+                    Positioned(
+                      top: 10,
+                      child: Container(
+                        width: 38,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.stoneBorder,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                   Positioned(
-                    right: 6,
-                    child: IconButton(
-                      tooltip: lang.t('family_sheet_close'),
-                      icon: const Icon(Icons.close, size: 20),
-                      color: AppColors.warmMid,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
+                    right: 16,
+                    top: 14,
+                    child: closeButton,
                   ),
                 ],
               ),
@@ -635,68 +587,41 @@ class _MemberDetailSheet extends StatelessWidget {
   }
 }
 
-/// One label/value row in the member sheet's Identity and Family
-/// sections: small gold-outlined icon circle, label, and a right-aligned
-/// muted value with a hairline divider underneath — matching the
-/// member-sheet design mock.
+/// One label/value row inside a grouped info card in the member detail sheet.
 class _SheetRow extends StatelessWidget {
-  final IconData icon;
   final String label;
   final String value;
 
   const _SheetRow({
-    required this.icon,
     required this.label,
     required this.value,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.muted.withValues(alpha: 0.18),
-            width: 0.8,
-          ),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.gold.withValues(alpha: 0.45),
-                width: 1,
-              ),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.warmDark,
             ),
-            child: Icon(icon, size: 13, color: AppColors.warmMid),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
           Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textDark,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
             child: Text(
               value,
               textAlign: TextAlign.right,
               style: const TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 11.5,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w400,
                 color: AppColors.muted,
               ),
             ),

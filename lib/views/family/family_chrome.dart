@@ -1,8 +1,8 @@
 part of 'family_page.dart';
 
 // -- Header --
-/// "Pamilya" title, upright subtitle, and gold rule underneath —
-/// matches the screenshot's simple centered header (no ornaments).
+/// Left-aligned editorial serif title and warm muted subtitle matching the
+/// Gallery header design.
 class FamilyPageHeader extends StatelessWidget {
   const FamilyPageHeader({super.key});
 
@@ -11,34 +11,34 @@ class FamilyPageHeader extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         FittedBox(
           fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
           child: Text(
             lang.t('family_name'),
-            textAlign: TextAlign.center,
-            style: AppTextStyles.homeContent.copyWith(
-              fontSize: 31,
-              height: 1,
-              fontWeight: FontWeight.w700,
+            style: const TextStyle(
+              fontFamily: 'PlayfairDisplay',
+              fontFamilyFallback: ['Times New Roman', 'serif'],
+              fontSize: 34,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
+              letterSpacing: -0.3,
               color: AppColors.warmDark,
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           lang.t('family_subtitle'),
-          textAlign: TextAlign.center,
-          style: AppTextStyles.homeContent.copyWith(
-            fontSize: 13.5,
-            color: AppColors.warmMid,
+          style: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 14.5,
+            fontWeight: FontWeight.w400,
+            height: 1.35,
+            color: AppColors.muted,
           ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          width: 70,
-          height: 1,
-          color: AppColors.gold.withValues(alpha: 0.35),
         ),
       ],
     );

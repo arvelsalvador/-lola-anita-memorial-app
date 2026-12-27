@@ -71,7 +71,7 @@ class Responsive {
         context: context,
         barrierDismissible: true,
         barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black54,
+        barrierColor: AppColors.viewerBackground.withValues(alpha: 0.54),
         transitionDuration: Duration.zero,
         pageBuilder: (dialogContext, _, _) {
           final maxHeight = MediaQuery.sizeOf(dialogContext).height * 0.86;

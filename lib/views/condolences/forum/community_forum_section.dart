@@ -347,7 +347,7 @@ class _CommunityForumSectionState extends State<CommunityForumSection>
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.textDark,
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.paper,
                       side: const BorderSide(color: AppColors.stoneBorder),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -411,10 +411,10 @@ class _OfflineStatusPill extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1E4D6),
+              color: AppColors.roseLight,
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: const Color(0xFFE3C9AE),
+                color: AppColors.stoneBorder,
                 width: 1,
               ),
             ),
@@ -424,7 +424,7 @@ class _OfflineStatusPill extends StatelessWidget {
                 Icon(
                   Icons.cloud_off_outlined,
                   size: 14,
-                  color: Color(0xFF8C7267),
+                  color: AppColors.muted,
                 ),
                 SizedBox(width: 6),
                 Flexible(
@@ -436,7 +436,7 @@ class _OfflineStatusPill extends StatelessWidget {
                       fontFamily: 'Inter',
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
-                      color: Color(0xFF8C7267),
+                      color: AppColors.muted,
                     ),
                   ),
                 ),
@@ -490,7 +490,7 @@ class _ForumHeader extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 18,
                   height: 1.25,
@@ -498,7 +498,7 @@ class _ForumHeader extends StatelessWidget {
                   color: AppColors.textDark,
                   shadows: [
                     Shadow(
-                      color: Color(0x99FFF4E6),
+                      color: AppColors.blushPaper.withValues(alpha: 0.6),
                       blurRadius: 5,
                     ),
                   ],
@@ -514,13 +514,13 @@ class _ForumHeader extends StatelessWidget {
                   HapticFeedback.lightImpact().catchError((_) {});
                   onRetry();
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.refresh_rounded,
                   size: 20,
                   color: AppColors.warmMid,
                   shadows: [
                     Shadow(
-                      color: Color(0x99FFF4E6),
+                      color: AppColors.blushPaper.withValues(alpha: 0.6),
                       blurRadius: 4,
                     ),
                   ],
@@ -543,13 +543,13 @@ class _ForumHeader extends StatelessWidget {
         const SizedBox(height: 6),
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.public_outlined,
               size: 14,
               color: AppColors.muted,
               shadows: [
                 Shadow(
-                  color: Color(0x99FFF4E6),
+                  color: AppColors.blushPaper.withValues(alpha: 0.6),
                   blurRadius: 4,
                 ),
               ],
@@ -560,14 +560,14 @@ class _ForumHeader extends StatelessWidget {
                 lang.t('forum_public_note'),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 13,
                   color: AppColors.muted,
                   height: 1.4,
                   shadows: [
                     Shadow(
-                      color: Color(0x99FFF4E6),
+                      color: AppColors.blushPaper.withValues(alpha: 0.6),
                       blurRadius: 4,
                     ),
                   ],
@@ -602,7 +602,7 @@ class _ForumHeader extends StatelessWidget {
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textDark,
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.paper,
               side: const BorderSide(color: AppColors.stoneBorder),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

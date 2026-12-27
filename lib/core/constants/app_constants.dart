@@ -3,17 +3,19 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // ── Core palette (DESIGN.md) ─────────────────────────────────────────
+  // ── Core palette (unified memorial theme) ────────────────────────────
   static const warmDark = Color(0xFF2E1F17);
   static const warmMid = Color(0xFF6B4C3B);
   static const warmDeep = Color(0xFF4A2E22);
+  static const sage = Color(0xFF566847);
+  static const sienna = Color(0xFF94593C);
   static const rose = Color(0xFFC4836A);
   static const roseDeep = Color(0xFF6B3524);
   static const roseLight = Color(0xFFF5E6DF);
   static const terracotta = Color(0xFFCB6A4B);
   static const gold = Color(0xFFC9A96E);
   static const goldLight = Color(0xFFF0E4C8);
-  static const cream = Color(0xFFFAF6F1);
+  static const cream = Color(0xFFF6EFE6);
   static const textDark = Color(0xFF3D2B1F);
   static const muted = Color(0xFF8C7267);
 
@@ -21,12 +23,19 @@ class AppColors {
   /// NOT pure white (#FFFFFF), so it must never stand in for plain white.
   static const paper = Color(0xFFFFFDF9);
 
+  /// Soft warm parchment card/pill/control fill (#FBF8F3).
+  static const parchment = Color(0xFFFBF8F3);
+
+  /// Pure white (#FFFFFF) — reserved for QR quiet zones, alpha shader masks,
+  /// and crisp specular/glyph highlights.
+  static const white = Color(0xFFFFFFFF);
+
   /// Deep near-black ground for the photo lightbox / video viewer.
   static const viewerBackground = Color(0xFF17110D);
 
   // ── Warm paper tints (one-off surfaces, byte-matched from the views) ──
-  /// Warm ivory for foreground content on dark grounds (candle button,
-  /// language toggle, splash petals).
+  /// Warm ivory for foreground content on dark or sage grounds (active pills,
+  /// CTA buttons, splash petals).
   static const linen = Color(0xFFFAF0E6);
 
   /// Family detail-sheet / initials tile tint.
@@ -48,13 +57,30 @@ class AppColors {
   static const quotePaper = Color(0xFFFBF3E8);
 
   // ── Borders & warm accents ───────────────────────────────────────────
+  static const border = Color(0xFFE7DDD2);
   static const sandBorder = Color(0xFFEBE1D3);
   static const stoneBorder = Color(0xFFE0D6CC);
+  static const warmBorder = Color(0xFFB8A38E);
+  static const archChampagne = Color(0xFFDEC8AD);
   static const copper = Color(0xFFB0653A);
   static const amber = Color(0xFFB06A2B);
   static const glowGold = Color(0xFFF7E7B6);
   static const candleGlow = Color(0xFFFFF6E0);
   static const haloCream = Color(0xFFFFF6E3);
+
+  // ── Semantic accents (forum reactions & mentions) ───────────────────
+  static const likeRed = Color(0xFFD92D20);
+  static const mentionBlue = Color(0xFF2B5CE6);
+  static const tintSky = Color(0xFFD5E4F5);
+
+  /// Unified pastel background cycle for forum author avatars.
+  static const List<Color> forumAvatarPalette = [
+    goldLight,
+    tintMint,
+    tintLavender,
+    roseLight,
+    tintSky,
+  ];
 
   /// Pale gold used for the curved memorial header text and glow pulse.
   static const paleGold = Color(0xFFE6D3A3);
@@ -80,6 +106,11 @@ class AppColors {
   static const darkAsh = Color(0xFF322217);
   static const darkEmber = Color(0xFF1B120B);
   static const darkSoot = Color(0xFF0D0805);
+
+  // ── Huling Araw botanical sage-night ramp ────────────────────────────
+  static const sageDark = Color(0xFF2C3824);
+  static const sageDeep = Color(0xFF1B2316);
+  static const sageNight = Color(0xFF10160D);
 
   // ── Candle painter (gate medallion, flame, wax, hand) ────────────────
   static const medallionGoldLight = Color(0xFFE9D3A6);
@@ -131,6 +162,8 @@ class AppColors {
 class AppAssets {
   AppAssets._();
   static const String nanayPortrait = 'assets/images/family_dp/Nanay_dp.png';
+  static const String nanayHeroCutout =
+      'assets/images/family_dp/Nanay_cutout.png';
 
   /// Splash ground: a muted, looping clip behind the memorial content.
   /// Lives in `assets/video/` (already registered in pubspec).

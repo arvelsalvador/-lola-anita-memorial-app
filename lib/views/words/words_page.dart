@@ -15,7 +15,6 @@ import 'package:nita/models/words_model.dart';
 import 'package:nita/views/guide/guide_page.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/gradient_avatar.dart';
-import 'package:nita/widgets/page_title_header.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 
 /// Words tab — the family's words for Lola Anita, redesigned to match the
@@ -222,7 +221,7 @@ class _WordsPageState extends State<WordsPage> {
               .toList(growable: false);
 
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = Responsive.horizontalPadding(context);
+    final hPad = isDesktop ? 32.0 : 18.0;
 
     return CustomScrollView(
       controller: widget.controller,
@@ -231,19 +230,48 @@ class _WordsPageState extends State<WordsPage> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(hPad, isDesktop ? 28 : 24, hPad, 0),
+            padding: EdgeInsets.fromLTRB(hPad, isDesktop ? 24 : 16, hPad, 0),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // ── Title (shared Family page header design) ─────────
+                // ── Centered bold Inter title + subtitle ──────────────
                 RevealOnAppear(
                   id: 'words-header',
                   index: 0,
-                  child: PageTitleHeader(
-                    title: lang.t('nav_words'),
-                    subtitle: lang.t('words_subtitle'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          lang.t('nav_words'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            height: 1.1,
+                            letterSpacing: -0.4,
+                            color: AppColors.warmDark,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        lang.t('words_subtitle'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          height: 1.35,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 // ── Filter chips ───────────────────────────────────────
                 RevealOnAppear(
                   id: 'words-filter-pills',
@@ -426,43 +454,47 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const activeFill = AppColors.sage;
+    const activeText = AppColors.linen;
+    const unselectedBg = AppColors.parchment;
+    const unselectedBorder = AppColors.border;
+    const unselectedText = AppColors.textDark;
+    final pillRadius = BorderRadius.circular(999);
+
     return HoverBuilder(
       enabled: onTap != null,
       builder: (context, hovered) => Material(
         color: selected
-            ? AppColors.roseDeep
-            : (hovered
-                  ? AppColors.goldLight.withValues(alpha: 0.35)
-                  : AppColors.paper),
-        borderRadius: BorderRadius.circular(12),
+            ? activeFill
+            : (hovered ? AppColors.cream : unselectedBg),
+        borderRadius: pillRadius,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: pillRadius,
           mouseCursor: onTap != null
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,
           onTap: onTap,
           child: Container(
-            // Elderly visitors tap these by hand — the former ~36px height
-            // was under the 44–48dp minimum the rest of the app enforces
-            // (see AppBottomNav). A minimum height constraint keeps the
-            // chip's visual look while guaranteeing the tap target.
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: 42),
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: pillRadius,
               border: Border.all(
                 color: selected
-                    ? AppColors.roseDeep
-                    : (hovered
-                          ? AppColors.gold.withValues(alpha: 0.7)
-                          : AppColors.gold.withValues(alpha: 0.35)),
+                    ? Colors.transparent
+                    : (hovered ? AppColors.gold : unselectedBorder),
+                width: 0.8,
               ),
             ),
             child: Text(
               label,
-              style: AppTextStyles.homeContent.copyWith(
-                color: selected ? AppColors.paper : AppColors.warmMid,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 13.5,
+                fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                height: 1.2,
+                color: selected ? activeText : unselectedText,
               ),
             ),
           ),
@@ -472,8 +504,9 @@ class _FilterChip extends StatelessWidget {
   }
 }
 
-/// The pinned "Pinakaminamahal na alaala" card — cream-tinted, gold-framed,
-/// with a large decorative quotation mark and centered "— Pamilya" footer.
+/// The pinned "Pinakaminamahal na alaala" card — warm golden-parchment fill,
+/// subtle tan border, centered label, italic PlayfairDisplay quote, and
+/// centered attribution.
 class _FeaturedQuoteCard extends StatelessWidget {
   final FamilyQuote quote;
 
@@ -484,86 +517,64 @@ class _FeaturedQuoteCard extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
     final isDesktop = Responsive.isDesktop(context);
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.quotePaper, AppColors.goldLight],
-        ),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.gold.withValues(alpha: 0.45),
-          width: 0.8,
+          color: AppColors.border,
+          width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.08),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
+            color: AppColors.warmDark.withValues(alpha: 0.07),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          isDesktop ? 28 : 18,
-          isDesktop ? 22 : 16,
-          isDesktop ? 28 : 18,
-          isDesktop ? 20 : 14,
+        padding: EdgeInsets.symmetric(
+          horizontal: isDesktop ? 32 : 22,
+          vertical: isDesktop ? 24 : 20,
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // ── Label row ────────────────────────────────────────
-            Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '· ${lang.t('words_featured_label')} ·',
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2.4,
-                    color: AppColors.roseDeep,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            // ── Big open-quote mark (homepage QuoteCard style) ─────
-            const Text(
-              '\u201C',
-              style: TextStyle(
+            Text(
+              lang.t('words_featured_label'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 40,
-                color: AppColors.gold,
-                height: 0.6,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.8,
+                color: AppColors.sage,
               ),
             ),
-            const SizedBox(height: 2),
-            // ── Quote body (homepage serif-italic body type) ─────────
+            const SizedBox(height: 8),
             Text(
               '\u201C${lang.t(quote.quoteKey)}\u201D',
-              style: AppTextStyles.bodyQuote.copyWith(
-                fontSize: isDesktop ? 19 : 17,
-                height: 1.55,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'PlayfairDisplay',
+                fontFamilyFallback: const ['Times New Roman', 'serif'],
+                fontStyle: FontStyle.italic,
+                fontSize: isDesktop ? 18 : 16,
+                height: 1.45,
                 color: AppColors.warmDark,
               ),
             ),
-            const SizedBox(height: 10),
-            // ── Footer line ──────────────────────────────────────
-            Row(
-              children: [
-                const SizedBox(width: 24),
-                Text(
-                  '\u2014 ${lang.t(quote.nameKey)}',
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 12,
-                    color: AppColors.warmMid,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 8),
+            Text(
+              lang.t(quote.nameKey),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12.5,
+                fontWeight: FontWeight.w400,
+                color: AppColors.muted,
+              ),
             ),
           ],
         ),
@@ -572,8 +583,9 @@ class _FeaturedQuoteCard extends StatelessWidget {
   }
 }
 
-/// One member quote card: circular photo avatar, the quote,
-/// "— Name · Relation", and the "Naiwan noong ..." footer on the right.
+/// One member quote card: circular photo avatar, italic serif quote,
+/// bold name + warm sienna relation, and right-aligned date footer inside
+/// our unified warm-ivory outlined card.
 class FamilyQuoteCard extends StatelessWidget {
   final FamilyQuote quote;
   const FamilyQuoteCard({super.key, required this.quote});
@@ -581,36 +593,46 @@ class FamilyQuoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    return OrnamentalCard(
-      radius: 12,
-      borderColor: AppColors.gold,
-      borderAlpha: 0.3,
-      borderWidth: 0.7,
-      shadowOpacity: 0.07,
-      padding: const EdgeInsets.all(14),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.parchment,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.border,
+          width: 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Avatar ────────────────────────────────────────────
               _MemberAvatar(
                 photoPath: quote.photoPath,
                 name: lang.t(quote.nameKey),
-                size: 46,
+                size: 52,
               ),
-              const SizedBox(width: 12),
-              // ── Quote block ─────────────────────────────────────────
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       '\u201C${lang.t(quote.quoteKey)}\u201D',
-                      style: AppTextStyles.bodyQuote.copyWith(
-                        fontSize: 13.5,
-                        height: 1.55,
+                      style: const TextStyle(
+                        fontFamily: 'PlayfairDisplay',
+                        fontFamilyFallback: ['Times New Roman', 'serif'],
+                        fontSize: 16.5,
+                        height: 1.4,
                         color: AppColors.warmDark,
                       ),
                     ),
@@ -619,20 +641,21 @@ class FamilyQuoteCard extends StatelessWidget {
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: '\u2014 ${lang.t(quote.nameKey)}',
+                            text: lang.t(quote.nameKey),
                             style: const TextStyle(
                               fontFamily: 'Inter',
-                              fontSize: 11,
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w700,
                               color: AppColors.warmDark,
                             ),
                           ),
                           TextSpan(
-                            text: '   ${lang.t(quote.relationKey)}',
+                            text: '  ${lang.t(quote.relationKey)}',
                             style: const TextStyle(
                               fontFamily: 'Inter',
-                              fontSize: 11,
-                              color: AppColors.roseDeep,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.sienna,
                             ),
                           ),
                         ],
@@ -643,8 +666,7 @@ class FamilyQuoteCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          // ── Date footer, right-aligned ────────────────────────────
+          const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -653,7 +675,7 @@ class FamilyQuoteCard extends StatelessWidget {
                   lang.t(quote.dateKey),
                   style: const TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: 10.5,
+                    fontSize: 12,
                     color: AppColors.muted,
                   ),
                 ),

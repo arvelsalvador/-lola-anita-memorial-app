@@ -147,8 +147,9 @@ class _SegmentedTabs extends StatelessWidget {
                         vertical: 9,
                       ),
                       decoration: BoxDecoration(
-                        color:
-                            selected == i ? Colors.white : Colors.transparent,
+                        color: selected == i
+                            ? AppColors.paper
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(11),
                         border: Border.all(
                           color: selected == i
@@ -158,8 +159,9 @@ class _SegmentedTabs extends StatelessWidget {
                         boxShadow: selected == i
                             ? [
                                 BoxShadow(
-                                  color:
-                                      Colors.black.withValues(alpha: 0.07),
+                                  color: AppColors.warmDark.withValues(
+                                    alpha: 0.07,
+                                  ),
                                   blurRadius: 5,
                                   offset: const Offset(0, 1),
                                 ),
@@ -201,12 +203,14 @@ class _SegmentedTabs extends StatelessWidget {
                             color: AppColors.roseDeep,
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(
-                              color: Colors.white,
+                              color: AppColors.paper,
                               width: 1.2,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
+                                color: AppColors.warmDark.withValues(
+                                  alpha: 0.15,
+                                ),
                                 blurRadius: 3,
                                 offset: const Offset(0, 1),
                               ),
@@ -219,7 +223,7 @@ class _SegmentedTabs extends StatelessWidget {
                               fontFamily: 'Inter',
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: AppColors.linen,
                               height: 1.2,
                             ),
                           ),
@@ -252,7 +256,7 @@ class _AdminSearch extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.paper,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: AppColors.stoneBorder.withValues(alpha: 0.7),
@@ -376,7 +380,7 @@ class _AdminActionRow extends StatelessWidget {
                       height: 15,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.linen,
                       ),
                     )
                   : const Icon(Icons.delete_outline_rounded, size: 15),
@@ -387,7 +391,7 @@ class _AdminActionRow extends StatelessWidget {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.roseDeep,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.linen,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -416,7 +420,7 @@ class _AdminCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.paper,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: AppColors.stoneBorder.withValues(alpha: 0.6),
@@ -1019,7 +1023,9 @@ class _ReportReasonChips extends StatelessWidget {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: selected == i ? Colors.white : Colors.transparent,
+                      color: selected == i
+                          ? AppColors.paper
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                       border: Border.all(
                         color: selected == i

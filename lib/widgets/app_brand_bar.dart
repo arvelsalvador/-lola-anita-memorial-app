@@ -5,14 +5,15 @@ import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
 import 'package:nita/widgets/language_toggle.dart';
+import 'package:nita/widgets/nav_bar_icons.dart';
+import 'package:nita/widgets/top_bar_icons.dart';
 
-/// Shared slim brand bar: leaf mark + "nanay anita" on the left,
-/// optional desktop tab navigation in the center, and language toggle
-/// (+ optional help & settings) on the right, with a soft fading gold
-/// seam underneath.
+/// Shared top bar: "Nanay Anita" + optional visitor greeting on the left,
+/// optional desktop tab navigation in the center, and borderless utility
+/// actions (guide book, globe language switcher, menu) on the right.
 ///
 /// - Splash uses `const AppBrandBar()` — brand + language only, no
-///   settings gear, no visitor greeting.
+///   menu icon, no visitor greeting.
 /// - Home passes `greeting`, `onSettingsTap`, `selectedNavIndex`, and
 ///   `onNavTap` so desktop viewports render the five tabs in the top bar
 ///   instead of relying on a mobile bottom bar.
@@ -42,6 +43,10 @@ class AppBrandBar extends StatelessWidget {
   /// else keeps the default charcoal.
   final Color? backgroundColor;
 
+  /// Whether to draw the bottom hairline border. Disabled on the Home tab so
+  /// the bar blends seamlessly into the top fade of the memorial hero.
+  final bool showBottomBorder;
+
   const AppBrandBar({
     super.key,
     this.greeting,
@@ -54,11 +59,18 @@ class AppBrandBar extends StatelessWidget {
     this.selectedNavIndex,
     this.onNavTap,
     this.backgroundColor,
+    this.showBottomBorder = true,
   });
 
-  /// Height of the interactive bar row (excluding the 1px gold seam).
+  /// Height of the interactive bar row.
   static double barHeightFor(BuildContext context) =>
-      Responsive.isDesktop(context) ? 60 : 52;
+      Responsive.isDesktop(context) ? 72 : 68;
+
+  static const Color _barFill = AppColors.cream;
+  static const Color _buttonFill = AppColors.paper;
+  static const Color _inkPrimary = AppColors.warmDark;
+  static const Color _inkMuted = AppColors.warmDark;
+  static const Color _iconColor = AppColors.warmDark;
 
   @override
   Widget build(BuildContext context) {
@@ -67,90 +79,57 @@ class AppBrandBar extends StatelessWidget {
         isDesktop && selectedNavIndex != null && onNavTap != null;
     final hasGreeting = greeting != null && greeting!.isNotEmpty;
 
-    final brandGroup = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            color: AppColors.gold.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AppColors.gold.withValues(alpha: 0.35),
-              width: 0.8,
-            ),
-          ),
-          child: const Icon(
-            Icons.eco,
-            size: 16,
-            color: AppColors.goldLight,
-          ),
-        ),
-        const SizedBox(width: 9),
-        Flexible(
-          child: hasGreeting
-              ? Semantics(
-                  header: true,
-                  label: greeting,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'nanay anita',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.6,
-                          color: AppColors.gold,
-                          fontFamily: 'Inter',
-                          fontFamilyFallback: [
-                            'Times New Roman',
-                            'serif',
-                          ],
-                        ),
-                      ),
-                      Text(
-                        greeting!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
-                          color: AppColors.goldLight,
-                          fontFamily: 'Inter',
-                          fontFamilyFallback: [
-                            'Times New Roman',
-                            'serif',
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : const Text(
-                  'nanay anita',
+    final brandGroup = hasGreeting
+        ? Semantics(
+            header: true,
+            label: greeting,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Nanay Anita',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                    color: AppColors.goldLight,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    height: 1.25,
+                    letterSpacing: 0.1,
+                    color: _inkMuted,
                     fontFamily: 'Inter',
-                    fontFamilyFallback: [
-                      'Times New Roman',
-                      'serif',
-                    ],
                   ),
                 ),
-        ),
-      ],
-    );
+                const SizedBox(height: 2),
+                Text(
+                  greeting!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    height: 1.15,
+                    letterSpacing: -0.3,
+                    color: _inkPrimary,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+              ],
+            ),
+          )
+        : const Text(
+            'Nanay Anita',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              height: 1.15,
+              letterSpacing: -0.3,
+              color: _inkPrimary,
+              fontFamily: 'Inter',
+            ),
+          );
 
     final brandWidget = onHomeTap != null
         ? Semantics(
@@ -160,10 +139,10 @@ class AppBrandBar extends StatelessWidget {
               message: homeTooltip ?? 'Pumunta sa Tahanan',
               child: Material(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   mouseCursor: SystemMouseCursors.click,
                   onTap: onHomeTap,
                   child: Padding(
@@ -186,8 +165,10 @@ class AppBrandBar extends StatelessWidget {
           Tooltip(
             message: helpTooltip ?? '',
             child: Material(
-              color: Colors.transparent,
-              shape: const CircleBorder(),
+              color: _buttonFill.withValues(alpha: 0.86),
+              shape: const CircleBorder(
+                side: BorderSide(color: AppColors.border, width: 1.0),
+              ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -196,25 +177,29 @@ class AppBrandBar extends StatelessWidget {
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(
-                    Icons.help_outline_rounded,
-                    size: 20,
-                    color: AppColors.goldLight,
+                  child: Center(
+                    child: Icon(
+                      Icons.help_outline_rounded,
+                      size: 21,
+                      color: _iconColor,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
         ],
         const LanguageToggle(),
         if (onSettingsTap != null) ...[
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Tooltip(
             message: settingsTooltip ?? '',
             child: Material(
-              color: Colors.transparent,
-              shape: const CircleBorder(),
+              color: _buttonFill.withValues(alpha: 0.86),
+              shape: const CircleBorder(
+                side: BorderSide(color: AppColors.border, width: 1.0),
+              ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -223,10 +208,11 @@ class AppBrandBar extends StatelessWidget {
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(
-                    Icons.settings_outlined,
-                    size: 20,
-                    color: AppColors.goldLight,
+                  child: Center(
+                    child: TopBarMenuIcon(
+                      size: 20,
+                      color: _iconColor,
+                    ),
                   ),
                 ),
               ),
@@ -240,7 +226,7 @@ class AppBrandBar extends StatelessWidget {
         ? Row(
             children: [
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 240),
+                constraints: const BoxConstraints(maxWidth: 260),
                 child: brandWidget,
               ),
               const SizedBox(width: 16),
@@ -260,59 +246,63 @@ class AppBrandBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(child: brandWidget),
+              const SizedBox(width: 12),
               utilityActions,
             ],
           );
 
-    return Container(
-      color: backgroundColor ?? AppColors.charcoal,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: backgroundColor ?? _barFill,
+        border: showBottomBorder
+            ? const Border(
+                bottom: BorderSide(
+                  color: AppColors.border,
+                  width: 1.0,
+                ),
+              )
+            : null,
+        boxShadow: showBottomBorder
+            ? [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.07),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : null,
+      ),
       child: SafeArea(
         bottom: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: barHeightFor(context),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isDesktop ? 1320 : double.infinity,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      isDesktop ? 24 : (onHomeTap != null ? 6 : 12),
-                      0,
-                      isDesktop ? 24 : 12,
-                      0,
-                    ),
-                    child: rowContent,
-                  ),
+        child: SizedBox(
+          height: barHeightFor(context),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: isDesktop ? 1320 : double.infinity,
+              ),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  isDesktop
+                      ? (onHomeTap != null ? 18 : 24)
+                      : (onHomeTap != null ? 14 : 20),
+                  0,
+                  isDesktop
+                      ? (onSettingsTap != null ? 16 : 24)
+                      : (onSettingsTap != null ? 12 : 20),
+                  0,
                 ),
+                child: rowContent,
               ),
             ),
-            Container(
-              height: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    AppColors.gold.withValues(alpha: 0),
-                    AppColors.gold.withValues(alpha: 0.55),
-                    AppColors.gold.withValues(alpha: 0),
-                  ],
-                  stops: const [0.08, 0.5, 0.92],
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Horizontal desktop navigation tabs styled in the warm charcoal & gold
+/// Horizontal desktop navigation tabs styled in the warm parchment & sienna
 /// memorial voice.
 class _DesktopTopNav extends StatelessWidget {
   final int selectedIndex;
@@ -322,6 +312,9 @@ class _DesktopTopNav extends StatelessWidget {
     required this.selectedIndex,
     required this.onTap,
   });
+
+  static const Color _activeInk = AppColors.sage;
+  static const Color _mutedInk = AppColors.muted;
 
   @override
   Widget build(BuildContext context) {
@@ -351,8 +344,8 @@ class _DesktopTopNav extends StatelessWidget {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
                     mouseCursor: SystemMouseCursors.click,
-                    hoverColor: AppColors.gold.withValues(alpha: 0.10),
-                    focusColor: AppColors.gold.withValues(alpha: 0.18),
+                    hoverColor: _activeInk.withValues(alpha: 0.06),
+                    focusColor: _activeInk.withValues(alpha: 0.12),
                     onTap: () => onTap(i),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -361,14 +354,14 @@ class _DesktopTopNav extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: active
-                            ? AppColors.gold.withValues(alpha: 0.16)
+                            ? _activeInk.withValues(alpha: 0.10)
                             : (hovered
-                                  ? Colors.white.withValues(alpha: 0.06)
+                                  ? AppColors.warmDark.withValues(alpha: 0.04)
                                   : Colors.transparent),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: active
-                              ? AppColors.gold.withValues(alpha: 0.42)
+                              ? _activeInk.withValues(alpha: 0.28)
                               : Colors.transparent,
                           width: 0.8,
                         ),
@@ -379,16 +372,14 @@ class _DesktopTopNav extends StatelessWidget {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                active ? item.activeIcon : item.icon,
+                              NavBarIcon(
+                                index: i,
                                 size: 17,
                                 color: active
-                                    ? AppColors.goldLight
+                                    ? _activeInk
                                     : (hovered
-                                          ? AppColors.linen
-                                          : AppColors.linen.withValues(
-                                              alpha: 0.72,
-                                            )),
+                                          ? AppColors.warmDark
+                                          : _mutedInk),
                               ),
                               const SizedBox(width: 7),
                               Text(
@@ -401,12 +392,10 @@ class _DesktopTopNav extends StatelessWidget {
                                       : FontWeight.w500,
                                   letterSpacing: 0.2,
                                   color: active
-                                      ? AppColors.goldLight
+                                      ? _activeInk
                                       : (hovered
-                                            ? AppColors.linen
-                                            : AppColors.linen.withValues(
-                                                alpha: 0.78,
-                                              )),
+                                            ? AppColors.warmDark
+                                            : _mutedInk),
                                 ),
                               ),
                             ],
@@ -416,7 +405,7 @@ class _DesktopTopNav extends StatelessWidget {
                             width: active ? 18 : 0,
                             height: 2,
                             decoration: BoxDecoration(
-                              color: AppColors.gold,
+                              color: _activeInk,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),

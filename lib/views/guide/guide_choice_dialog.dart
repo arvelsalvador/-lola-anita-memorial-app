@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/guide_art_precache.dart';
 import 'package:nita/views/guide/guide_content.dart';
@@ -13,7 +14,7 @@ Future<bool> showGuideChoiceDialog(BuildContext context) async {
   final result = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: false,
-    barrierColor: Colors.black.withValues(alpha: 0.60),
+    barrierColor: AppColors.viewerBackground.withValues(alpha: 0.60),
     barrierLabel: 'Guide choice',
     transitionDuration: Duration.zero,
     pageBuilder: (context, anim1, anim2) => const _GuideChoiceDialogWidget(),
@@ -55,12 +56,12 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFAF6F0),
+                color: AppColors.parchment,
                 borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: const Color(0xFFEADBCE), width: 1.2),
+                border: Border.all(color: AppColors.border, width: 1.2),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.18),
+                    color: AppColors.warmDark.withValues(alpha: 0.18),
                     blurRadius: 32,
                     offset: const Offset(0, 12),
                   ),
@@ -78,9 +79,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                       width: isCompact ? 140 : 180,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(
-                            0xFFF3E7DC,
-                          ).withValues(alpha: 0.85),
+                          color: AppColors.roseLight.withValues(alpha: 0.85),
                           borderRadius: const BorderRadius.all(
                             Radius.elliptical(180, 220),
                           ),
@@ -97,7 +96,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                         child: Icon(
                           Icons.spa_rounded,
                           size: isCompact ? 28 : 34,
-                          color: const Color(0xFFC7AFA1),
+                          color: AppColors.warmBorder,
                         ),
                       ),
                     ),
@@ -148,7 +147,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                       fontFamily: 'Inter',
                                       fontSize: isCompact ? 15.5 : 19.5,
                                       fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF2E1C14),
+                                      color: AppColors.warmDark,
                                       height: 1.2,
                                       letterSpacing: -0.3,
                                     ),
@@ -162,7 +161,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: isCompact ? 12 : 13.5,
-                                    color: const Color(0xFF756257),
+                                    color: AppColors.warmMid,
                                     height: 1.4,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -176,13 +175,12 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                   child: ElevatedButton(
                                     onPressed: () => _close(true),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF6B4536),
-                                      foregroundColor: Colors.white,
+                                      backgroundColor: AppColors.sage,
+                                      foregroundColor: AppColors.linen,
                                       shape: const StadiumBorder(),
                                       elevation: 2,
-                                      shadowColor: Colors.black.withValues(
-                                        alpha: 0.2,
-                                      ),
+                                      shadowColor: AppColors.warmDark
+                                          .withValues(alpha: 0.2),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 16,
                                       ),
@@ -200,7 +198,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                               fontFamily: 'Inter',
                                               fontSize: isCompact ? 13.5 : 15,
                                               fontWeight: FontWeight.w700,
-                                              color: Colors.white,
+                                              color: AppColors.linen,
                                             ),
                                           ),
                                         ),
@@ -208,7 +206,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                         const Icon(
                                           Icons.arrow_forward_rounded,
                                           size: 18,
-                                          color: Colors.white,
+                                          color: AppColors.linen,
                                         ),
                                       ],
                                     ),
@@ -221,7 +219,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                   child: TextButton(
                                     onPressed: () => _close(false),
                                     style: TextButton.styleFrom(
-                                      foregroundColor: const Color(0xFF756257),
+                                      foregroundColor: AppColors.warmMid,
                                       padding: const EdgeInsets.symmetric(
                                         vertical: 4,
                                         horizontal: 12,
@@ -236,7 +234,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                         fontFamily: 'Inter',
                                         fontSize: isCompact ? 12.5 : 13.5,
                                         fontWeight: FontWeight.w500,
-                                        color: const Color(0xFF756257),
+                                        color: AppColors.warmMid,
                                       ),
                                     ),
                                   ),
@@ -261,17 +259,17 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                             width: 30,
                             height: 30,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFE4D8),
+                              color: AppColors.cream,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFFDCCFC3),
+                                color: AppColors.stoneBorder,
                                 width: 0.8,
                               ),
                             ),
                             child: const Icon(
                               Icons.close_rounded,
                               size: 16,
-                              color: Color(0xFF5A443B),
+                              color: AppColors.warmDeep,
                             ),
                           ),
                         ),

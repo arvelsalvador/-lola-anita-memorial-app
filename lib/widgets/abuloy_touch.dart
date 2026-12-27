@@ -228,7 +228,7 @@ class AbuloyTouchVisual extends StatelessWidget {
                   border: Border.all(color: AppColors.paper, width: 2.0),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.white.withValues(alpha: 0.22),
+                      color: AppColors.white.withValues(alpha: 0.22),
                       blurRadius: 4,
                       offset: const Offset(-1, -1),
                     ),
@@ -237,14 +237,14 @@ class AbuloyTouchVisual extends StatelessWidget {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   mouseCursor: SystemMouseCursors.click,
-                  splashColor: Colors.white.withValues(alpha: 0.25),
-                  highlightColor: Colors.white.withValues(alpha: 0.12),
+                  splashColor: AppColors.white.withValues(alpha: 0.25),
+                  highlightColor: AppColors.white.withValues(alpha: 0.12),
                   onTap: onTap,
                   child: const Center(
                     child: Icon(
                       Icons.volunteer_activism_outlined,
                       size: 20,
-                      color: Colors.white,
+                      color: AppColors.white,
                     ),
                   ),
                 ),
@@ -293,7 +293,7 @@ Future<void> showAbuloyDialog(BuildContext context) {
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black54,
+    barrierColor: AppColors.viewerBackground.withValues(alpha: 0.54),
     transitionDuration: Duration.zero,
     pageBuilder: (dialogContext, _, _) {
       final lang = dialogContext.watch<LanguageProvider>();

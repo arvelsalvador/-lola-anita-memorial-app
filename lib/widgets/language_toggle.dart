@@ -4,79 +4,53 @@ import 'package:nita/core/utils/display_utils.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/ui/responsive.dart';
+import 'package:nita/widgets/top_bar_icons.dart';
 
-/// Pill-shaped language switcher: flag + code + chevron, opens a bottom
-/// sheet with the app's three languages (Tagalog, Bicol, English).
+/// Circular warm-ivory language switcher with a thin-stroke globe icon;
+/// opens a modal sheet with the app's three languages.
 class LanguageToggle extends StatelessWidget {
   const LanguageToggle({super.key});
+
+  static const Color _iconColor = AppColors.warmDark;
+  static const Color _buttonFill = AppColors.paper;
 
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final flag = DisplayUtils.languageFlag(lang.language);
+    final code = DisplayUtils.languageCode(lang.language);
 
-    return Material(
-      color: Colors.white.withValues(alpha: 0.07),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: AppColors.gold.withValues(alpha: 0.45),
-          width: 1,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        mouseCursor: SystemMouseCursors.click,
-        onTap: () {
-          Responsive.showAdaptiveModal<void>(
-            context: context,
-            desktopMaxWidth: 380,
-            backgroundColor: AppColors.paper,
-            builder: (context) => const _LanguageSheet(),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!lang.isBicol) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.gold.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    flag,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                      color: AppColors.goldLight,
-                      height: 1,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 5),
-              ],
-              Text(
-                DisplayUtils.languageCode(lang.language),
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11,
-                  color: AppColors.linen,
-                  fontWeight: lang.isBicol ? FontWeight.w400 : FontWeight.w600,
-                  letterSpacing: 0.5,
+    return Semantics(
+      button: true,
+      label: '${lang.t('settings_language')} ($code)',
+      child: Tooltip(
+        message: '${lang.t('settings_language')} ($code)',
+        child: Material(
+          color: _buttonFill.withValues(alpha: 0.86),
+          shape: const CircleBorder(
+            side: BorderSide(color: AppColors.border, width: 1.0),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            mouseCursor: SystemMouseCursors.click,
+            onTap: () {
+              Responsive.showAdaptiveModal<void>(
+                context: context,
+                desktopMaxWidth: 380,
+                backgroundColor: AppColors.paper,
+                builder: (context) => const _LanguageSheet(),
+              );
+            },
+            child: const SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(
+                child: TopBarGlobeIcon(
+                  size: 20,
+                  color: _iconColor,
                 ),
               ),
-              const SizedBox(width: 2),
-              const Icon(Icons.expand_more, size: 14, color: AppColors.linen),
-            ],
+            ),
           ),
         ),
       ),

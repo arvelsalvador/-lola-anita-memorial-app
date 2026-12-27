@@ -15,6 +15,7 @@ import 'package:nita/views/guide/guide_content.dart';
 import 'package:nita/widgets/abuloy_touch.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
 import 'package:nita/widgets/app_brand_bar.dart';
+import 'package:nita/widgets/top_bar_icons.dart';
 
 /// Which tour a [GuidePage] runs.
 enum GuideTour {
@@ -90,10 +91,16 @@ class GuidePage extends StatefulWidget {
   /// hole follows as soon as the new position is measured.
   final ValueListenable<Rect?>? featuredCardRect;
 
+  /// Global rect of the Family tree area for the pan/drag step.
+  final ValueListenable<Rect?>? familyPanRect;
+
   /// Global rect of the Family member card the tour points at. A listenable
   /// because the page scrolls the card on screen before lighting it, and keeps
   /// the hole glued to it if the list moves while the guide is open.
   final ValueListenable<Rect?>? familyMemberRect;
+
+  /// Global rect of the Family tree +/- zoom pill.
+  final ValueListenable<Rect?>? familyZoomRect;
 
   /// Global rect of the Words filter-pill row the tour points at.
   final ValueListenable<Rect?>? wordsFilterPillsRect;
@@ -121,7 +128,9 @@ class GuidePage extends StatefulWidget {
     this.hulingArawRect,
     this.onFeaturedCardShown,
     this.featuredCardRect,
+    this.familyPanRect,
     this.familyMemberRect,
+    this.familyZoomRect,
     this.wordsFilterPillsRect,
     this.condolencesPrivateMessageRect,
     this.condolencesForumHeaderRect,
@@ -155,7 +164,9 @@ class GuidePage extends StatefulWidget {
   static const Key galleryFeaturedOutlineKey = Key(
     'guide-gallery-featured-outline',
   );
+  static const Key familyPanOutlineKey = Key('guide-family-pan-outline');
   static const Key familyMemberOutlineKey = Key('guide-family-member-outline');
+  static const Key familyZoomOutlineKey = Key('guide-family-zoom-outline');
   static const Key wordsPillsOutlineKey = Key('guide-words-pills-outline');
   static const Key condolencesPrivateMessageOutlineKey = Key(
     'guide-condolences-private-message-outline',
@@ -362,10 +373,17 @@ class _GuidePageState extends State<GuidePage> {
       double? artHeight,
       bool showArt = true,
       bool showTopConnector = false,
+      bool showBottomConnector = false,
+      bool alignPointerLeft = false,
     }) => _Dialogue(
       art: step.art,
       title: lang.t(step.titleKey),
       body: lang.t(step.bodyKey),
+      topBarItems: _guideItemsForSpotlight(
+        step.spotlight,
+        lang,
+        lang.t(step.bodyKey),
+      ),
       nextLabel: isLast ? lang.t(doneKey) : lang.t('guide_next'),
       onNext: isLast ? _close : _advance,
       onBack: _step > 0 ? () => _goToStep(_step - 1) : null,
@@ -376,6 +394,8 @@ class _GuidePageState extends State<GuidePage> {
       artHeight: artHeight,
       showArt: showArt,
       showTopConnector: showTopConnector,
+      showBottomConnector: showBottomConnector,
+      alignPointerLeft: alignPointerLeft,
       stepCount: steps.length,
       activeStep: _step,
       stepLabel: stepLabel,
@@ -432,14 +452,27 @@ class _GuidePageState extends State<GuidePage> {
         );
       }
     } else if (widget.tour == GuideTour.family) {
-      // One stop: light a member card. The page scrolls it on screen and
-      // publishes its rect before opening; the hole follows any later move.
+      // Three stops: drag/pan the tree, tap a member, and zoom with +/-.
+      final isPan = step.spotlight == GuideSpotlight.familyPan;
+      final isZoom = step.spotlight == GuideSpotlight.familyZoom;
+      final outlineKey = isPan
+          ? GuidePage.familyPanOutlineKey
+          : isZoom
+          ? GuidePage.familyZoomOutlineKey
+          : GuidePage.familyMemberOutlineKey;
+      final listenable = isPan
+          ? widget.familyPanRect
+          : isZoom
+          ? widget.familyZoomRect
+          : widget.familyMemberRect;
+
       Widget cutout(Rect? rect) => BlockSemantics(
         child: _CutoutStep(
           rect: rect,
-          outlineKey: GuidePage.familyMemberOutlineKey,
-          holeRadius: 18,
-          outlineRadius: 20,
+          outlineKey: outlineKey,
+          holeRadius: isPan ? 20 : (isZoom ? 16 : 18),
+          outlineRadius: isPan ? 22 : (isZoom ? 18 : 20),
+          showPanHandHint: isPan,
           art: step.art,
           dialogueBuilder: buildDialogue,
           skipLabel: lang.t('guide_skip'),
@@ -450,11 +483,10 @@ class _GuidePageState extends State<GuidePage> {
         ),
       );
 
-      final memberRect = widget.familyMemberRect;
-      body = memberRect == null
+      body = listenable == null
           ? cutout(null)
           : ValueListenableBuilder<Rect?>(
-              valueListenable: memberRect,
+              valueListenable: listenable,
               builder: (context, rect, _) => cutout(rect),
             );
     } else if (widget.tour == GuideTour.words) {
@@ -568,7 +600,9 @@ class _GuidePageState extends State<GuidePage> {
             GuideSpotlight.gallerySearchBar ||
             GuideSpotlight.galleryFilterPills ||
             GuideSpotlight.galleryFeaturedCard ||
+            GuideSpotlight.familyPan ||
             GuideSpotlight.familyMember ||
+            GuideSpotlight.familyZoom ||
             GuideSpotlight.wordsFilterPills ||
             GuideSpotlight.condolencesPrivateMessage ||
             GuideSpotlight.condolencesCommunityForum ||
@@ -871,20 +905,8 @@ class _HighlightedAbuloy extends StatelessWidget {
             Container(
               width: ringSize,
               height: ringSize,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.gold.withValues(alpha: 0.35),
-                    blurRadius: 30,
-                    spreadRadius: 4,
-                  ),
-                  BoxShadow(
-                    color: AppColors.glowGold.withValues(alpha: 0.22),
-                    blurRadius: 14,
-                    spreadRadius: 1,
-                  ),
-                ],
               ),
             ),
             const AbuloyTouchVisual(),
@@ -933,6 +955,7 @@ class _NavStep extends StatelessWidget {
     final short = MediaQuery.sizeOf(context).height < 500;
 
     return SafeArea(
+      bottom: false,
       child: Column(
         children: [
           Expanded(
@@ -949,23 +972,21 @@ class _NavStep extends StatelessWidget {
                 : LayoutBuilder(
                     builder: (context, constraints) {
                       return SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            minHeight: math.max(0, constraints.maxHeight - 24),
+                            minHeight: math.max(0, constraints.maxHeight - 32),
                           ),
                           child: Align(
                             alignment: Alignment.bottomCenter,
-                            child: dialogueBuilder(),
+                            child: dialogueBuilder(showBottomConnector: true),
                           ),
                         ),
                       );
                     },
                   ),
           ),
-          if (!short) ...[const _NavGuideArrow(), const SizedBox(height: 8)],
           const _HighlightedNav(),
-          const SizedBox(height: 16),
         ],
       ),
     );
@@ -997,6 +1018,15 @@ class _CutoutStep extends StatelessWidget {
   final ValueListenable<Rect?>? extraHighlight;
   final Key? extraHighlightKey;
 
+  /// When true, the cutout spans most of the screen (e.g. the pannable family
+  /// tree), so Nanay and the speech bubble float cleanly at the bottom over
+  /// the lower portion of the lit area instead of squeezing above it.
+  final bool overlayDialogueAtBottom;
+
+  /// When true, renders an animated pointing-hand drag gesture over the lit
+  /// area to visually demonstrate dragging/panning the screen.
+  final bool showPanHandHint;
+
   final GuideArt art;
   final _DialogueBuilder dialogueBuilder;
   final String skipLabel;
@@ -1019,6 +1049,8 @@ class _CutoutStep extends StatelessWidget {
     this.outlineRadius = 20,
     this.extraHighlight,
     this.extraHighlightKey,
+    this.overlayDialogueAtBottom = false,
+    this.showPanHandHint = false,
   });
 
   /// The smallest bubble box that still fits a title, the 56px action, and
@@ -1036,16 +1068,25 @@ class _CutoutStep extends StatelessWidget {
     if (rect == null) return _fallback(context);
 
     final topPadding = MediaQuery.paddingOf(context).top;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final spaceBelow = size.height - rect.bottom - 24;
     final spaceAbove = rect.top - topPadding - 24;
-    final placeAbove = spaceBelow < 220 && spaceAbove > spaceBelow;
+    final placeAbove =
+        !overlayDialogueAtBottom && spaceBelow < 220 && spaceAbove > spaceBelow;
 
-    final contentPadding = placeAbove
+    final contentPadding = overlayDialogueAtBottom
         ? EdgeInsets.fromLTRB(
             20,
-            topPadding + 8,
+            topPadding + 16,
             20,
-            math.max(8.0, size.height - rect.top + 16),
+            math.max(20.0, bottomPadding + 104.0),
+          )
+        : placeAbove
+        ? EdgeInsets.fromLTRB(
+            20,
+            topPadding + 4,
+            20,
+            math.max(8.0, size.height - rect.top + 6),
           )
         : EdgeInsets.fromLTRB(
             20,
@@ -1076,37 +1117,18 @@ class _CutoutStep extends StatelessWidget {
             ),
           ),
         ),
-        // Soft gold glow hugging the hole.
+        // Solid gold outline hugging the hole.
         Positioned.fromRect(
-          rect: rect.inflate(6),
+          rect: rect.inflate(5),
           child: IgnorePointer(
-            child: DecoratedBox(
+            child: Container(
+              key: outlineKey,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(outlineRadius),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.gold.withValues(alpha: 0.24),
-                    blurRadius: 28,
-                    spreadRadius: 3,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        // Dashed gold outline just outside the control, same language as the
-        // lit top bar and nav.
-        Positioned.fromRect(
-          rect: rect.inflate(6),
-          child: IgnorePointer(
-            child: CustomPaint(
-              key: outlineKey,
-              painter: _DashedRoundedBorderPainter(
-                color: AppColors.gold,
-                radius: outlineRadius,
-                strokeWidth: 2,
-                dash: 6,
-                gap: 4,
+                border: Border.all(
+                  color: AppColors.paleGold,
+                  width: 2.2,
+                ),
               ),
             ),
           ),
@@ -1125,35 +1147,32 @@ class _CutoutStep extends StatelessWidget {
                     children: [
                       Positioned.fromRect(
                         rect: ring,
-                        child: DecoratedBox(
+                        child: Container(
+                          key: extraHighlightKey,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.gold.withValues(alpha: 0.30),
-                                blurRadius: 18,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned.fromRect(
-                        rect: ring,
-                        child: CustomPaint(
-                          key: extraHighlightKey,
-                          painter: const _DashedRoundedBorderPainter(
-                            color: AppColors.gold,
-                            radius: 14,
-                            strokeWidth: 2.2,
-                            dash: 5,
-                            gap: 3,
+                            border: Border.all(
+                              color: AppColors.paleGold,
+                              width: 2.2,
+                            ),
                           ),
                         ),
                       ),
                     ],
                   );
                 },
+              ),
+            ),
+          ),
+        // Animated pointing-hand drag hint over the lit pannable area.
+        if (showPanHandHint)
+          Positioned(
+            left: rect.left,
+            right: size.width - rect.right,
+            top: rect.top + math.min(rect.height * 0.36, 175.0),
+            child: const IgnorePointer(
+              child: ExcludeSemantics(
+                child: Center(child: PanHandHint()),
               ),
             ),
           ),
@@ -1180,12 +1199,9 @@ class _CutoutStep extends StatelessWidget {
                             final baseArtHeight = compact
                                 ? _Dialogue.compactArtHeight
                                 : _Dialogue.wideArtHeight;
-                            // Reserve the arrow row. Capping the bubble lets
-                            // its copy scroll while Next/Got it stays above
-                            // the fold on short phones.
                             final dialogueMax = math.max(
                               0.0,
-                              constraints.maxHeight - 38,
+                              constraints.maxHeight - 16,
                             );
                             // Keep Nanay visible when the lit control leaves
                             // only a narrow strip for the dialogue. Scaling
@@ -1208,52 +1224,24 @@ class _CutoutStep extends StatelessWidget {
                                 dialogueMax >= _Dialogue.minBubbleHeight
                                 ? dialogueMax
                                 : null;
-                            final arrowLeft = (rect.center.dx - 20 - 14)
-                                .clamp(
-                                  0.0,
-                                  math.max(0.0, constraints.maxWidth - 28),
-                                )
-                                .toDouble();
-                            final arrow = Align(
-                              alignment: Alignment.topLeft,
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  left: arrowLeft,
-                                  top: placeAbove ? 4 : 0,
-                                  bottom: placeAbove ? 0 : 4,
-                                ),
-                                child: _TourBouncingArrow(
-                                  pointingUp: !placeAbove,
-                                ),
-                              ),
-                            );
                             final dialogue = dialogueBuilder(
                               maxHeight: bubbleMaxHeight,
                               artHeight: showArt ? fittedArtHeight : null,
                               showArt: showArt,
+                              showTopConnector:
+                                  !overlayDialogueAtBottom && !placeAbove,
+                              showBottomConnector:
+                                  !overlayDialogueAtBottom && placeAbove,
+                              alignPointerLeft:
+                                  rect.center.dx < size.width * 0.45,
                             );
 
                             return Align(
-                              alignment: placeAbove
+                              alignment: (overlayDialogueAtBottom || placeAbove)
                                   ? Alignment.bottomCenter
                                   : Alignment.topCenter,
                               child: SingleChildScrollView(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: placeAbove
-                                      ? [
-                                          dialogue,
-                                          const SizedBox(height: 4),
-                                          arrow,
-                                        ]
-                                      : [
-                                          arrow,
-                                          const SizedBox(height: 4),
-                                          dialogue,
-                                        ],
-                                ),
+                                child: dialogue,
                               ),
                             );
                           },
@@ -1285,6 +1273,120 @@ class _CutoutStep extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Gentle looping pointing-hand animation showing a finger touching and
+/// dragging horizontally across the screen.
+class PanHandHint extends StatefulWidget {
+  const PanHandHint({super.key});
+
+  @override
+  State<PanHandHint> createState() => _PanHandHintState();
+}
+
+class _PanHandHintState extends State<PanHandHint>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = reducedMotion ? 0.5 : _controller.value;
+
+        // 0.00–0.16: fade in & press down on the right
+        // 0.16–0.74: drag smoothly from right (+44) to left (-44) with a subtle arc
+        // 0.74–0.90: release & fade out
+        // 0.90–1.00: brief pause before repeating
+        double dx = 0;
+        double dy = 0;
+        double opacity = 1.0;
+        double scale = 1.0;
+
+        if (!reducedMotion) {
+          if (t < 0.16) {
+            final p = Curves.easeOut.transform(t / 0.16);
+            dx = 44.0;
+            opacity = p;
+            scale = 1.08 - 0.14 * p;
+          } else if (t < 0.74) {
+            final p = Curves.easeInOutCubic.transform((t - 0.16) / 0.58);
+            dx = 44.0 - 88.0 * p;
+            dy = -math.sin(p * math.pi) * 8.0;
+            opacity = 1.0;
+            scale = 0.94;
+          } else if (t < 0.90) {
+            final p = Curves.easeIn.transform((t - 0.74) / 0.16);
+            dx = -44.0;
+            opacity = 1.0 - p;
+            scale = 0.94 + 0.12 * p;
+          } else {
+            dx = 44.0;
+            opacity = 0.0;
+          }
+        }
+
+        return SizedBox(
+          width: 196,
+          height: 82,
+          child: Center(
+            child: Transform.translate(
+              offset: Offset(dx, dy),
+              child: Opacity(
+                opacity: opacity.clamp(0.0, 1.0),
+                child: Transform.scale(
+                  scale: scale,
+                  child: Icon(
+                    Icons.touch_app_rounded,
+                    color: AppColors.sage,
+                    size: 44,
+                    shadows: [
+                      Shadow(
+                        color: AppColors.white.withValues(alpha: 0.92),
+                        blurRadius: 6,
+                      ),
+                      Shadow(
+                        color: AppColors.warmDark.withValues(alpha: 0.25),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1379,9 +1481,8 @@ class _DashedRoundedBorderPainter extends CustomPainter {
   }
 }
 
-/// The real brand bar, fully lit. It is a diagram: the language pill is live
-/// so visitors can try switching, while `?` and the gear are inert until the
-/// guide closes.
+/// The real brand bar, fully lit — untouched design, wrapped in a sleek
+/// luminous solid gold rounded outline.
 class _LitTopBar extends StatelessWidget {
   final String? greeting;
   final String helpTooltip;
@@ -1390,65 +1491,31 @@ class _LitTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Excluded from screen readers as a group: the bubble explains the two
-    // controls, and this avoids announcing the inert help/settings buttons.
+    final topInset = MediaQuery.paddingOf(context).top;
     return ExcludeSemantics(
-      child: ColoredBox(
-        color: AppColors.charcoal,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 8, 6, 2),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: AppBrandBar(
-                  greeting: greeting,
-                  helpTooltip: helpTooltip,
-                  onHelpTap: () {},
-                  onSettingsTap: () {},
-                ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(10, topInset + 6, 10, 6),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: AppColors.paleGold,
+              width: 2.2,
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: AppBrandBar(
+                greeting: greeting,
+                helpTooltip: helpTooltip,
+                showBottomBorder: false,
+                onHelpTap: () {},
+                onSettingsTap: () {},
               ),
-              // Same soft gold glow + dashed ring used by the Gallery
-              // spotlight, sitting just outside the lit bar.
-              Positioned(
-                left: -4,
-                right: -4,
-                top: -4,
-                bottom: -4,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.gold.withValues(alpha: 0.26),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const Positioned(
-                left: -4,
-                right: -4,
-                top: -4,
-                bottom: -4,
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _DashedRoundedBorderPainter(
-                      color: AppColors.gold,
-                      radius: 20,
-                      strokeWidth: 2,
-                      dash: 6,
-                      gap: 4,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -1469,7 +1536,7 @@ class _TourBouncingArrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cream = Color(0xFFF7EDE4);
+    const cream = AppColors.cream;
 
     return Icon(
       pointingUp
@@ -1477,13 +1544,6 @@ class _TourBouncingArrow extends StatelessWidget {
           : Icons.arrow_downward_rounded,
       size: _TourBouncingArrow.size,
       color: cream,
-      shadows: [
-        Shadow(color: AppColors.gold.withValues(alpha: 0.65), blurRadius: 10),
-        Shadow(
-          color: AppColors.goldLight.withValues(alpha: 0.45),
-          blurRadius: 4,
-        ),
-      ],
     );
   }
 }
@@ -1497,7 +1557,161 @@ typedef _DialogueBuilder =
       double? artHeight,
       bool showArt,
       bool showTopConnector,
+      bool showBottomConnector,
+      bool alignPointerLeft,
     });
+
+class _TopBarGuideItem {
+  final Widget icon;
+  final String title;
+  final String subtitle;
+
+  const _TopBarGuideItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+}
+
+List<_TopBarGuideItem> _guideItemsForSpotlight(
+  GuideSpotlight spotlight,
+  LanguageProvider lang,
+  String body,
+) {
+  const iconColor = AppColors.warmDark;
+  if (spotlight == GuideSpotlight.topBar) {
+    return _topBarGuideItems(lang);
+  }
+  final (IconData icon, String label) = switch (spotlight) {
+    GuideSpotlight.bottomNav => (
+      Icons.explore_outlined,
+      lang.isEnglish
+          ? 'Pages'
+          : (lang.isBicol ? 'Mga Pahina' : 'Mga Pahina'),
+    ),
+    GuideSpotlight.abuloy => (
+      Icons.volunteer_activism_outlined,
+      lang.isEnglish ? 'Abuloy' : 'Abuloy',
+    ),
+    GuideSpotlight.gallerySearchBar => (
+      Icons.search_rounded,
+      lang.isEnglish
+          ? 'Search'
+          : (lang.isBicol ? 'Maghanap' : 'Maghanap'),
+    ),
+    GuideSpotlight.galleryFilterPills => (
+      Icons.filter_list_rounded,
+      lang.isEnglish
+          ? 'Categories'
+          : (lang.isBicol ? 'Mga Kategorya' : 'Mga Kategorya'),
+    ),
+    GuideSpotlight.galleryFeaturedCard => (
+      Icons.play_circle_outline_rounded,
+      lang.isEnglish ? 'Slideshow' : 'Mga Tampok',
+    ),
+    GuideSpotlight.familyPan => (
+      Icons.open_with_rounded,
+      lang.isEnglish
+          ? 'Drag & Explore'
+          : (lang.isBicol ? 'Guyodon an Screen' : 'I-drag ang Screen'),
+    ),
+    GuideSpotlight.familyMember => (
+      Icons.account_tree_outlined,
+      lang.isEnglish
+          ? 'Family Tree'
+          : (lang.isBicol ? 'Puon kan Pamilya' : 'Puno ng Pamilya'),
+    ),
+    GuideSpotlight.familyZoom => (
+      Icons.zoom_in_rounded,
+      lang.isEnglish
+          ? 'Zoom In & Out'
+          : (lang.isBicol ? 'Zoom In asin Out' : 'Zoom In at Out'),
+    ),
+    GuideSpotlight.wordsFilterPills => (
+      Icons.format_quote_rounded,
+      lang.isEnglish ? 'Filter Quotes' : 'Piliin ang Nagsabi',
+    ),
+    GuideSpotlight.condolencesPrivateMessage => (
+      Icons.mail_outline_rounded,
+      lang.isEnglish ? 'Private Note' : 'Pribadong Mensahe',
+    ),
+    GuideSpotlight.condolencesCommunityForum => (
+      Icons.forum_outlined,
+      lang.isEnglish ? 'Condolence Wall' : 'Pakikiramay',
+    ),
+    GuideSpotlight.condolencesReplyReact => (
+      Icons.favorite_border_rounded,
+      lang.isEnglish ? 'React & Reply' : 'Mag-react at Sumagot',
+    ),
+    GuideSpotlight.topBar => (Icons.help_outline_rounded, 'Gabay'),
+  };
+  return [
+    _TopBarGuideItem(
+      icon: Icon(icon, size: 19, color: iconColor),
+      title: label,
+      subtitle: body,
+    ),
+  ];
+}
+
+List<_TopBarGuideItem> _topBarGuideItems(LanguageProvider lang) {
+  const iconColor = AppColors.warmDark;
+  if (lang.isEnglish) {
+    return const [
+      _TopBarGuideItem(
+        icon: Icon(Icons.help_outline_rounded, size: 19, color: iconColor),
+        title: 'Guide',
+        subtitle: 'Learn how to use the app.',
+      ),
+      _TopBarGuideItem(
+        icon: TopBarGlobeIcon(size: 18, color: iconColor),
+        title: 'Language',
+        subtitle: 'Choose: TL, BC, or EN.',
+      ),
+      _TopBarGuideItem(
+        icon: TopBarMenuIcon(size: 18, color: iconColor),
+        title: 'Menu',
+        subtitle: 'Open Settings.',
+      ),
+    ];
+  }
+  if (lang.isBicol) {
+    return const [
+      _TopBarGuideItem(
+        icon: Icon(Icons.help_outline_rounded, size: 19, color: iconColor),
+        title: 'Giya',
+        subtitle: 'Basahon kun paano gamiton an app.',
+      ),
+      _TopBarGuideItem(
+        icon: TopBarGlobeIcon(size: 18, color: iconColor),
+        title: 'Tataramon',
+        subtitle: 'Pumili: TL, BC, o EN.',
+      ),
+      _TopBarGuideItem(
+        icon: TopBarMenuIcon(size: 18, color: iconColor),
+        title: 'Menu',
+        subtitle: 'Buksan an mga Setting.',
+      ),
+    ];
+  }
+  return const [
+    _TopBarGuideItem(
+      icon: Icon(Icons.help_outline_rounded, size: 19, color: iconColor),
+      title: 'Gabay',
+      subtitle: 'Basahin kung paano gamitin ang app.',
+    ),
+    _TopBarGuideItem(
+      icon: TopBarGlobeIcon(size: 18, color: iconColor),
+      title: 'Wika',
+      subtitle: 'Pumili: TL, BC, o EN.',
+    ),
+    _TopBarGuideItem(
+      icon: TopBarMenuIcon(size: 18, color: iconColor),
+      title: 'Menu',
+      subtitle: 'Buksan ang mga Setting.',
+    ),
+  ];
+}
 
 class _Dialogue extends StatelessWidget {
   /// The portrait figure's height on phones. Shared with [_CutoutStep] so the
@@ -1509,16 +1723,17 @@ class _Dialogue extends StatelessWidget {
 
   /// The smallest scaled pose that still reads as Nanay. Below this the
   /// dialogue keeps its text-only fallback instead of showing a tiny figure.
-  static const double minArtHeight = 150;
+  static const double minArtHeight = 115;
 
-  /// Smallest capped bubble that can hold the badge, title, action, and one
-  /// line of copy without overflowing. Below this the outer guide scroll view
-  /// handles the full-height bubble instead.
-  static const double minBubbleHeight = 190;
+  /// Smallest capped bubble that can hold the title, action, and one line of
+  /// copy without overflowing. Below this the outer guide scroll view handles
+  /// the full-height bubble instead.
+  static const double minBubbleHeight = 160;
 
   final GuideArt art;
   final String title;
   final String body;
+  final List<_TopBarGuideItem>? topBarItems;
   final String nextLabel;
   final VoidCallback onNext;
   final VoidCallback? onBack;
@@ -1529,6 +1744,8 @@ class _Dialogue extends StatelessWidget {
   final double? artHeight;
   final bool showArt;
   final bool showTopConnector;
+  final bool showBottomConnector;
+  final bool alignPointerLeft;
   final int stepCount;
   final int activeStep;
   final String stepLabel;
@@ -1537,6 +1754,7 @@ class _Dialogue extends StatelessWidget {
     required this.art,
     required this.title,
     required this.body,
+    this.topBarItems,
     required this.nextLabel,
     required this.onNext,
     this.onBack,
@@ -1547,6 +1765,8 @@ class _Dialogue extends StatelessWidget {
     this.artHeight,
     this.showArt = true,
     this.showTopConnector = false,
+    this.showBottomConnector = false,
+    this.alignPointerLeft = false,
     required this.stepCount,
     required this.activeStep,
     required this.stepLabel,
@@ -1554,9 +1774,6 @@ class _Dialogue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A much more prominent vector figure so Nanay is expressive, vivid, and
-    // clearly visible. On phones the figure is kept smaller so the speech
-    // bubble gets enough width for its actions and copy.
     final artworkHeight =
         artHeight ?? (compact ? compactArtHeight : wideArtHeight);
 
@@ -1565,6 +1782,7 @@ class _Dialogue extends StatelessWidget {
       child: _SpeechBubble(
         title: title,
         body: body,
+        topBarItems: topBarItems,
         nextLabel: nextLabel,
         onNext: onNext,
         onBack: onBack,
@@ -1572,6 +1790,9 @@ class _Dialogue extends StatelessWidget {
         onSkip: onSkip,
         compact: compact,
         maxHeight: maxHeight,
+        showTopPointer: showTopConnector,
+        showBottomPointer: showBottomConnector,
+        alignPointerLeft: alignPointerLeft,
         stepCount: stepCount,
         activeStep: activeStep,
         stepLabel: stepLabel,
@@ -1581,7 +1802,7 @@ class _Dialogue extends StatelessWidget {
     if (!showArt) {
       return Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 280),
+          constraints: const BoxConstraints(maxWidth: 320),
           child: bubble,
         ),
       );
@@ -1591,37 +1812,27 @@ class _Dialogue extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 580),
+        constraints: const BoxConstraints(maxWidth: 600),
         child: Row(
           crossAxisAlignment: showTopConnector
-              ? CrossAxisAlignment.start
+              ? CrossAxisAlignment.end
               : CrossAxisAlignment.end,
           children: [
             ExcludeSemantics(
-              child: Padding(
-                padding: EdgeInsets.only(top: showTopConnector ? 32 : 0),
-                child: _AliveVector(
-                  art: art,
-                  width: artWidth,
-                  height: artworkHeight,
-                ),
+              child: _AliveVector(
+                art: art,
+                width: artWidth,
+                height: artworkHeight,
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: showTopConnector
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 6, bottom: 4),
-                          child: _TourBouncingArrow(pointingUp: true),
-                        ),
-                        bubble,
-                      ],
-                    )
-                  : Align(alignment: Alignment.bottomLeft, child: bubble),
+              child: Align(
+                alignment: showTopConnector
+                    ? Alignment.topLeft
+                    : Alignment.bottomLeft,
+                child: bubble,
+              ),
             ),
           ],
         ),
@@ -1674,9 +1885,43 @@ class _AnimatedSpeechBubble extends StatelessWidget {
   }
 }
 
+class _BubblePointerPainter extends CustomPainter {
+  final Color color;
+  final bool pointingUp;
+
+  const _BubblePointerPainter({
+    required this.color,
+    required this.pointingUp,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path();
+    if (pointingUp) {
+      path
+        ..moveTo(0, size.height)
+        ..lineTo(size.width / 2, 0)
+        ..lineTo(size.width, size.height)
+        ..close();
+    } else {
+      path
+        ..moveTo(0, 0)
+        ..lineTo(size.width / 2, size.height)
+        ..lineTo(size.width, 0)
+        ..close();
+    }
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _BubblePointerPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.pointingUp != pointingUp;
+}
+
 class _SpeechBubble extends StatelessWidget {
   final String title;
   final String body;
+  final List<_TopBarGuideItem>? topBarItems;
   final String nextLabel;
   final VoidCallback onNext;
   final VoidCallback? onBack;
@@ -1684,6 +1929,9 @@ class _SpeechBubble extends StatelessWidget {
   final VoidCallback? onSkip;
   final bool compact;
   final double? maxHeight;
+  final bool showTopPointer;
+  final bool showBottomPointer;
+  final bool alignPointerLeft;
   final int? stepCount;
   final int? activeStep;
   final String? stepLabel;
@@ -1691,6 +1939,7 @@ class _SpeechBubble extends StatelessWidget {
   const _SpeechBubble({
     required this.title,
     required this.body,
+    this.topBarItems,
     required this.nextLabel,
     required this.onNext,
     this.onBack,
@@ -1698,34 +1947,106 @@ class _SpeechBubble extends StatelessWidget {
     this.onSkip,
     this.compact = false,
     this.maxHeight,
+    this.showTopPointer = false,
+    this.showBottomPointer = false,
+    this.alignPointerLeft = false,
     this.stepCount,
     this.activeStep,
     this.stepLabel,
   });
 
+  static const Color _bubbleFill = AppColors.parchment;
+  static const Color _accentGreen = AppColors.sage;
+  static const Color _badgeFill = AppColors.sandBorder;
+
+  Widget _buildContent() {
+    final items = topBarItems;
+    if (items != null && items.isNotEmpty) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(
+                    color: _badgeFill,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(child: items[i].icon),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        items[i].title,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                          color: AppColors.warmDark,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        items[i].subtitle,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          height: 1.3,
+                          color: AppColors.warmMid,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      );
+    }
+
+    return Text(
+      body,
+      style: const TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.4,
+        color: AppColors.warmMid,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final hasStepBadge =
-        stepCount != null && activeStep != null && stepLabel != null;
-    final isLast =
-        stepCount != null &&
-        activeStep != null &&
-        activeStep! >= stepCount! - 1;
+    final totalSteps = stepCount ?? 1;
+    final currentStep = activeStep ?? 0;
+    final isLast = currentStep >= totalSteps - 1;
 
-    return Container(
+    final card = Container(
       constraints: BoxConstraints(
-        maxWidth: 280,
+        maxWidth: 312,
         maxHeight: maxHeight ?? double.infinity,
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7EDE4),
-        borderRadius: BorderRadius.circular(20),
+        color: _bubbleFill,
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.26),
-            blurRadius: 26,
-            offset: const Offset(0, 10),
+            color: AppColors.warmDark.withValues(alpha: 0.28),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -1733,114 +2054,61 @@ class _SpeechBubble extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (hasStepBadge || onBack != null) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (hasStepBadge)
-                  Semantics(
-                    label: stepLabel,
-                    child: ExcludeSemantics(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: const ShapeDecoration(
-                          color: Color(0xFF6B4A3A),
-                          shape: StadiumBorder(),
-                        ),
-                        child: Text(
-                          '${activeStep! + 1}/$stepCount',
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            height: 1.1,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                      height: 1.2,
+                      color: AppColors.warmDark,
                     ),
-                  )
-                else
-                  const SizedBox.shrink(),
-                if (onBack != null)
-                  InkWell(
-                    onTap: onBack,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(4.0),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFFE5D9C8),
-                        border: Border.all(
-                          color: const Color(0xFFD2C1AC),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_rounded,
-                        size: 13,
-                        color: Color(0xFF2B1B14),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-          ],
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.2,
-                height: 1.2,
-                color: Color(0xFF2B1B14),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          if (maxHeight == null)
-            Text(
-              body,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                height: 1.35,
-                color: Color(0xFF6B5A52),
-              ),
-            )
-          else
-            Flexible(
-              child: SingleChildScrollView(
-                child: Text(
-                  body,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    height: 1.35,
-                    color: Color(0xFF6B5A52),
                   ),
                 ),
               ),
+              if (onBack != null) ...[
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: onBack,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _badgeFill,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_back_rounded,
+                      size: 14,
+                      color: AppColors.warmDark,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (maxHeight == null)
+            _buildContent()
+          else
+            Flexible(
+              child: SingleChildScrollView(child: _buildContent()),
             ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (!isLast && onSkip != null)
                 TextButton(
                   onPressed: onSkip,
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF6B5A52),
+                    foregroundColor: AppColors.warmMid,
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 40),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1851,56 +2119,66 @@ class _SpeechBubble extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Inter',
-                      fontSize: compact ? 13 : 14,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF6B5A52),
+                      fontSize: compact ? 13.5 : 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.warmMid,
                     ),
                   ),
                 )
               else
                 const SizedBox.shrink(),
-              // Keep a gutter even when the bubble is at its narrowest, so
-              // Skip and Next can never touch.
-              const SizedBox(width: 12),
-              Flexible(
-                child: FilledButton(
-                  onPressed: onNext,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF6B4A3A),
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(0, 40),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 12 : 18,
-                    ),
-                    shape: const StadiumBorder(),
-                    elevation: 2,
-                    shadowColor: Colors.black.withValues(alpha: 0.25),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    textStyle: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: compact ? 13 : 14,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          nextLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+              if (totalSteps > 1)
+                Expanded(
+                  child: Center(
+                    child: Semantics(
+                      label: stepLabel,
+                      child: ExcludeSemantics(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(totalSteps, (i) {
+                            final active = i == currentStep;
+                            return Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              width: active ? 22 : 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? _accentGreen
+                                    : AppColors.stoneBorder,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            );
+                          }),
                         ),
                       ),
-                      SizedBox(width: compact ? 6 : 8),
-                      Icon(
-                        Icons.arrow_forward,
-                        size: compact ? 16 : 18,
-                        color: Colors.white,
-                      ),
-                    ],
+                    ),
                   ),
+                )
+              else
+                const Spacer(),
+              FilledButton(
+                onPressed: onNext,
+                style: FilledButton.styleFrom(
+                  backgroundColor: _accentGreen,
+                  foregroundColor: AppColors.linen,
+                  minimumSize: const Size(0, 42),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 18 : 22,
+                  ),
+                  shape: const StadiumBorder(),
+                  elevation: 0,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: compact ? 13.5 : 14.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+                child: Text(
+                  nextLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -1908,24 +2186,43 @@ class _SpeechBubble extends StatelessWidget {
         ],
       ),
     );
-  }
-}
 
-class _NavGuideArrow extends StatelessWidget {
-  const _NavGuideArrow();
+    if (!showTopPointer && !showBottomPointer) return card;
 
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 36,
-      width: double.infinity,
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: EdgeInsets.only(top: 2),
-          child: _TourBouncingArrow(pointingUp: false),
-        ),
-      ),
+    final pointerPadding = alignPointerLeft
+        ? const EdgeInsets.only(left: 28)
+        : const EdgeInsets.only(right: 44);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: alignPointerLeft
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
+      children: [
+        if (showTopPointer)
+          Padding(
+            padding: pointerPadding,
+            child: const CustomPaint(
+              size: Size(20, 10),
+              painter: _BubblePointerPainter(
+                color: _bubbleFill,
+                pointingUp: true,
+              ),
+            ),
+          ),
+        card,
+        if (showBottomPointer)
+          Padding(
+            padding: pointerPadding,
+            child: const CustomPaint(
+              size: Size(20, 10),
+              painter: _BubblePointerPainter(
+                color: _bubbleFill,
+                pointingUp: false,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -1936,62 +2233,38 @@ class _HighlightedNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The copy sits at the real nav's exact position and size, so the dimmed
-    // real bar underneath lines up and never peeks out. The dashed outline and
-    // glow are drawn just outside those bounds, matching the Gallery ring.
+    // Keeps our floating pill AppBottomNav completely untouched, framed by a
+    // luminous solid gold pill outline matching the top bar spotlight.
     return IgnorePointer(
       child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 500),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: -6,
-                    top: -6,
-                    right: -6,
-                    bottom: -6,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.gold.withValues(alpha: 0.32),
-                            blurRadius: 30,
-                            spreadRadius: 3,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            AppBottomNav(selectedIndex: 0, onTap: (_) {}),
+            Positioned.fill(
+              child: SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(bottom: 10),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(36),
+                          border: Border.all(
+                            color: AppColors.paleGold,
+                            width: 2.2,
                           ),
-                          BoxShadow(
-                            color: AppColors.glowGold.withValues(alpha: 0.16),
-                            blurRadius: 16,
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                  // Diagram only: the last button/Skip close the guide, then
-                  // the visitor uses the real bar.
-                  AppBottomNav(selectedIndex: 0, onTap: (_) {}),
-                  const Positioned(
-                    left: -6,
-                    top: -6,
-                    right: -6,
-                    bottom: -6,
-                    child: CustomPaint(
-                      painter: _DashedRoundedBorderPainter(
-                        color: AppColors.gold,
-                        strokeWidth: 2,
-                        dash: 6,
-                        gap: 4,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

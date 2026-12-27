@@ -752,11 +752,19 @@ const Map<String, String> translationsTl = {
       'litrato na may musika. I-tap ang volume button para i-mute, o ang '
       'music button para pumili ng ibang kanta.',
   'gallery_guide_done': 'Naintindihan ko',
-  // ── Gabay sa Pamilya: isang card ng miyembro ───────────────────────────
+  // ── Gabay sa Pamilya: i-drag, miyembro, at zoom ─────────────────────────
+  'family_guide_pan_title': 'Igalaw ang puno ng pamilya',
+  'family_guide_pan_body':
+      'I-drag o hilahin ang screen para lumipat sa bahagi ng puno ng '
+      'pamilya na gusto mong tingnan.',
   'family_guide_member_title': 'Pindutin ang isang miyembro',
   'family_guide_member_body':
       'Pindutin ang card ng isang miyembro para makita ang kanyang personal '
       'na impormasyon: ang kuwento, pamilya, at mga litrato niya.',
+  'family_guide_zoom_title': 'Palakihin o paliitin',
+  'family_guide_zoom_body':
+      'Gamitin ang + at - na button sa gilid para i-zoom in o i-zoom out '
+      'ang screen.',
   'family_guide_done': 'Naintindihan ko',
   // ── Gabay sa Mga Salita: mga filter pill ───────────────────────────────
   'words_guide_pills_title': 'Salain ang mga mensahe',

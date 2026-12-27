@@ -83,6 +83,13 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
         return;
       }
       await player.play(AssetSource(startPath));
+      if (_disposed) {
+        await player.dispose();
+        return;
+      }
+      if (!_playing) {
+        await player.pause();
+      }
       if (_disposed || !mounted) return;
       setState(() {
         _hasMusic = true;
@@ -112,6 +119,10 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
       if (_disposed || !mounted || op != _musicOp) return;
       await music.setVolume(_muted ? 0 : 0.45);
       if (_disposed || !mounted || op != _musicOp) return;
+      if (!_playing) {
+        await music.pause();
+        if (_disposed || !mounted || op != _musicOp) return;
+      }
       setState(() => _currentTrackPath = path);
     } catch (_) {
       // Leave the previous track playing if switching fails, rather than
@@ -124,32 +135,51 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     Responsive.showAdaptiveModal<void>(
       context: context,
       desktopMaxWidth: 420,
-      backgroundColor: AppColors.viewerBackground,
+      backgroundColor: AppColors.parchment,
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (!Responsive.isDesktop(sheetContext))
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.stoneBorder,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
                 Row(
                   children: [
+                    const Icon(
+                      Icons.music_note_rounded,
+                      size: 20,
+                      color: AppColors.sage,
+                    ),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         lang.t('gallery_choose_music'),
                         style: const TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'PlayfairDisplay',
+                          fontFamilyFallback: ['Times New Roman', 'serif'],
                           fontWeight: FontWeight.w700,
-                          fontSize: 17,
-                          color: AppColors.paper,
+                          fontSize: 19,
+                          color: AppColors.warmDark,
                         ),
                       ),
                     ),
                     if (Responsive.isDesktop(sheetContext))
                       IconButton(
                         icon: const Icon(Icons.close_rounded, size: 20),
-                        color: AppColors.paper.withValues(alpha: 0.7),
+                        color: AppColors.muted,
                         onPressed: () => Navigator.of(sheetContext).pop(),
                       ),
                   ],
@@ -159,8 +189,8 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _availableTracks.length,
-                    separatorBuilder: (_, _) => Divider(
-                      color: AppColors.paper.withValues(alpha: 0.12),
+                    separatorBuilder: (_, _) => const Divider(
+                      color: AppColors.border,
                       height: 1,
                     ),
                     itemBuilder: (context, index) {
@@ -171,19 +201,24 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                           .last
                           .replaceAll(_audioExt, '');
                       return ListTile(
-                        contentPadding: EdgeInsets.zero,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
+                        ),
                         leading: Icon(
                           selected
                               ? Icons.play_circle_fill_rounded
                               : Icons.music_note_rounded,
-                          color: selected
-                              ? AppColors.gold
-                              : AppColors.paper.withValues(alpha: 0.6),
+                          color: selected ? AppColors.sage : AppColors.muted,
                         ),
                         title: Text(
                           title,
                           style: TextStyle(
-                            color: selected ? AppColors.gold : AppColors.paper,
+                            fontFamily: 'Inter',
+                            fontSize: 14,
+                            color: selected
+                                ? AppColors.sage
+                                : AppColors.warmDark,
                             fontWeight: selected
                                 ? FontWeight.w600
                                 : FontWeight.w400,
@@ -192,7 +227,7 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                         trailing: selected
                             ? const Icon(
                                 Icons.check_rounded,
-                                color: AppColors.gold,
+                                color: AppColors.sage,
                               )
                             : null,
                         onTap: () {
@@ -233,6 +268,12 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     if (widget.images.isEmpty) return;
     setState(() => _playing = !_playing);
     _scheduleNext();
+    if (_disposed) return;
+    if (_playing) {
+      _music?.resume();
+    } else {
+      _music?.pause();
+    }
   }
 
   void _toggleMute() {
@@ -241,12 +282,107 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     _music?.setVolume(_muted ? 0 : 0.45);
   }
 
+  Widget _chromeCircleButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.parchment.withValues(alpha: 0.94),
+        shape: const CircleBorder(
+          side: BorderSide(color: AppColors.border, width: 1.0),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          mouseCursor: SystemMouseCursors.click,
+          onTap: onTap,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Center(
+              child: Icon(icon, color: AppColors.warmDark, size: 21),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _controlButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+    bool primary = false,
+    bool active = false,
+  }) {
+    final size = primary ? 48.0 : 40.0;
+    final bgColor = primary
+        ? AppColors.sage
+        : active
+        ? AppColors.roseLight
+        : AppColors.cream;
+    final borderColor = primary
+        ? AppColors.sage
+        : active
+        ? AppColors.rose.withValues(alpha: 0.45)
+        : AppColors.stoneBorder;
+    final fgColor = primary
+        ? AppColors.linen
+        : active
+        ? AppColors.roseDeep
+        : AppColors.warmDark;
+
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        decoration: primary
+            ? BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.warmDark.withValues(alpha: 0.16),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              )
+            : null,
+        child: Material(
+          color: bgColor,
+          shape: CircleBorder(
+            side: BorderSide(color: borderColor, width: 1.0),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            mouseCursor: SystemMouseCursors.click,
+            onTap: onTap,
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Center(
+                child: Icon(
+                  icon,
+                  color: fgColor,
+                  size: primary ? 26 : 20,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     if (widget.images.isEmpty) {
       return Scaffold(
-        backgroundColor: AppColors.viewerBackground,
+        backgroundColor: AppColors.cream,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -262,7 +398,13 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
         ),
       );
     }
-    final item = widget.images[_current.clamp(0, widget.images.length - 1)];
+
+    final safeIndex = _current.clamp(0, widget.images.length - 1);
+    final item = widget.images[safeIndex];
+    final isDesktop = Responsive.isDesktop(context);
+    final ofWord = lang.isEnglish ? 'of' : (lang.isBicol ? 'kan' : 'ng');
+    final counterLabel = '${safeIndex + 1} $ofWord ${widget.images.length}';
+    final progress = (safeIndex + 1) / widget.images.length;
 
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -280,137 +422,289 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          backgroundColor: AppColors.viewerBackground,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              _KenBurnsPhoto(
-                key: ValueKey(_current),
-                item: item,
-                index: _current,
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppColors.viewerBackground.withValues(alpha: 0.75),
-                      Colors.transparent,
-                      AppColors.viewerBackground.withValues(alpha: 0.65),
-                    ],
-                    stops: const [0.0, 0.45, 1.0],
+          backgroundColor: AppColors.cream,
+          body: SafeArea(
+            child: Column(
+              children: [
+                // ── Top editorial chrome bar ────────────────────────────
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    isDesktop ? 24 : 14,
+                    8,
+                    isDesktop ? 24 : 14,
+                    6,
                   ),
-                ),
-              ),
-              SafeArea(
-                child: Stack(
-                  children: [
-                    Positioned(
-                      top: 8,
-                      right: 12,
-                      child: FloatingCloseButton(
+                  child: Row(
+                    children: [
+                      _chromeCircleButton(
+                        icon: Icons.close_rounded,
                         tooltip: 'Close (Esc)',
-                        onPressed: () => Navigator.of(context).pop(),
+                        onTap: () => Navigator.of(context).pop(),
                       ),
-                    ),
-                    // Photo counter pinned to the top-left so it never sits
-                    // over the middle of the image.
-                    Positioned(
-                      top: 12,
-                      left: 12,
-                      child: PhotoCounterPill(
-                        current: _current,
-                        total: widget.images.length,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SafeArea(
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Column(
-                          key: ValueKey(_current),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              lang.t(item.group.key),
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 15,
-                                color: AppColors.paper,
+                      Expanded(
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.parchment.withValues(
+                                alpha: 0.94,
                               ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              lang.t(item.location ?? 'loc_lipa'),
-                              style: const TextStyle(
-                                color: AppColors.paper,
-                                fontSize: 11,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: AppColors.border,
+                                width: 1.0,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircleIconButton(
-                              icon: Icons.skip_previous_rounded,
-                              tooltip: 'Previous (←)',
-                              onTap: () => _goTo(_current - 1),
-                            ),
-                            const SizedBox(width: 14),
-                            CircleIconButton(
-                              icon: _playing
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                              tooltip: _playing ? 'Pause (Space)' : 'Play (Space)',
-                              size: 30,
-                              filled: true,
-                              onTap: _togglePlay,
-                            ),
-                            const SizedBox(width: 14),
-                            CircleIconButton(
-                              icon: Icons.skip_next_rounded,
-                              tooltip: 'Next (→)',
-                              onTap: () => _goTo(_current + 1),
-                            ),
-                            if (_hasMusic) ...[
-                              const SizedBox(width: 14),
-                              CircleIconButton(
-                                icon: _muted
-                                    ? Icons.volume_off_rounded
-                                    : Icons.volume_up_rounded,
-                                tooltip: _muted ? 'Unmute (M)' : 'Mute (M)',
-                                onTap: _toggleMute,
-                              ),
-                              if (_availableTracks.length > 1) ...[
-                                const SizedBox(width: 14),
-                                CircleIconButton(
-                                  icon: Icons.library_music_rounded,
-                                  tooltip: lang.t('gallery_choose_music'),
-                                  onTap: _showTrackPicker,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.warmDark.withValues(
+                                    alpha: 0.06,
+                                  ),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
                                 ),
                               ],
-                            ],
-                          ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: _playing
+                                        ? AppColors.sage
+                                        : AppColors.warmBorder,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  counterLabel,
+                                  style: const TextStyle(
+                                    fontFamily: 'Inter',
+                                    color: AppColors.warmDark,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ],
+                      ),
+                      if (_hasMusic && _availableTracks.length > 1)
+                        _chromeCircleButton(
+                          icon: Icons.library_music_rounded,
+                          tooltip: lang.t('gallery_choose_music'),
+                          onTap: _showTrackPicker,
+                        )
+                      else
+                        const SizedBox(width: 40),
+                    ],
+                  ),
+                ),
+
+                // ── Framed full-resolution photo stage ──────────────────
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _togglePlay,
+                    onHorizontalDragEnd: (details) {
+                      final v = details.primaryVelocity ?? 0;
+                      if (v < -250) {
+                        _goTo(_current + 1);
+                      } else if (v > 250) {
+                        _goTo(_current - 1);
+                      }
+                    },
+                    child: Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isDesktop ? 48 : 16,
+                          vertical: isDesktop ? 14 : 10,
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 420),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: Container(
+                            key: ValueKey(safeIndex),
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColors.parchment,
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: AppColors.border,
+                                width: 1.0,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.warmDark.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  blurRadius: 28,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: _KenBurnsPhoto(
+                                item: item,
+                                index: safeIndex,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+
+                // ── Bottom warm-parchment caption & playback card ───────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: isDesktop ? 520 : double.infinity,
+                      ),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+                        decoration: BoxDecoration(
+                          color: AppColors.parchment.withValues(alpha: 0.97),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: AppColors.border,
+                            width: 1.0,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.warmDark.withValues(alpha: 0.10),
+                              blurRadius: 22,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 260),
+                              child: Column(
+                                key: ValueKey(safeIndex),
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    lang.t(item.group.key),
+                                    style: const TextStyle(
+                                      fontFamily: 'PlayfairDisplay',
+                                      fontFamilyFallback: [
+                                        'Times New Roman',
+                                        'serif',
+                                      ],
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 21,
+                                      height: 1.15,
+                                      color: AppColors.warmDark,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.location_on_outlined,
+                                        size: 14,
+                                        color: AppColors.sage,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          lang.t(item.location ?? 'loc_lipa'),
+                                          style: const TextStyle(
+                                            fontFamily: 'Inter',
+                                            color: AppColors.muted,
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(99),
+                              child: LinearProgressIndicator(
+                                value: progress,
+                                minHeight: 3,
+                                backgroundColor: AppColors.border,
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                  AppColors.sage,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _controlButton(
+                                  icon: Icons.skip_previous_rounded,
+                                  tooltip: 'Previous (←)',
+                                  onTap: () => _goTo(_current - 1),
+                                ),
+                                const SizedBox(width: 14),
+                                _controlButton(
+                                  icon: _playing
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                  tooltip: _playing
+                                      ? 'Pause (Space)'
+                                      : 'Play (Space)',
+                                  primary: true,
+                                  onTap: _togglePlay,
+                                ),
+                                const SizedBox(width: 14),
+                                _controlButton(
+                                  icon: Icons.skip_next_rounded,
+                                  tooltip: 'Next (→)',
+                                  onTap: () => _goTo(_current + 1),
+                                ),
+                                if (_hasMusic) ...[
+                                  const SizedBox(width: 14),
+                                  _controlButton(
+                                    icon: _muted
+                                        ? Icons.volume_off_rounded
+                                        : Icons.volume_up_rounded,
+                                    tooltip: _muted ? 'Unmute (M)' : 'Mute (M)',
+                                    active: _muted,
+                                    onTap: _toggleMute,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -422,20 +716,17 @@ class _KenBurnsPhoto extends StatelessWidget {
   final GalleryImageItem item;
   final int index;
 
-  const _KenBurnsPhoto({super.key, required this.item, required this.index});
+  const _KenBurnsPhoto({required this.item, required this.index});
 
   @override
   Widget build(BuildContext context) {
     return Image.asset(
       item.path,
-      fit: Responsive.isDesktop(context) ? BoxFit.contain : BoxFit.cover,
-      cacheWidth: ImageDecode.width(
-        Responsive.isDesktop(context) ? 1280 : 600,
-        context,
-      ),
+      fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
-      errorBuilder: (c, e, s) => const Center(
-        child: Icon(Icons.broken_image, size: 80, color: AppColors.muted),
+      errorBuilder: (c, e, s) => const Padding(
+        padding: EdgeInsets.all(48),
+        child: Icon(Icons.broken_image, size: 72, color: AppColors.muted),
       ),
     );
   }

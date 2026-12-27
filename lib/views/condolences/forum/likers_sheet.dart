@@ -96,7 +96,7 @@ class _LikersSheetState extends State<LikersSheet> {
                 const Icon(
                   Icons.favorite_rounded,
                   size: 18,
-                  color: Color(0xFFD92D20),
+                  color: AppColors.likeRed,
                 ),
                 const SizedBox(width: 8),
                 Expanded(

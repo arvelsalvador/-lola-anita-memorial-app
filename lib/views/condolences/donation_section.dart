@@ -155,7 +155,7 @@ class _QrImage extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.stoneBorder),
             boxShadow: [
@@ -382,7 +382,7 @@ class _OpenGcashButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: () => _openGcash(context),
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.warmDark,
+          backgroundColor: AppColors.sage,
           foregroundColor: AppColors.linen,
           elevation: 0,
           shadowColor: Colors.transparent,
@@ -433,7 +433,7 @@ class _OpenGcashButton extends StatelessWidget {
         context: context,
         barrierDismissible: true,
         barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black54,
+        barrierColor: AppColors.viewerBackground.withValues(alpha: 0.54),
         transitionDuration: Duration.zero,
         pageBuilder: (dialogContext, _, _) =>
             _WebGcashGuideDialog(account: account),
@@ -578,7 +578,7 @@ class _WebGcashGuideDialog extends StatelessWidget {
         ElevatedButton(
           onPressed: () => _openStore(context),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.warmDark,
+            backgroundColor: AppColors.sage,
             foregroundColor: AppColors.linen,
             elevation: 0,
             shape: RoundedRectangleBorder(

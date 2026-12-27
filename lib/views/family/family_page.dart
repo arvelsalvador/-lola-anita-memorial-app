@@ -21,6 +21,9 @@
 //                                       maaaring ikonekta sa mga alaala."
 library;
 
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
@@ -50,6 +53,7 @@ part 'family_search_bar.dart';
 part 'family_cards.dart';
 part 'family_sections.dart';
 part 'family_member_viewer.dart';
+part 'family_tree_view.dart';
 
 /// Returns a translated label when available, otherwise a readable Filipino
 /// fallback. This keeps the screen usable before new locale keys are added.
@@ -114,11 +118,23 @@ class _FamilyPageState extends State<FamilyPage> {
   /// leaves less than this below it is scrolled to the top before it is lit.
   static const double _bubbleRoom = 360;
 
-  /// Marks the first member card, the guide's lit target.
+  /// Marks the interactive tree viewport, the guide's pan/drag target.
+  final GlobalKey _treeViewportKey = GlobalKey();
+
+  /// Marks the first member card, the guide's tap-member target.
   final GlobalKey _memberKey = GlobalKey();
 
-  /// Published to the guide so the hole follows the card as the page scrolls.
+  /// Marks the floating +/- zoom pill, the guide's zoom target.
+  final GlobalKey _zoomPillKey = GlobalKey();
+
+  /// Allows the guide to frame the main lineage before measuring [_memberKey].
+  final GlobalKey<_InteractiveFamilyTreeViewState> _treeKey =
+      GlobalKey<_InteractiveFamilyTreeViewState>();
+
+  /// Published to the guide so each stop's hole tracks the live layout.
+  final ValueNotifier<Rect?> _panRect = ValueNotifier<Rect?>(null);
   final ValueNotifier<Rect?> _memberRect = ValueNotifier<Rect?>(null);
+  final ValueNotifier<Rect?> _zoomRect = ValueNotifier<Rect?>(null);
 
   /// One-shot guard so the guide is scheduled at most once per page instance.
   bool _guideCheckStarted = false;
@@ -175,7 +191,9 @@ class _FamilyPageState extends State<FamilyPage> {
     widget.guideRequests?.removeListener(_onGuideRequested);
     _pageController?.removeListener(_onPageScrolled);
     _ownedController?.dispose();
+    _panRect.dispose();
     _memberRect.dispose();
+    _zoomRect.dispose();
     super.dispose();
   }
 
@@ -222,6 +240,15 @@ class _FamilyPageState extends State<FamilyPage> {
       return;
     }
 
+    // Frame the main lineage first so the target member is on screen at the
+    // default zoom even if the visitor panned or switched focus before
+    // replaying the guide.
+    _treeKey.currentState?.resetToLineage();
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || _guideOpen || widget.activeTab?.value != _familyTab) {
+      return;
+    }
+
     // Bring the card on screen with room for the bubble under it, then
     // measure. Clearing first stops a stale hole from flashing mid-scroll.
     var target = _memberKey.currentContext;
@@ -237,7 +264,9 @@ class _FamilyPageState extends State<FamilyPage> {
         target != null &&
         target.mounted &&
         (onScreen == null || !_hasBubbleRoom(onScreen));
+    _panRect.value = _panRectOnScreen();
     _memberRect.value = needsScroll ? null : onScreen;
+    _zoomRect.value = _zoomRectOnScreen();
     if (needsScroll) {
       if (!target.mounted) return;
       await Scrollable.ensureVisible(
@@ -246,7 +275,9 @@ class _FamilyPageState extends State<FamilyPage> {
         duration: Duration.zero,
       );
       if (!mounted || widget.activeTab?.value != _familyTab) return;
+      _panRect.value = _panRectOnScreen();
       _memberRect.value = _memberRectOnScreen();
+      _zoomRect.value = _zoomRectOnScreen();
     }
 
     if (!mounted) return;
@@ -256,7 +287,9 @@ class _FamilyPageState extends State<FamilyPage> {
           fadeRoute(
             GuidePage(
               tour: GuideTour.family,
+              familyPanRect: _panRect,
               familyMemberRect: _memberRect,
+              familyZoomRect: _zoomRect,
             ),
             opaque: false,
           ),
@@ -266,56 +299,107 @@ class _FamilyPageState extends State<FamilyPage> {
           _guideOpen = false;
         });
     // The scroll's last layout may land after the await above; publish again
-    // over the next few frames so the hole still finds the card.
-    _refreshMemberRect(attempts: 6);
+    // over the next few frames so the hole still finds the targets.
+    _refreshGuideRects(attempts: 6);
   }
 
-  /// Re-measures the lit card after the next frame, retrying a few times
-  /// while the list or shell transition settles.
-  void _refreshMemberRect({int attempts = 0}) {
+  /// Re-measures the guide targets after the next frame, retrying a few times
+  /// while the tree or shell transition settles.
+  void _refreshGuideRects({int attempts = 0}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_guideOpen) return;
-      final rect = _memberRectOnScreen();
-      if (rect != _memberRect.value) _memberRect.value = rect;
+      _publishGuideRects();
       if (attempts > 0) {
-        _refreshMemberRect(attempts: attempts - 1);
+        _refreshGuideRects(attempts: attempts - 1);
       }
     });
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  /// Keeps the lit hole glued to the card if the list moves while the guide
-  /// is open (the shell resetting the offset, a clamped scroll settling).
+  void _publishGuideRects() {
+    final pan = _panRectOnScreen();
+    if (pan != _panRect.value) _panRect.value = pan;
+    final member = _memberRectOnScreen();
+    if (member != _memberRect.value) _memberRect.value = member;
+    final zoom = _zoomRectOnScreen();
+    if (zoom != _zoomRect.value) _zoomRect.value = zoom;
+  }
+
+  /// Keeps the lit holes glued to their targets if the layout moves while
+  /// the guide is open.
   void _onPageScrolled() {
     if (!_guideOpen || _measureScheduled) return;
     _measureScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _measureScheduled = false;
       if (!mounted || !_guideOpen) return;
-      final rect = _memberRectOnScreen();
-      if (rect != _memberRect.value) _memberRect.value = rect;
+      _publishGuideRects();
     });
     WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// Full interactive tree viewport above the bottom navigation bar so the
+  /// entire pannable family tree stays lit during the drag/pan step.
+  Rect? _panRectOnScreen() {
+    final box =
+        _treeViewportKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return null;
+    final topLeft = box.localToGlobal(Offset.zero);
+    final bottomRight = box.localToGlobal(box.size.bottomRight(Offset.zero));
+    final viewport = Rect.fromPoints(topLeft, bottomRight);
+    final screen = Offset.zero & MediaQuery.sizeOf(context);
+    final bottomInset = Responsive.isDesktop(context) ? 16.0 : 96.0;
+    final top = (viewport.top + 6).clamp(8.0, screen.height - 120.0);
+    final bottom = (viewport.bottom - bottomInset).clamp(
+      top + 120.0,
+      screen.height - 12.0,
+    );
+    return Rect.fromLTRB(
+      (viewport.left + 10).clamp(8.0, screen.width - 8.0),
+      top,
+      (viewport.right - 10).clamp(8.0, screen.width - 8.0),
+      bottom,
+    );
+  }
+
+  /// The floating +/- zoom pill's global rect.
+  Rect? _zoomRectOnScreen() {
+    final box = _zoomPillKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return null;
+    final topLeft = box.localToGlobal(Offset.zero);
+    final bottomRight = box.localToGlobal(box.size.bottomRight(Offset.zero));
+    final rect = Rect.fromPoints(topLeft, bottomRight);
+    final screen = Offset.zero & MediaQuery.sizeOf(context);
+    if (rect.left < 0 ||
+        rect.right > screen.width ||
+        rect.top < 0 ||
+        rect.bottom > screen.height) {
+      return null;
+    }
+    return rect.inflate(4);
   }
 
   /// The card's rect when it is laid out and fully on screen.
   Rect? _memberRectOnScreen() {
     final box = _memberKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return null;
+    // Transform both corners so InteractiveViewer's scale is respected
+    // (box.size is in unscaled local canvas coordinates).
     final topLeft = box.localToGlobal(Offset.zero);
-    final rect = Rect.fromLTWH(
-      topLeft.dx,
-      topLeft.dy,
-      box.size.width,
-      box.size.height,
-    );
+    final bottomRight = box.localToGlobal(box.size.bottomRight(Offset.zero));
+    final rect = Rect.fromPoints(topLeft, bottomRight);
     final screen = Offset.zero & MediaQuery.sizeOf(context);
-    if (rect.top < 0 || rect.bottom > screen.height) return null;
+    if (rect.left < 0 ||
+        rect.right > screen.width ||
+        rect.top < 0 ||
+        rect.bottom > screen.height) {
+      return null;
+    }
     return Rect.fromLTRB(
-      rect.left - 8,
+      rect.left - 2,
       rect.top - 6,
-      rect.right + 8,
-      rect.bottom + 6,
+      rect.right + 2,
+      rect.bottom - 4,
     );
   }
 
@@ -325,105 +409,87 @@ class _FamilyPageState extends State<FamilyPage> {
 
   @override
   Widget build(BuildContext context) {
-    const data = FamilyController.data;
-    final groups = data.groups;
-    final locked = context.watch<GuideController?>()?.inputLocked ?? false;
+    final lang = context.watch<LanguageProvider>();
+    final guide = context.watch<GuideController?>();
+    final locked = guide?.inputLocked ?? false;
+    final suppressIdleHint =
+        locked || _guideOpen || (guide?.isGuideOpen ?? false);
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 16.0;
+    final hPad = isDesktop ? 32.0 : 18.0;
+
+    final title = lang.isEnglish
+        ? 'Family Tree'
+        : (lang.isBicol ? 'Puon kan Pamilya' : 'Puno ng Pamilya');
+    final subtitle = lang.isEnglish
+        ? 'The lineage of the Lumbao Family'
+        : (lang.isBicol
+              ? 'An lahi kan Pamilyang Lumbao'
+              : 'Ang lahi ng Pamilyang Lumbao');
 
     return Scaffold(
       backgroundColor: AppColors.cream,
       body: SafeArea(
-        child: ListView(
-          controller: _pageController,
-          cacheExtent: 1200,
-          physics: locked ? const NeverScrollableScrollPhysics() : null,
-          padding: EdgeInsets.fromLTRB(
-            hPad,
-            isDesktop ? 28 : 20,
-            hPad,
-            isDesktop ? 48 : 110,
-          ),
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const RevealOnAppear(
-              id: 'family-header',
-              index: 0,
-              child: FamilyPageHeader(),
-            ),
-            const SizedBox(height: 16),
-            RevealOnAppear(
-              id: 'family-search',
-              index: 1,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isDesktop ? 744 : double.infinity,
-                  ),
-                  child: const FamilySearchBar(),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                hPad,
+                isDesktop ? 24 : 16,
+                hPad,
+                10,
+              ),
+              child: RevealOnAppear(
+                id: 'family-header',
+                index: 0,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 28,
+                          height: 1.1,
+                          letterSpacing: -0.4,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.warmDark,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w400,
+                        height: 1.35,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 18),
-            RevealOnAppear(
-              id: 'family-root',
-              index: 2,
-              floatUp: true,
-              child: FamilyRootCard(member: data.rootMember),
+            Padding(
+              padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 4),
+              child: const FamilySearchBar(),
             ),
-            // Carry the descent line from the root card's bottom edge down
-            // to the first section header: the bead marks the branch
-            // origin, and that header's own spine (see _SpineBehind)
-            // continues the line through into the section's branch
-            // connector, so root → bus → cards reads as one unbroken line.
-            if (groups.isNotEmpty)
-              const _FamilyGroupConnector(height: 18, bead: true),
-            for (var i = 0; i < groups.length; i++) ...[
-              RevealOnAppear(
-                id: 'family-group-${groups[i].labelKey}',
-                index: 3 + i,
-                floatUp: true,
-                animate: i < 6,
-                child: FamilyGroupSection(
-                  group: groups[i],
-                  // The guide lights the first card of the first section.
-                  firstMemberKey: i == 0 ? _memberKey : null,
-                  // Gather branches back to the center trunk when the next
-                  // section uses a center-line connector (not straight
-                  // descent), so the connector reads as continuous.
-                  // Skip the gather for sections followed by straight-descent
-                  // groups — those continue the per-column lines directly.
-                  showGather: i < groups.length - 1
-                      ? (!_isApoGroup(groups[i + 1]) &&
-                            !_isStraightDescentGroup(groups[i + 1]))
-                      : false,
-                ),
-              ),
-              if (i < groups.length - 1) ...[
-                // The grandchildren section draws its own straight
-                // per-column descent (the pager draws its own multi
-                // columns) — its columns must line up with the cards
-                // above it — so the generic single spine is skipped right
-                // before it. Leaving it in would punch a 22px hole into
-                // the straight lines coming off the cards above.
-                if (!_isApoGroup(groups[i + 1]) &&
-                    !_isStraightDescentGroup(groups[i + 1]))
-                  const _FamilyGroupConnector()
-                else
-                  const SizedBox.shrink(),
-              ] else
-                const SizedBox(height: 18),
-            ],
-            const SizedBox(height: 12),
-            RevealOnAppear(
-              id: 'family-footer',
-              index: 10,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isDesktop ? 744 : double.infinity,
-                  ),
-                  child: const FamilyFooterNote(),
-                ),
+            Expanded(
+              child: _InteractiveFamilyTreeView(
+                key: _treeKey,
+                viewportKey: _treeViewportKey,
+                firstMemberKey: _memberKey,
+                zoomPillKey: _zoomPillKey,
+                activeTab: widget.activeTab,
+                locked: locked,
+                suppressIdleHint: suppressIdleHint,
               ),
             ),
           ],

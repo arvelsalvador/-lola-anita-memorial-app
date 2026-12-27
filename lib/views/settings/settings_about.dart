@@ -34,267 +34,295 @@ class _AboutUsContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-          OrnamentalCard(
-            radius: 12,
-            borderColor: AppColors.gold,
-            borderAlpha: 0.2,
-            borderWidth: 0.6,
-            shadowOpacity: 0.06,
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  button: true,
-                  label: lang.t('nav_home') == 'Home'
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AppColors.parchment,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.border, width: 1.0),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                button: true,
+                label: lang.t('nav_home') == 'Home'
+                    ? 'Go to Home'
+                    : (lang.t('nav_home') == 'Harong'
+                        ? 'Magduman sa Harong'
+                        : 'Pumunta sa Tahanan'),
+                child: Tooltip(
+                  message: lang.t('nav_home') == 'Home'
                       ? 'Go to Home'
                       : (lang.t('nav_home') == 'Harong'
                           ? 'Magduman sa Harong'
                           : 'Pumunta sa Tahanan'),
-                  child: Tooltip(
-                    message: lang.t('nav_home') == 'Home'
-                        ? 'Go to Home'
-                        : (lang.t('nav_home') == 'Harong'
-                            ? 'Magduman sa Harong'
-                            : 'Pumunta sa Tahanan'),
-                    child: Material(
-                      color: Colors.transparent,
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        mouseCursor: SystemMouseCursors.click,
-                        onTap: () => _goTab(context, 0),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 4,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 30,
-                                height: 30,
-                                decoration: BoxDecoration(
-                                  color: AppColors.gold.withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.eco,
-                                  size: 16,
-                                  color: AppColors.gold,
-                                ),
+                      mouseCursor: SystemMouseCursors.click,
+                      onTap: () => _goTab(context, 0),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 2,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: AppColors.sage.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(11),
                               ),
-                              const SizedBox(width: 8),
-                              const Text(
-                                'nanay anita',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
-                                  color: AppColors.textDark,
-                                  fontFamily: 'Inter',
-                                  fontFamilyFallback: [
-                                    'Times New Roman',
-                                    'serif',
-                                  ],
-                                ),
+                              child: const Icon(
+                                Icons.eco_rounded,
+                                size: 18,
+                                color: AppColors.sage,
                               ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Text(
+                              'Nanay Anita',
+                              style: TextStyle(
+                                fontFamily: 'PlayfairDisplay',
+                                fontFamilyFallback: [
+                                  'Times New Roman',
+                                  'serif',
+                                ],
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.warmDark,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  lang.t('settings_about_app_body'),
-                  style: AppTextStyles.bodyText,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                lang.t('settings_about_app_body'),
+                style: AppTextStyles.bodyText.copyWith(
+                  color: AppColors.textDark,
                 ),
-                const SizedBox(height: 12),
-                Text(
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppColors.border, width: 0.9),
+                ),
+                child: Text(
                   lang.t('settings_about_app_version'),
                   style: const TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: 12,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.muted,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  lang.t('settings_about_app_credits'),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 12,
-                    color: AppColors.muted,
-                    height: 1.6,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
-          Text(
-            lang.t('settings_about_why_title'),
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textDark,
-              fontFamily: 'Inter',
-              fontFamilyFallback: ['Times New Roman', 'serif'],
-            ),
-          ),
-          const SizedBox(height: 6),
-          Container(
-            width: 28,
-            height: 2,
-            decoration: BoxDecoration(
-              color: AppColors.gold.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            lang.t('settings_about_why_body'),
-            style: AppTextStyles.bodyText,
-          ),
-          const SizedBox(height: 20),
-          OrnamentalCard(
-            radius: 12,
-            borderColor: AppColors.gold,
-            borderAlpha: 0.2,
-            borderWidth: 0.6,
-            shadowOpacity: 0.06,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                _AboutRow(
-                  icon: Icons.menu_book_outlined,
-                  iconBackground: AppColors.iconBgSand,
-                  title: lang.t('settings_about_memories_title'),
-                  body: lang.t('settings_about_memories_body'),
-                  onTap: () => _goTab(context, 0),
-                ),
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: 70,
-                  color: AppColors.muted.withValues(alpha: 0.15),
-                ),
-                _AboutRow(
-                  icon: Icons.image_outlined,
-                  iconBackground: AppColors.iconBgSage,
-                  title: lang.t('settings_about_photos_title'),
-                  body: lang.t('settings_about_photos_body'),
-                  onTap: () => _goTab(context, 1),
-                ),
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: 70,
-                  color: AppColors.muted.withValues(alpha: 0.15),
-                ),
-                _AboutRow(
-                  icon: Icons.chat_bubble_outline_rounded,
-                  iconBackground: AppColors.iconBgCream,
-                  title: lang.t('settings_about_messages_title'),
-                  body: lang.t('settings_about_messages_body'),
-                  onTap: () => _goTab(context, 3),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          OrnamentalCard(
-            radius: 12,
-            fill: AppColors.roseLight.withValues(alpha: 0.45),
-            borderColor: AppColors.rose,
-            borderAlpha: 0.2,
-            borderWidth: 0.6,
-            shadowOpacity: 0.06,
-            clipBehavior: Clip.antiAlias,
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.paper,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.rose.withValues(alpha: 0.3),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.favorite_outline_rounded,
-                    size: 20,
-                    color: AppColors.roseDeep,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        lang.t('settings_about_made_title'),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textDark,
-                          fontFamily: 'Inter',
-                          fontFamilyFallback: ['Times New Roman', 'serif'],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        lang.t('settings_about_made_body'),
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12.5,
-                          color: AppColors.muted,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          Center(
-            child: Text(
-              lang.t('settings_about_thanks'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 12.5,
-                color: AppColors.muted,
               ),
+              const SizedBox(height: 8),
+              Text(
+                lang.t('settings_about_app_credits'),
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12,
+                  color: AppColors.muted,
+                  height: 1.55,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 26),
+        Text(
+          lang.t('settings_about_why_title'),
+          style: const TextStyle(
+            fontFamily: 'PlayfairDisplay',
+            fontFamilyFallback: ['Times New Roman', 'serif'],
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: AppColors.warmDark,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          width: 32,
+          height: 2.5,
+          decoration: BoxDecoration(
+            color: AppColors.sage.withValues(alpha: 0.75),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          lang.t('settings_about_why_body'),
+          style: AppTextStyles.bodyText.copyWith(color: AppColors.textDark),
+        ),
+        const SizedBox(height: 20),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.parchment,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.border, width: 1.0),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              _AboutRow(
+                icon: Icons.menu_book_outlined,
+                title: lang.t('settings_about_memories_title'),
+                body: lang.t('settings_about_memories_body'),
+                onTap: () => _goTab(context, 0),
+              ),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                indent: 72,
+                endIndent: 16,
+                color: AppColors.border,
+              ),
+              _AboutRow(
+                icon: Icons.image_outlined,
+                title: lang.t('settings_about_photos_title'),
+                body: lang.t('settings_about_photos_body'),
+                onTap: () => _goTab(context, 1),
+              ),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                indent: 72,
+                endIndent: 16,
+                color: AppColors.border,
+              ),
+              _AboutRow(
+                icon: Icons.chat_bubble_outline_rounded,
+                title: lang.t('settings_about_messages_title'),
+                body: lang.t('settings_about_messages_body'),
+                onTap: () => _goTab(context, 3),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.sage.withValues(alpha: 0.09),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppColors.sage.withValues(alpha: 0.28),
+              width: 1.0,
             ),
           ),
-        ],
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.parchment,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.sage.withValues(alpha: 0.3),
+                    width: 1.0,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.favorite_rounded,
+                  size: 19,
+                  color: AppColors.sage,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      lang.t('settings_about_made_title'),
+                      style: const TextStyle(
+                        fontFamily: 'PlayfairDisplay',
+                        fontFamilyFallback: ['Times New Roman', 'serif'],
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.warmDark,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      lang.t('settings_about_made_body'),
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12.5,
+                        color: AppColors.muted,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Center(
+          child: Text(
+            lang.t('settings_about_thanks'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'PlayfairDisplay',
+              fontFamilyFallback: ['Times New Roman', 'serif'],
+              fontStyle: FontStyle.italic,
+              fontSize: 13.5,
+              color: AppColors.muted,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// One tappable row inside the About-Us card: tinted icon circle,
+/// One tappable row inside the About-Us card: tinted sage icon badge,
 /// title + blurb, trailing chevron.
 class _AboutRow extends StatelessWidget {
   final IconData icon;
-  final Color iconBackground;
   final String title;
   final String body;
   final VoidCallback onTap;
 
   const _AboutRow({
     required this.icon,
-    required this.iconBackground,
     required this.title,
     required this.body,
     required this.onTap,
@@ -305,19 +333,20 @@ class _AboutRow extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
+        mouseCursor: SystemMouseCursors.click,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: iconBackground,
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.sage.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(icon, size: 20, color: AppColors.warmDeep),
+                child: Icon(icon, size: 20, color: AppColors.sage),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -327,23 +356,22 @@ class _AboutRow extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
                         fontFamily: 'Inter',
-                        fontFamilyFallback: ['Times New Roman', 'serif'],
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.warmDark,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       body,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: 'Inter',
-                        fontSize: 12,
+                        fontSize: 12.5,
                         color: AppColors.muted,
-                        height: 1.5,
+                        height: 1.45,
                       ),
                     ),
                   ],
@@ -352,7 +380,7 @@ class _AboutRow extends StatelessWidget {
               const SizedBox(width: 8),
               const Icon(
                 Icons.chevron_right_rounded,
-                size: 24,
+                size: 22,
                 color: AppColors.muted,
               ),
             ],

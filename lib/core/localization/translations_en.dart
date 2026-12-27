@@ -729,11 +729,19 @@ const Map<String, String> translationsEn = {
       'Use the volume button to mute it, or the music button to pick another '
       'song.',
   'gallery_guide_done': 'Got it',
-  // ── Family guide: one member card ──────────────────────────────────────
+  // ── Family guide: pan, member card, and zoom ─────────────────────────────
+  'family_guide_pan_title': 'Move around the tree',
+  'family_guide_pan_body':
+      'Drag or pan the screen to move to the area of the family tree you '
+      'want to focus on.',
   'family_guide_member_title': 'Tap a family member',
   'family_guide_member_body':
       'Tap any member card to see that person\'s personal information: '
       'their story, family, and photos.',
+  'family_guide_zoom_title': 'Zoom in and out',
+  'family_guide_zoom_body':
+      'Use the + and - buttons on the side to zoom in for a closer look or '
+      'zoom out to see more of the screen.',
   'family_guide_done': 'Got it',
   // ── Words guide: filter pills ──────────────────────────────────────────
   'words_guide_pills_title': 'Filter the messages',

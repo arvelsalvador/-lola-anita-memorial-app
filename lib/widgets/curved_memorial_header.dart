@@ -10,9 +10,14 @@ import 'package:nita/core/constants/app_constants.dart';
 /// Shared by the home hero and the splash so both open with the same memorial
 /// voice.
 class CurvedMemorialHeader extends StatefulWidget {
-  const CurvedMemorialHeader({super.key, required this.text});
+  const CurvedMemorialHeader({
+    super.key,
+    required this.text,
+    this.color = AppColors.paleGold,
+  });
 
   final String text;
+  final Color color;
 
   // Radius of the arc the text follows. Larger = gentler curve.
   static const _radius = 300.0;
@@ -38,12 +43,14 @@ class _CurvedMemorialHeaderState extends State<CurvedMemorialHeader> {
   double _glyphHeight = 0;
   String? _cachedText;
   TextScaler? _cachedScaler;
+  Color? _cachedColor;
 
   void _layoutIfNeeded() {
     final textScaler = MediaQuery.textScalerOf(context);
     if (_chars != null &&
         _cachedText == widget.text &&
-        _cachedScaler == textScaler) {
+        _cachedScaler == textScaler &&
+        _cachedColor == widget.color) {
       return;
     }
     // Drop the previous layout's native resources before rebuilding.
@@ -54,12 +61,12 @@ class _CurvedMemorialHeaderState extends State<CurvedMemorialHeader> {
       }
     }
 
-    const style = TextStyle(
+    final style = TextStyle(
       fontFamily: 'Inter',
       fontFamilyFallback: _serifFallback,
       fontSize: 13,
       letterSpacing: 4,
-      color: AppColors.paleGold,
+      color: widget.color,
       height: 1.1,
     );
 
@@ -87,6 +94,7 @@ class _CurvedMemorialHeaderState extends State<CurvedMemorialHeader> {
     _chars = chars;
     _cachedText = widget.text;
     _cachedScaler = textScaler;
+    _cachedColor = widget.color;
     _totalWidth = totalWidth;
     _glyphHeight = _whole!.height;
   }
@@ -135,7 +143,7 @@ class _CurvedMemorialHeaderState extends State<CurvedMemorialHeader> {
           radius: radius,
           dotAngle: dotAngle,
           dotRadius: dotRadius,
-          color: AppColors.paleGold,
+          color: widget.color,
         ),
       ),
     );
@@ -201,6 +209,7 @@ class _CurvedTextPainter extends CustomPainter {
     return oldDelegate.chars.length != chars.length ||
         oldDelegate.totalWidth != totalWidth ||
         oldDelegate.radius != radius ||
-        oldDelegate.dotAngle != dotAngle;
+        oldDelegate.dotAngle != dotAngle ||
+        oldDelegate.color != color;
   }
 }

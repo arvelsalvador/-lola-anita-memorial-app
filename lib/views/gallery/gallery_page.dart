@@ -22,7 +22,6 @@ import 'package:nita/widgets/candle_widget.dart';
 import 'package:nita/widgets/circle_icon_button.dart';
 import 'package:nita/widgets/floating_close_button.dart';
 import 'package:nita/widgets/ornamental_card.dart';
-import 'package:nita/widgets/page_title_header.dart';
 import 'package:nita/widgets/photo_counter_pill.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 import 'package:nita/widgets/stagger_entrance.dart';

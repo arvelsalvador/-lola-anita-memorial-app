@@ -431,7 +431,7 @@ class _ReportsAdminPageState extends State<_ReportsAdminPage> {
                     .pop(controller.text.trim()),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.warmDark,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.linen,
                 ),
                 child: Text(_adminText('admin_save')),
               ),
@@ -784,7 +784,7 @@ class _ReportsAdminPageState extends State<_ReportsAdminPage> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.warmDark,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.linen,
                 ),
                 child: Text(_adminText('admin_save')),
               ),
@@ -1301,7 +1301,7 @@ class _ReportsAdminPageState extends State<_ReportsAdminPage> {
                   onPressed: _bulkDeleteSelected,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.roseDeep,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.linen,
                   ),
                   child: const Text('Delete all'),
                 ),

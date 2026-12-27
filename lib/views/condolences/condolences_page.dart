@@ -12,6 +12,7 @@ import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/views/condolences/candle_section.dart';
 import 'package:nita/views/condolences/forum/community_forum_section.dart';
 import 'package:nita/views/guide/guide_page.dart';
+import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 
 /// The Pakikiramay (condolences) tab: the visitor lights a virtual candle
@@ -334,7 +335,9 @@ class _CondolencesPageState extends State<CondolencesPage> {
     final lang = context.watch<LanguageProvider>();
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
     final isDesktop = Responsive.isDesktop(context);
-    final topBarHeight = isDesktop ? 0.0 : MediaQuery.paddingOf(context).top + 53.0;
+    final topBarHeight = isDesktop
+        ? 0.0
+        : MediaQuery.paddingOf(context).top + AppBrandBar.barHeightFor(context);
 
     return RefreshIndicator(
       onRefresh: _handleRefresh,
@@ -469,26 +472,26 @@ class _PakikiramayHeader extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: 'Inter',
-              fontSize: 38,
-              height: 1.05,
+              fontSize: 28,
+              height: 1.1,
+              letterSpacing: -0.4,
               fontWeight: FontWeight.w700,
-              color: Color(0xFFFFF4E6),
+              color: AppColors.warmDark,
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           subtitle,
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 14.5,
-            height: 1.5,
-            color: Color(0xFFF3E1CC),
+            fontSize: 13.5,
+            fontWeight: FontWeight.w400,
+            height: 1.35,
+            color: AppColors.muted,
           ),
         ),
-        const SizedBox(height: 10),
-        const _LeafDivider(),
       ],
     );
   }
@@ -505,20 +508,21 @@ class _LeafDivider extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          width: 72,
+          width: 76,
           height: 1,
-          color: const Color(0xFFE3C28F),
+          color: AppColors.warmBorder,
         ),
         const SizedBox(width: 10),
-        CustomPaint(
-          size: const Size(26, 16),
-          painter: _SprigPainter(),
+        const Icon(
+          Icons.favorite_rounded,
+          size: 14,
+          color: AppColors.sage,
         ),
         const SizedBox(width: 10),
         Container(
-          width: 72,
+          width: 76,
           height: 1,
-          color: const Color(0xFFE3C28F),
+          color: AppColors.warmBorder,
         ),
       ],
     );
@@ -528,7 +532,7 @@ class _LeafDivider extends StatelessWidget {
 class _SprigPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFFE3C28F);
+    final paint = Paint()..color = AppColors.paleGold;
     final cx = size.width / 2;
     final baseY = size.height - 1;
     // Stem.
@@ -573,10 +577,6 @@ class _PakikiramayHeroContainer extends StatelessWidget {
     this.roundedAll = false,
   });
 
-  static const Color _top = Color(0xFF6B4A38);
-  static const Color _mid1 = Color(0xFFA07556);
-  static const Color _mid2 = Color(0xFFD9B99A);
-
   @override
   Widget build(BuildContext context) {
     final radius = roundedAll
@@ -585,61 +585,30 @@ class _PakikiramayHeroContainer extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
+        color: roundedAll ? AppColors.parchment : AppColors.cream,
         borderRadius: radius,
         border: roundedAll
             ? Border.all(
-                color: AppColors.gold.withValues(alpha: 0.25),
-                width: 0.8,
+                color: AppColors.border,
+                width: 1.0,
               )
             : null,
         boxShadow: roundedAll
             ? [
                 BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.08),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
+                  color: AppColors.warmDark.withValues(alpha: 0.06),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
                 ),
               ]
             : null,
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            _top,
-            _mid1,
-            _mid2,
-            AppColors.cream,
-          ],
-          stops: [0.0, 0.35, 0.70, 1.0],
-        ),
       ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: radius,
-                  gradient: const RadialGradient(
-                    center: Alignment(0, -0.15),
-                    radius: 0.6,
-                    colors: [
-                      Color(0x73FFDCAA),
-                      Color(0x00FFDCAA),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(
-              top: topPadding,
-              bottom: roundedAll ? 24 : 8,
-            ),
-            child: child,
-          ),
-        ],
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: topPadding,
+          bottom: roundedAll ? 24 : 8,
+        ),
+        child: child,
       ),
     );
   }

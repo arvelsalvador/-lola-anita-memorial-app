@@ -7,6 +7,7 @@ import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/data/condolences/condolence_repository.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
+import 'package:nita/views/home/home_page.dart';
 import 'package:nita/widgets/candle_widget.dart';
 
 /// The "Sindihan ang kandila" card: a video of a candle being lit in
@@ -260,12 +261,63 @@ class _CandleSectionState extends State<CandleSection> {
 
     return Column(
       children: [
-        CandleWidget(
-          isLit: lit,
-          size: const Size(190, 238),
-          onTap: _handleLightTap,
+        // Candle centerpiece with soft warm champagne niche glow and
+        // the exact same symmetrical white lilies from the homepage hero.
+        SizedBox(
+          width: 340,
+          height: 286,
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              // Soft warm circular champagne glow behind the candle.
+              Positioned(
+                top: 14,
+                child: Container(
+                  width: 236,
+                  height: 236,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        AppColors.glowGold.withValues(alpha: 0.65),
+                        AppColors.goldLight.withValues(alpha: 0.25),
+                        AppColors.cream.withValues(alpha: 0.0),
+                      ],
+                      stops: const [0.0, 0.58, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+              CandleWidget(
+                isLit: lit,
+                size: const Size(236, 286),
+                onTap: _handleLightTap,
+              ),
+              // Symmetrical white lilies + olive leaves matching the homepage.
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 236,
+                child: IgnorePointer(
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    alignment: Alignment.bottomCenter,
+                    child: SizedBox(
+                      width: 376,
+                      height: 248,
+                      child: CustomPaint(
+                        painter: const SymmetricalArchLiliesPainter(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
           child: Column(
@@ -278,14 +330,9 @@ class _CandleSectionState extends State<CandleSection> {
                   fontFamily: 'Inter',
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.warmDeep,
+                  letterSpacing: -0.3,
+                  color: AppColors.warmDark,
                   height: 1.2,
-                  shadows: [
-                    Shadow(
-                      color: Color(0xB3FFF4E6),
-                      blurRadius: 5,
-                    ),
-                  ],
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -297,15 +344,9 @@ class _CandleSectionState extends State<CandleSection> {
                   lang.t('candle_thanks_subtitle'),
                   style: const TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: 12.5,
-                    height: 1.5,
-                    color: AppColors.warmMid,
-                    shadows: [
-                      Shadow(
-                        color: Color(0x99FFF4E6),
-                        blurRadius: 4,
-                      ),
-                    ],
+                    fontSize: 13.5,
+                    height: 1.4,
+                    color: AppColors.muted,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -313,7 +354,7 @@ class _CandleSectionState extends State<CandleSection> {
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         // Shared count: "{count} na ang nagsindi ng kandila
         // para kay Nanay Nita". Text-only, no leading icon.
         Text(
@@ -323,27 +364,9 @@ class _CandleSectionState extends State<CandleSection> {
           ),
           style: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 14,
-            color: Color(0xFF5A3D2E),
-            height: 1.5,
-            shadows: [
-              Shadow(
-                color: Color(0xB3FFF4E6),
-                offset: Offset(0.8, 0),
-              ),
-              Shadow(
-                color: Color(0xB3FFF4E6),
-                offset: Offset(-0.8, 0),
-              ),
-              Shadow(
-                color: Color(0xB3FFF4E6),
-                offset: Offset(0, 0.8),
-              ),
-              Shadow(
-                color: Color(0xB3FFF4E6),
-                offset: Offset(0, -0.8),
-              ),
-            ],
+            fontSize: 13.5,
+            color: AppColors.muted,
+            height: 1.4,
           ),
           textAlign: TextAlign.center,
         ),
@@ -353,9 +376,10 @@ class _CandleSectionState extends State<CandleSection> {
         // Hidden once lit â€” the video then rests on its final frame.
         // No second message box after lighting: thanks only.
         if (!lit) ...[
-          const SizedBox(height: 16),
-          KeyedSubtree(key: widget.privateMessageKey, child: _PreLightMessageField(
-            controller: _messageController, ),
+          const SizedBox(height: 18),
+          KeyedSubtree(
+            key: widget.privateMessageKey,
+            child: _PreLightMessageField(controller: _messageController),
           ),
           const SizedBox(height: 8),
           Row(
@@ -365,12 +389,6 @@ class _CandleSectionState extends State<CandleSection> {
                 Icons.lock_outline_rounded,
                 size: 13,
                 color: AppColors.warmMid,
-                shadows: [
-                  Shadow(
-                    color: Color(0x99FFF4E6),
-                    blurRadius: 4,
-                  ),
-                ],
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -381,57 +399,51 @@ class _CandleSectionState extends State<CandleSection> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: 11,
+                    fontSize: 11.5,
                     color: AppColors.warmMid,
                     height: 1.4,
-                    shadows: [
-                      Shadow(
-                        color: Color(0x99FFF4E6),
-                        blurRadius: 4,
-                      ),
-                    ],
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              onPressed: (controller.loading || !isMessageValid)
-                  ? null
-                  : _handleLightTap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.warmDark,
-                foregroundColor: AppColors.linen,
-                disabledBackgroundColor:
-                    AppColors.stoneBorder.withValues(alpha: 0.6),
-                disabledForegroundColor:
-                    AppColors.muted.withValues(alpha: 0.7),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                elevation: 0,
-                shadowColor: Colors.transparent,
-                textStyle: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.local_fire_department_outlined,
-                    size: 20,
+          const SizedBox(height: 16),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 280),
+            child: SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: (controller.loading || !isMessageValid)
+                    ? null
+                    : _handleLightTap,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.sage,
+                  foregroundColor: AppColors.linen,
+                  disabledBackgroundColor: AppColors.sage.withValues(
+                    alpha: 0.45,
                   ),
-                  const SizedBox(width: 8),
-                  Text(lang.t('candle_light')),
-                ],
+                  disabledForegroundColor: AppColors.linen.withValues(
+                    alpha: 0.85,
+                  ),
+                  shape: const StadiumBorder(),
+                  elevation: 3,
+                  shadowColor: AppColors.warmDark.withValues(alpha: 0.22),
+                  textStyle: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const _MiniCandleIcon(),
+                    const SizedBox(width: 10),
+                    Text(lang.t('candle_light')),
+                  ],
+                ),
               ),
             ),
           ),
@@ -443,7 +455,7 @@ class _CandleSectionState extends State<CandleSection> {
             const SizedBox(height: 8),
             Text(
               lang.t(messageErrorKey),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12,
                 fontStyle: FontStyle.italic,
@@ -451,7 +463,7 @@ class _CandleSectionState extends State<CandleSection> {
                 height: 1.4,
                 shadows: [
                   Shadow(
-                    color: Color(0x99FFF4E6),
+                    color: AppColors.blushPaper.withValues(alpha: 0.6),
                     blurRadius: 4,
                   ),
                 ],
@@ -628,7 +640,7 @@ class _NotebookPaper extends StatelessWidget {
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                       fontStyle: FontStyle.italic,
-                      color: Color(0xFF5A4436),
+                      color: AppColors.textDark,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -651,9 +663,9 @@ class _NotebookPaper extends StatelessWidget {
                     height: 9,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(5),
-                      color: const Color(0xFFD8CFC2),
+                      color: AppColors.stoneBorder,
                       border: Border.all(
-                        color: const Color(0xFFBFB3A4),
+                        color: AppColors.warmBorder,
                         width: 1,
                       ),
                       boxShadow: [
@@ -670,7 +682,7 @@ class _NotebookPaper extends StatelessWidget {
                         height: 3,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(2),
-                          color: Colors.white.withValues(alpha: 0.55),
+                          color: AppColors.white.withValues(alpha: 0.55),
                         ),
                       ),
                     ),
@@ -753,7 +765,7 @@ class _NotebookLine extends StatelessWidget {
             ? null
             : const Border(
                 bottom: BorderSide(
-                  color: Color(0xFFEDE6DA),
+                  color: AppColors.border,
                   width: 1,
                 ),
               ),
@@ -768,7 +780,7 @@ class _NotebookLine extends StatelessWidget {
             height: 7,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: Color(0xFFCFC3B5),
+              color: AppColors.stoneBorder,
             ),
           ),
           const SizedBox(width: 10),
@@ -781,7 +793,7 @@ class _NotebookLine extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 14.5,
                 height: 1.3,
-                color: Color(0xFF6B5B4F),
+                color: AppColors.warmMid,
               ),
             ),
           ),
@@ -801,27 +813,35 @@ class _FlameProgressRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lit = count.clamp(0, 7);
+    final lit = count.clamp(0, 6);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (var i = 0; i < 7; i++)
+        Expanded(
+          child: Container(
+            height: 1,
+            color: AppColors.stoneBorder,
+          ),
+        ),
+        const SizedBox(width: 12),
+        for (var i = 0; i < 6; i++)
           Padding(
-            padding: EdgeInsets.only(right: i == 6 ? 0 : 12),
+            padding: EdgeInsets.only(right: i == 5 ? 0 : 10),
             child: Icon(
               i < lit
                   ? Icons.local_fire_department_rounded
                   : Icons.local_fire_department_outlined,
-              size: 22,
-              color: i < lit ? AppColors.amber : AppColors.stoneBorder,
-              shadows: const [
-                Shadow(
-                  color: Color(0x66FFF4E6),
-                  blurRadius: 4,
-                ),
-              ],
+              size: 21,
+              color: i < lit ? AppColors.sage : AppColors.stoneBorder,
             ),
           ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            height: 1,
+            color: AppColors.stoneBorder,
+          ),
+        ),
       ],
     );
   }
@@ -838,42 +858,55 @@ class _PreLightMessageField extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.stoneBorder),
+        color: AppColors.parchment,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.warmBorder, width: 1.1),
       ),
-      child: TextField(
-        controller: controller,
-        maxLines: 3,
-        minLines: 1,
-        maxLength: CondolenceRepository.maxMessageLength,
-        buildCounter: (
-          _, {
-          required int currentLength,
-          required bool isFocused,
-          required int? maxLength,
-        }) =>
-            const SizedBox.shrink(),
-        textCapitalization: TextCapitalization.sentences,
-        style: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 14,
-          color: AppColors.textDark,
-          height: 1.5,
-        ),
-        decoration: InputDecoration(
-          hintText: lang.t('candle_message_hint'),
-          hintStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 14,
-            color: AppColors.muted,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.edit_outlined,
+            size: 19,
+            color: AppColors.warmMid,
           ),
-          border: InputBorder.none,
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              maxLines: 3,
+              minLines: 1,
+              maxLength: CondolenceRepository.maxMessageLength,
+              buildCounter: (
+                _, {
+                required int currentLength,
+                required bool isFocused,
+                required int? maxLength,
+              }) =>
+                  const SizedBox.shrink(),
+              textCapitalization: TextCapitalization.sentences,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 14.5,
+                color: AppColors.textDark,
+                height: 1.45,
+              ),
+              decoration: InputDecoration(
+                hintText: lang.t('candle_message_hint'),
+                hintStyle: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 14.5,
+                  color: AppColors.muted,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -983,4 +1016,42 @@ class CandleFlamePainter extends CustomPainter {
   bool shouldRepaint(covariant CandleFlamePainter oldDelegate) {
     return oldDelegate.unfurl != unfurl || oldDelegate.glow != glow;
   }
+}
+
+
+/// Compact white pillar-candle icon used inside the "Sindihan ang Kandila" pill.
+class _MiniCandleIcon extends StatelessWidget {
+  const _MiniCandleIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: const Size(15, 22),
+      painter: _MiniCandlePainter(),
+    );
+  }
+}
+
+class _MiniCandlePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    // Teardrop flame.
+    final flame = Path()
+      ..moveTo(cx, 0)
+      ..quadraticBezierTo(cx + 3.4, 4.6, cx, 7.6)
+      ..quadraticBezierTo(cx - 3.4, 4.6, cx, 0)
+      ..close();
+    canvas.drawPath(flame, Paint()..color = AppColors.candleGlow);
+
+    // Pillar body.
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTWH(cx - 4.4, 9.2, 8.8, 12.2),
+      const Radius.circular(2.2),
+    );
+    canvas.drawRRect(body, Paint()..color = AppColors.linen);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

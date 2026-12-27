@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:nita/core/constants/app_constants.dart';
+
+/// Single shared Material theme for the entire memorial app.
+///
+/// Maps every Material [ColorScheme] role and component default directly to
+/// [AppColors] so widgets that consume `Theme.of(context)` stay aligned with
+/// widgets that read [AppColors] tokens directly.
+class AppTheme {
+  AppTheme._();
+
+  static const ColorScheme colorScheme = ColorScheme(
+    brightness: Brightness.light,
+    primary: AppColors.sage,
+    onPrimary: AppColors.linen,
+    primaryContainer: AppColors.goldLight,
+    onPrimaryContainer: AppColors.warmDark,
+    secondary: AppColors.rose,
+    onSecondary: AppColors.paper,
+    secondaryContainer: AppColors.roseLight,
+    onSecondaryContainer: AppColors.roseDeep,
+    tertiary: AppColors.gold,
+    onTertiary: AppColors.warmDark,
+    tertiaryContainer: AppColors.goldLight,
+    onTertiaryContainer: AppColors.warmDeep,
+    error: AppColors.roseDeep,
+    onError: AppColors.linen,
+    surface: AppColors.paper,
+    onSurface: AppColors.warmDark,
+    surfaceContainerHighest: AppColors.parchment,
+    onSurfaceVariant: AppColors.muted,
+    outline: AppColors.border,
+    outlineVariant: AppColors.sandBorder,
+    shadow: AppColors.warmDark,
+    scrim: AppColors.viewerBackground,
+    inverseSurface: AppColors.charcoal,
+    onInverseSurface: AppColors.linen,
+    inversePrimary: AppColors.paleGold,
+  );
+
+  static ThemeData get light => ThemeData(
+    useMaterial3: true,
+    colorScheme: colorScheme,
+    scaffoldBackgroundColor: AppColors.cream,
+    dividerColor: AppColors.border,
+    // Body voice: Inter (open SF Pro stand-in) carries all body copy as the
+    // base family; Playfair Display is applied at display/heading call sites.
+    fontFamily: 'Inter',
+    fontFamilyFallback: const [
+      '-apple-system',
+      'Inter',
+      'Helvetica Neue',
+      'Arial',
+      'sans-serif',
+    ],
+    hoverColor: AppColors.gold.withValues(alpha: 0.08),
+    focusColor: AppColors.gold.withValues(alpha: 0.14),
+    splashColor: AppColors.rose.withValues(alpha: 0.12),
+    highlightColor: AppColors.rose.withValues(alpha: 0.06),
+    dividerTheme: const DividerThemeData(
+      color: AppColors.border,
+      thickness: 1,
+    ),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: AppColors.paper,
+      surfaceTintColor: Colors.transparent,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.parchment,
+      surfaceTintColor: Colors.transparent,
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: AppColors.charcoal,
+      contentTextStyle: const TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 13,
+        color: AppColors.paper,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.sage,
+        foregroundColor: AppColors.linen,
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.sage,
+        foregroundColor: AppColors.linen,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: AppColors.warmMid),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.textDark,
+        side: const BorderSide(color: AppColors.stoneBorder),
+      ),
+    ),
+    scrollbarTheme: ScrollbarThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.dragged)) {
+          return AppColors.warmMid.withValues(alpha: 0.55);
+        }
+        return AppColors.muted.withValues(alpha: 0.30);
+      }),
+      radius: const Radius.circular(6),
+      thickness: const WidgetStatePropertyAll<double>(6.0),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: AppColors.charcoal.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: AppColors.gold.withValues(alpha: 0.3),
+          width: 0.6,
+        ),
+      ),
+      textStyle: const TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 12,
+        color: AppColors.linen,
+      ),
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _NoTransitionsBuilder(),
+        TargetPlatform.iOS: _NoTransitionsBuilder(),
+        TargetPlatform.linux: _NoTransitionsBuilder(),
+        TargetPlatform.macOS: _NoTransitionsBuilder(),
+        TargetPlatform.windows: _NoTransitionsBuilder(),
+        TargetPlatform.fuchsia: _NoTransitionsBuilder(),
+      },
+    ),
+  );
+}
+
+class _NoTransitionsBuilder extends PageTransitionsBuilder {
+  const _NoTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return child;
+  }
+}

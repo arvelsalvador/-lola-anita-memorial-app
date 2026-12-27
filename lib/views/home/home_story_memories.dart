@@ -73,17 +73,36 @@ class StoryPage extends StatelessWidget {
       ),
     ];
 
+    final screenSize = MediaQuery.sizeOf(context);
+    final heroHeight = isDesktop
+        ? math.min(
+            (screenSize.height * 0.58).clamp(450.0, 540.0),
+            math.max(0.0, screenSize.height - _heroReservedExtent),
+          )
+        : (screenSize.width * 1.18).clamp(440.0, 530.0);
+
     return CustomScrollView(
       controller: controller,
       primary: false,
+      cacheExtent: 600,
       physics: locked
           ? const NeverScrollableScrollPhysics()
-          : const ClampingScrollPhysics(),
+          : const AlwaysScrollableScrollPhysics(),
       slivers: [
+        SliverToBoxAdapter(
+          child: RepaintBoundary(
+            child: SizedBox(
+              height: heroHeight,
+              child: LolaHeroHeader(
+                model: HomeController.grandmother,
+              ),
+            ),
+          ),
+        ),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
             hPad,
-            isDesktop ? 32 : 24,
+            isDesktop ? 28 : 20,
             hPad,
             Responsive.bottomNavClearance(context),
           ),
@@ -351,36 +370,29 @@ class _MemoriesSectionState extends State<MemoriesSection> {
 }
 
 /// Botanical spray decoration for memory cards — trimmed artwork
-/// band (900x221), sized to ~90px wide with ~0.9 opacity and warm gold tint.
-/// Positioned in the outer top corner on the text side of the card,
-/// mirrored horizontally on alternating cards.
+/// band (900x221), sized prominently and centered above each card title.
 class _TitleAccent extends StatelessWidget {
   final bool mirrored;
   const _TitleAccent({this.mirrored = false});
 
   static const _assetPath =
-      'assets/images/editing_images/Memories_design_trim.png';
+      'assets/images/editing_images/Flower_design.png';
 
-  /// Trimmed artwork ratio (900x221).
-  static const double _aspectRatio = 900 / 221;
-  static const double _width = 90.0;
-  static const double _height = _width / _aspectRatio;
+  /// Trimmed artwork ratio (3908x958).
+  static const double _aspectRatio = 3908 / 958;
+  static const double width = 165.0;
+  static const double height = width / _aspectRatio;
 
   @override
   Widget build(BuildContext context) {
-    Widget image = ColorFiltered(
-      colorFilter: const ColorFilter.mode(
-        Color(0xFFC9A25E),
-        BlendMode.srcIn,
-      ),
-      child: Image.asset(
-        _assetPath,
-        width: _width,
-        height: _height,
-        fit: BoxFit.contain,
-        cacheWidth: ImageDecode.width(_width, context),
-        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-      ),
+    Widget image = Image.asset(
+      _assetPath,
+      width: width,
+      height: height,
+      cacheWidth: ImageDecode.width(width * 2, context),
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
     );
 
     if (mirrored) {
@@ -392,38 +404,51 @@ class _TitleAccent extends StatelessWidget {
 
     return Opacity(
       opacity: 0.9,
-      child: SizedBox(
-        width: _width,
-        height: _height,
-        child: image,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: image,
+        ),
       ),
     );
   }
 }
 
-/// Expand badge overlaid on a memory card's photo: a small dark pill
-/// with a magnifier glyph that tells visitors the photo is tappable.
-/// Decorative only (the photo's own tap handles the press), so it lives
-/// inside an [IgnorePointer] at the call site.
+/// Expand badge overlaid on a memory card's photo: a soft warm-ivory
+/// circular pill with a clean expand-arrows glyph that tells visitors
+/// the photo is tappable. Decorative only (the photo's own tap handles
+/// the press), so it lives inside an [IgnorePointer] at the call site.
 class _ExpandBadge extends StatelessWidget {
   const _ExpandBadge();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(6),
+      width: 28,
+      height: 28,
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.55),
+        color: AppColors.parchment.withValues(alpha: 0.90),
         shape: BoxShape.circle,
         border: Border.all(
-          color: AppColors.goldLight.withValues(alpha: 0.8),
-          width: 1,
+          color: AppColors.paper.withValues(alpha: 0.75),
+          width: 0.8,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.18),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: const Icon(
-        Icons.zoom_in_rounded,
-        size: 14,
-        color: Colors.white,
+      child: const Center(
+        child: Icon(
+          Icons.open_in_full_rounded,
+          size: 13.5,
+          color: AppColors.warmDark,
+        ),
       ),
     );
   }
@@ -485,7 +510,7 @@ class MemoryCard extends StatelessWidget {
     )..layout(maxWidth: textWidth);
 
     final bodyHeight = bodyPainter.size.height + 18.0;
-    return titlePainter.size.height + 6 + 3 + 10 + bodyHeight;
+    return _TitleAccent.height + 6 + titlePainter.size.height + 6 + 3 + 10 + bodyHeight;
   }
 
   @override
@@ -497,8 +522,9 @@ class MemoryCard extends StatelessWidget {
       right: photoOnLeft ? Radius.zero : const Radius.circular(_radius),
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
+    return RepaintBoundary(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
         final cardWidth = constraints.hasBoundedWidth
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width - 40;
@@ -575,6 +601,13 @@ class MemoryCard extends StatelessWidget {
             // start even with textAlign.center).
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Centered botanical spray above the title.
+              Center(
+                child: IgnorePointer(
+                  child: _TitleAccent(mirrored: !photoOnLeft),
+                ),
+              ),
+              const SizedBox(height: 6),
               // Carved serif heading: dark, centred.
               Text(
                 lang.t(memory.titleKey),
@@ -621,7 +654,7 @@ class MemoryCard extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: AppColors.warmDark.withValues(alpha: 0.05),
                 blurRadius: 14,
                 offset: const Offset(0, 5),
               ),
@@ -639,17 +672,6 @@ class MemoryCard extends StatelessWidget {
                 width: effectivePhotoWidth,
                 child: photo,
               ),
-              // Line-art flower decoration in the top outer corner on the
-              // text side of the card, mirrored on alternating cards.
-              // Kept behind the text (lower in the stack) and wrapped in IgnorePointer.
-              Positioned(
-                top: 4,
-                left: photoOnLeft ? null : 8,
-                right: photoOnLeft ? 8 : null,
-                child: IgnorePointer(
-                  child: _TitleAccent(mirrored: !photoOnLeft),
-                ),
-              ),
               // Vertically centered text column.
               Positioned(
                 top: 0,
@@ -664,6 +686,7 @@ class MemoryCard extends StatelessWidget {
           ),
         );
       },
+      ),
     );
   }
 }
@@ -709,12 +732,6 @@ class _MemoryPhoto extends StatelessWidget {
         height: height,
         fit: BoxFit.cover,
         filterQuality: FilterQuality.high,
-        // Height-axis budget (not width): the card slots are taller than
-        // they are wide while the photos are mostly landscape, so height
-        // is the cover-limiting axis. A width-only budget starves it
-        // (~2x upscale blur); decoding both axes would squash the aspect
-        // (exact-fill), so height-only it is.
-        cacheHeight: ImageDecode.height(height, context),
         errorBuilder: (context, error, stackTrace) => _PhotoPlaceholder(
           width: width,
           height: height,
@@ -781,7 +798,7 @@ void _openMemoryPhotoPreview(
   Navigator.of(context).push(
     PageRouteBuilder(
       opaque: false,
-      barrierColor: Colors.black.withValues(alpha: 0.88),
+      barrierColor: AppColors.viewerBackground.withValues(alpha: 0.88),
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
       pageBuilder: (context, animation, secondaryAnimation) {
@@ -842,15 +859,6 @@ class _MemoryPhotoPreview extends StatelessWidget {
                                 path,
                                 fit: BoxFit.contain,
                                 filterQuality: FilterQuality.high,
-                                // Width-axis budget: the image is laid out at
-                                // its aspect-correct size inside the box above,
-                                // so a width decode covers both orientations
-                                // without squashing the aspect (the old
-                                // square trick did that).
-                                cacheWidth: ImageDecode.width(
-                                  maxWidth,
-                                  context,
-                                ),
                                 errorBuilder: (context, error, stackTrace) =>
                                     _PhotoPlaceholder(
                                       width: maxWidth,
@@ -869,7 +877,7 @@ class _MemoryPhotoPreview extends StatelessWidget {
                       tooltip: 'Close (Esc)',
                       icon: const Icon(
                         Icons.close_rounded,
-                        color: Colors.white,
+                        color: AppColors.linen,
                         size: 28,
                       ),
                       onPressed: () => Navigator.of(context).pop(),
@@ -900,17 +908,17 @@ class QuoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.goldLight.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.gold.withValues(alpha: 0.25),
-          width: 0.6,
+          color: AppColors.border,
+          width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.gold.withValues(alpha: 0.10),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: AppColors.warmDark.withValues(alpha: 0.07),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -922,7 +930,7 @@ class QuoteCard extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 40,
-              color: AppColors.gold,
+              color: AppColors.sage,
               height: 0.6,
             ),
           ),

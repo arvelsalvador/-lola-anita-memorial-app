@@ -251,7 +251,7 @@ class _FilterPill extends StatelessWidget {
               fontFamily: 'Inter',
               fontSize: 12.5,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? Colors.white : AppColors.textDark,
+              color: selected ? AppColors.linen : AppColors.textDark,
             ),
           ),
         ),
@@ -475,7 +475,7 @@ class _WeekCalendarState extends State<_WeekCalendar> {
           fontSize: 13.5,
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
           color: highlighted
-              ? Colors.white
+              ? AppColors.linen
               : inMonth
                   ? AppColors.textDark
                   : AppColors.muted.withValues(alpha: 0.5),
@@ -633,7 +633,7 @@ class _MonthPickerState extends State<_MonthPicker> {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: selected
-                            ? Colors.white
+                            ? AppColors.linen
                             : AppColors.textDark,
                       ),
                     ),

@@ -118,7 +118,7 @@ class _AdminPinDialogState extends State<_AdminPinDialog> {
           onPressed: (_checking || AdminPinGate.isLocked) ? null : _submit,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.warmDark,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.linen,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -288,7 +288,7 @@ class _ChangePinDialogState extends State<_ChangePinDialog> {
           onPressed: _saving ? null : _save,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.warmDark,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.linen,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
