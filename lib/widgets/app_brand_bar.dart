@@ -11,8 +11,8 @@ import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/top_bar_icons.dart';
 
 /// Shared top bar: "Nanay Anita" + optional visitor greeting on the left,
-/// optional desktop tab navigation in the center, and borderless utility
-/// actions (guide book, globe language switcher, menu) on the right.
+/// optional desktop tab navigation in the center, and softly raised circular
+/// utility actions (guide book, globe language switcher, menu) on the right.
 ///
 /// - Splash uses `const AppBrandBar()` — brand + language only, no
 ///   menu icon, no visitor greeting.
@@ -172,6 +172,9 @@ class AppBrandBar extends StatelessWidget {
             child: Tooltip(
               message: helpTooltip ?? '',
               child: Material(
+                elevation: 3,
+                shadowColor: AppColors.warmDark.withValues(alpha: 0.12),
+                surfaceTintColor: Colors.transparent,
                 color: _buttonFill.withValues(alpha: 0.86),
                 shape: const CircleBorder(
                   side: BorderSide(color: AppColors.border, width: 1.0),
@@ -205,6 +208,9 @@ class AppBrandBar extends StatelessWidget {
             child: Tooltip(
               message: settingsTooltip ?? '',
               child: Material(
+                elevation: 3,
+                shadowColor: AppColors.warmDark.withValues(alpha: 0.12),
+                surfaceTintColor: Colors.transparent,
                 color: _buttonFill.withValues(alpha: 0.86),
                 shape: const CircleBorder(
                   side: BorderSide(color: AppColors.border, width: 1.0),
@@ -266,10 +272,7 @@ class AppBrandBar extends StatelessWidget {
         color: backgroundColor ?? _barFill,
         border: showBottomBorder
             ? const Border(
-                bottom: BorderSide(
-                  color: AppColors.border,
-                  width: 1.0,
-                ),
+                bottom: BorderSide(color: AppColors.border, width: 1.0),
               )
             : null,
         boxShadow: showBottomBorder
@@ -318,10 +321,7 @@ class _DesktopTopNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTap;
 
-  const _DesktopTopNav({
-    required this.selectedIndex,
-    required this.onTap,
-  });
+  const _DesktopTopNav({required this.selectedIndex, required this.onTap});
 
   static const Color _activeInk = AppColors.sage;
   static const Color _mutedInk = AppColors.muted;

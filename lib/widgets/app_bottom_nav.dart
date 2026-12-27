@@ -19,9 +19,8 @@ class AppNavItem {
   const AppNavItem(this.icon, this.activeIcon, this.labelKey);
 }
 
-/// Floating warm-parchment pill bottom navigation bar with five outline-icon
-/// tab entries, subtle frosted blur, soft rim border, and warm sienna active
-/// state.
+/// Floating paper capsule navigation with five icon-and-label destinations
+/// and a sage active state.
 class AppBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTap;
@@ -31,7 +30,7 @@ class AppBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
-  static const Color _pillFill = AppColors.parchment;
+  static const Color _pillFill = AppColors.paper;
   static const Color _pillBorder = AppColors.stoneBorder;
   static const Color _activeAccent = AppColors.sage;
   static const Color _inkBlack = AppColors.warmDark;
@@ -63,7 +62,8 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final pillRadius = BorderRadius.circular(30);
+    final isWide = MediaQuery.sizeOf(context).width >= 1024;
+    final pillRadius = BorderRadius.circular(isWide ? 96 : 30);
 
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.05,
@@ -74,13 +74,15 @@ class AppBottomNav extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 540),
+              constraints: BoxConstraints(maxWidth: isWide ? 1440 : 540),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: pillRadius,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.warmDark.withValues(alpha: 0.14),
+                      color: AppColors.warmDark.withValues(
+                        alpha: isWide ? 0.10 : 0.14,
+                      ),
                       blurRadius: 20,
                       offset: const Offset(0, 6),
                     ),
@@ -94,18 +96,23 @@ class AppBottomNav extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: pillRadius,
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    filter: ImageFilter.blur(
+                      sigmaX: isWide ? 8 : 18,
+                      sigmaY: isWide ? 8 : 18,
+                    ),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 4,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isWide ? 8 : 4,
+                        vertical: isWide ? 14 : 4,
                       ),
                       decoration: BoxDecoration(
-                        color: _pillFill.withValues(alpha: 0.96),
+                        color: _pillFill.withValues(
+                          alpha: isWide ? 0.99 : 0.96,
+                        ),
                         borderRadius: pillRadius,
                         border: Border.all(
                           color: _pillBorder,
-                          width: 1.1,
+                          width: isWide ? 1.4 : 1.1,
                         ),
                       ),
                       child: Row(
@@ -131,64 +138,71 @@ class AppBottomNav extends StatelessWidget {
                                       child: AnimatedContainer(
                                         duration: AppMotion.fast,
                                         curve: AppMotion.easeOut,
-                                      constraints: const BoxConstraints(
-                                        minHeight: 46,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 5,
-                                        horizontal: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: active
-                                            ? _activeAccent
-                                            : (hovered
-                                                  ? AppColors.warmDark
-                                                        .withValues(alpha: 0.05)
-                                                  : Colors.transparent),
-                                        borderRadius: BorderRadius.circular(24),
-                                        border: Border.all(
+                                        constraints: BoxConstraints(
+                                          minHeight: isWide ? 156 : 46,
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: isWide ? 16 : 5,
+                                          horizontal: isWide ? 8 : 2,
+                                        ),
+                                        decoration: BoxDecoration(
                                           color: active
                                               ? _activeAccent
-                                              : Colors.transparent,
-                                          width: 0.9,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          NavBarIcon(
-                                            index: i,
-                                            size: 19,
-                                            color: itemColor,
+                                              : (hovered
+                                                    ? AppColors.warmDark
+                                                          .withValues(
+                                                            alpha: 0.05,
+                                                          )
+                                                    : Colors.transparent),
+                                          borderRadius: BorderRadius.circular(
+                                            isWide ? 86 : 24,
                                           ),
-                                          const SizedBox(height: 3),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 2,
+                                          border: Border.all(
+                                            color: active
+                                                ? _activeAccent
+                                                : Colors.transparent,
+                                            width: 0.9,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            NavBarIcon(
+                                              index: i,
+                                              size: isWide ? 48 : 19,
+                                              color: itemColor,
                                             ),
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Text(
-                                                lang.t(item.labelKey),
-                                                maxLines: 1,
-                                                softWrap: false,
-                                                style: TextStyle(
-                                                  fontFamily: 'Inter',
-                                                  fontSize: 10.5,
-                                                  height: 1.15,
-                                                  color: itemColor,
-                                                  fontWeight: active
-                                                      ? FontWeight.w700
-                                                      : FontWeight.w500,
+                                            SizedBox(height: isWide ? 12 : 3),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 2,
+                                                  ),
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  lang.t(item.labelKey),
+                                                  maxLines: 1,
+                                                  softWrap: false,
+                                                  style: TextStyle(
+                                                    fontFamily: 'Inter',
+                                                    fontSize: isWide
+                                                        ? 32
+                                                        : 10.5,
+                                                    height: 1.15,
+                                                    color: itemColor,
+                                                    fontWeight: active
+                                                        ? FontWeight.w700
+                                                        : FontWeight.w500,
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
                                     ),
                                   );
                                 },

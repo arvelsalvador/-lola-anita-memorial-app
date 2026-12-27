@@ -1,11 +1,11 @@
 part of 'home_page.dart';
 
 /// Botanical memorial hero matching the warm ivory card design:
-/// sweeping tone-on-tone parchment waves, top-corner white lilies, curved
-/// olive-sage `• SA MAHAL NA ALAALA •` arc header, circular portrait of
-/// Nanay Anita framed in a double gold ring with a lower laurel-and-lily
-/// wreath, italic PlayfairDisplay name, olive-outlined `1940 • 2025` pill,
-/// heart divider, two-line italic memorial quote, and diamond divider.
+/// sweeping tone-on-tone parchment waves, curved olive-sage
+/// `• SA MAHAL NA ALAALA •` arc header, arched champagne portrait niche of
+/// Nanay Anita flanked by symmetrical white lilies and olive sprigs,
+/// PlayfairDisplay name, olive-outlined `1940 • 2025` pill, heart divider,
+/// two-line italic memorial quote, and diamond divider.
 class LolaHeroHeader extends StatelessWidget {
   const LolaHeroHeader({
     super.key,
@@ -85,10 +85,10 @@ class LolaHeroHeader extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                // ── Curved arc header + circular portrait wreath ──
+                                // ── Curved arc header + arched lily portrait ──
                                 SizedBox(
                                   width: 340,
-                                  height: 274,
+                                  height: 252,
                                   child: Stack(
                                     clipBehavior: Clip.none,
                                     alignment: Alignment.topCenter,
@@ -101,14 +101,14 @@ class LolaHeroHeader extends StatelessWidget {
                                         ),
                                       ),
                                       Positioned(
-                                        top: 30,
+                                        top: 28,
                                         child: Semantics(
                                           label: lang.t('hero_portrait_label', {
                                             'name': model.name,
                                           }),
                                           image: true,
                                           child:
-                                              const _CircularPortraitWithWreath(),
+                                              const _ArchedPortraitWithLilies(),
                                         ),
                                       ),
                                     ],
@@ -129,7 +129,6 @@ class LolaHeroHeader extends StatelessWidget {
                                       style: const TextStyle(
                                         fontFamily: 'PlayfairDisplay',
                                         fontFamilyFallback: _serifFallback,
-                                        fontStyle: FontStyle.italic,
                                         fontSize: 38,
                                         fontWeight: FontWeight.w700,
                                         height: 1.1,
@@ -169,9 +168,7 @@ class LolaHeroHeader extends StatelessWidget {
                                         Text(
                                           '${model.birthYear}',
                                           style: const TextStyle(
-                                            fontFamily: 'PlayfairDisplay',
-                                            fontFamilyFallback: _serifFallback,
-                                            fontStyle: FontStyle.italic,
+                                            fontFamily: 'Inter',
                                             fontSize: 21,
                                             fontWeight: FontWeight.w500,
                                             letterSpacing: 1.4,
@@ -195,9 +192,7 @@ class LolaHeroHeader extends StatelessWidget {
                                         Text(
                                           '${model.passingYear}',
                                           style: const TextStyle(
-                                            fontFamily: 'PlayfairDisplay',
-                                            fontFamilyFallback: _serifFallback,
-                                            fontStyle: FontStyle.italic,
+                                            fontFamily: 'Inter',
                                             fontSize: 21,
                                             fontWeight: FontWeight.w500,
                                             letterSpacing: 1.4,
@@ -252,8 +247,7 @@ class LolaHeroHeader extends StatelessWidget {
                                           quote.line2,
                                           textAlign: TextAlign.center,
                                           style: const TextStyle(
-                                            fontFamily: 'PlayfairDisplay',
-                                            fontFamilyFallback: _serifFallback,
+                                            fontFamily: 'Inter',
                                             fontStyle: FontStyle.italic,
                                             fontSize: 16.5,
                                             fontWeight: FontWeight.w400,
@@ -515,244 +509,188 @@ class _CurvedHeroArcPainter extends CustomPainter {
   }
 }
 
-/// Circular portrait of Nanay Anita inside a double metallic-gold ring with a
-/// soft warm glow behind her and a symmetrical lower wreath of olive/gold
-/// laurel branches and three white lilies.
-class _CircularPortraitWithWreath extends StatelessWidget {
-  const _CircularPortraitWithWreath();
-
-  static const double _boxWidth = 286;
-  static const double _boxHeight = 242;
-  static const double _circleSize = 186;
-  static const double _circleTop = 10;
+/// Arched champagne portrait niche of Nanay Anita with a soft bottom fade and
+/// symmetrical white lilies and olive leaf sprigs flanking both lower sides.
+class _ArchedPortraitWithLilies extends StatelessWidget {
+  const _ArchedPortraitWithLilies();
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: _boxWidth,
-      height: _boxHeight,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
-        children: [
-          // 1. Soft radial ivory-champagne backdrop & portrait clipped to circle.
-          Positioned(
-            top: _circleTop,
-            child: Container(
-              width: _circleSize,
-              height: _circleSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.15),
-                  radius: 0.72,
-                  colors: [
-                    AppColors.paper,
-                    AppColors.haloCream,
-                    AppColors.goldLight.withValues(alpha: 0.92),
-                  ],
-                  stops: const [0.0, 0.56, 1.0],
+      width: 332,
+      height: 220,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: SizedBox(
+          width: 376,
+          height: 248,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              // 1. Warm champagne arch niche with luminous glow and side lines.
+              const Positioned(
+                top: 4,
+                child: CustomPaint(
+                  size: Size(224, 224),
+                  painter: _HeroArchNichePainter(),
                 ),
               ),
-              child: ClipOval(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Image.asset(
-                    AppAssets.nanayHeroCutout,
-                    fit: BoxFit.contain,
-                    alignment: Alignment.bottomCenter,
-                    filterQuality: FilterQuality.high,
-                    errorBuilder: (_, _, _) => Image.asset(
-                      AppAssets.nanayPortrait,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -0.20),
+
+              // 2. Nanay Anita's transparent cutout fading smoothly at the base.
+              Positioned(
+                top: 14,
+                child: SizedBox(
+                  width: 214,
+                  height: 228,
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (bounds) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        AppColors.white,
+                        AppColors.white,
+                        Colors.transparent,
+                      ],
+                      stops: [0.0, 0.88, 1.0],
+                    ).createShader(bounds),
+                    child: Image.asset(
+                      AppAssets.nanayHeroCutout,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.topCenter,
                       filterQuality: FilterQuality.high,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      errorBuilder: (_, _, _) => Image.asset(
+                        AppAssets.nanayPortrait,
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0, -0.22),
+                        filterQuality: FilterQuality.high,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
 
-          // 2. Double metallic gold ring + lower laurel wreath & 3 white lilies.
-          const Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _CircularWreathFramePainter(
-                  circleRadius: _circleSize / 2,
-                  circleCenterY: _circleTop + _circleSize / 2,
+              // 3. Symmetrical white lilies, buds, and rising olive leaf sprigs.
+              const Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: SymmetricalArchLiliesPainter(),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Paints the double gold circular ring and the symmetrical lower wreath of
-/// golden-olive branches, leaves, and three radiant white lilies.
-class _CircularWreathFramePainter extends CustomPainter {
-  const _CircularWreathFramePainter({
-    required this.circleRadius,
-    required this.circleCenterY,
-  });
+/// Paints the warm champagne arch niche, soft luminous halo behind the
+/// portrait, and delicate flanking side accent lines.
+class _HeroArchNichePainter extends CustomPainter {
+  const _HeroArchNichePainter();
 
-  final double circleRadius;
-  final double circleCenterY;
+  Path _archPath(Rect r) {
+    final radius = r.width / 2;
+    return Path()
+      ..moveTo(r.left, r.bottom)
+      ..lineTo(r.left, r.top + radius)
+      ..arcTo(
+        Rect.fromLTWH(r.left, r.top, r.width, r.width),
+        math.pi,
+        math.pi,
+        false,
+      )
+      ..lineTo(r.right, r.bottom)
+      ..close();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, circleCenterY);
+    final outerRect = Rect.fromLTWH(2, 2, size.width - 4, size.height - 2);
+    final innerRect = Rect.fromLTWH(7, 7, size.width - 14, size.height - 7);
 
-    // 1. Double metallic gold rings around the portrait opening.
-    final ringBounds = Rect.fromCircle(center: center, radius: circleRadius + 6);
-    final goldShader = const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        AppColors.medallionGoldLight,
-        AppColors.medallionGoldDeep,
-        AppColors.gold,
-        AppColors.medallionGoldDeep,
-      ],
-      stops: [0.0, 0.35, 0.68, 1.0],
-    ).createShader(ringBounds);
-
-    canvas.drawCircle(
-      center,
-      circleRadius + 0.5,
+    // 1. Warm champagne-to-cream arch fill fading softly into the backdrop.
+    final innerPath = _archPath(innerRect);
+    canvas.drawPath(
+      innerPath,
       Paint()
-        ..shader = goldShader
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
-    );
-    canvas.drawCircle(
-      center,
-      circleRadius + 5.5,
-      Paint()
-        ..shader = goldShader
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2,
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.archChampagne,
+            AppColors.goldLight,
+            AppColors.cream.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.58, 1.0],
+        ).createShader(innerRect),
     );
 
-    // 2. Symmetrical left & right laurel branches + side white lilies.
-    _paintHalfWreath(canvas, size, center, mirrored: false);
-    _paintHalfWreath(canvas, size, center, mirrored: true);
-
-    // 3. Bottom-center smaller white lily with tiny sage leaves behind it.
-    final bottomCenter = Offset(center.dx, center.dy + circleRadius + 7);
-    _drawWreathLeaf(canvas, bottomCenter + const Offset(-10, 5), 18, 2.55, true);
-    _drawWreathLeaf(canvas, bottomCenter + const Offset(10, 5), 18, 0.59, true);
-    _drawWreathLeaf(canvas, bottomCenter + const Offset(0, 7), 15, math.pi / 2, true);
-    _drawWreathLily(
-      canvas,
-      center: bottomCenter,
-      radius: 21,
-      rotation: 0.0,
-    );
-  }
-
-  void _paintHalfWreath(
-    Canvas canvas,
-    Size size,
-    Offset center, {
-    required bool mirrored,
-  }) {
+    // 2. Soft luminous paper glow behind Nanay Anita inside the arch.
+    final glowRadius = size.width * 0.44;
     canvas.save();
-    if (mirrored) {
-      canvas.translate(size.width, 0);
-      canvas.scale(-1, 1);
-    }
+    canvas.clipPath(innerPath);
+    canvas.drawCircle(
+      Offset(size.width / 2, size.height * 0.44),
+      glowRadius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            AppColors.paper.withValues(alpha: 0.68),
+            AppColors.paper.withValues(alpha: 0.0),
+          ],
+        ).createShader(
+          Rect.fromCircle(
+            center: Offset(size.width / 2, size.height * 0.44),
+            radius: glowRadius,
+          ),
+        ),
+    );
+    canvas.restore();
 
-    final r = circleRadius + 10;
-    final stemPaint = Paint()
-      ..color = AppColors.medallionGoldDeep.withValues(alpha: 0.85)
+    // 3. Delicate vertical accent lines flanking the lower arch sides.
+    final sideTopY = outerRect.top + outerRect.width / 2;
+    final sideBottomY = outerRect.bottom - 24;
+    final sidePaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          AppColors.warmBorder.withValues(alpha: 0.72),
+          AppColors.warmBorder.withValues(alpha: 0.48),
+          AppColors.warmBorder.withValues(alpha: 0.0),
+        ],
+        stops: const [0.0, 0.65, 1.0],
+      ).createShader(
+        Rect.fromLTRB(
+          outerRect.left,
+          sideTopY,
+          outerRect.right,
+          sideBottomY,
+        ),
+      )
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.45
+      ..strokeWidth = 1.25
       ..strokeCap = StrokeCap.round;
 
-    // Graceful curved laurel stem hugging the lower-left arc of the frame.
-    final arcStem = Path();
-    const startAngle = math.pi * 0.52;
-    const endAngle = math.pi * 1.11;
-    const steps = 20;
-    for (var i = 0; i <= steps; i++) {
-      final t = i / steps;
-      final a = startAngle + (endAngle - startAngle) * t;
-      final radialOffset = r + math.sin(t * math.pi) * 6.0;
-      final pt = Offset(
-        center.dx + math.cos(a) * radialOffset,
-        center.dy + math.sin(a) * radialOffset,
-      );
-      if (i == 0) {
-        arcStem.moveTo(pt.dx, pt.dy);
-      } else {
-        arcStem.lineTo(pt.dx, pt.dy);
-      }
-    }
-    canvas.drawPath(arcStem, stemPaint);
-
-    // Alternating gold & olive leaves along the lower-to-upper-left arc.
-    final leafSpecs = <({double t, double len, double tilt, bool isOlive})>[
-      (t: 0.14, len: 18, tilt: -0.55, isOlive: true),
-      (t: 0.22, len: 20, tilt: 0.60, isOlive: false),
-      (t: 0.32, len: 22, tilt: -0.50, isOlive: false),
-      (t: 0.40, len: 21, tilt: 0.55, isOlive: true),
-      (t: 0.62, len: 23, tilt: -0.45, isOlive: true),
-      (t: 0.70, len: 21, tilt: 0.50, isOlive: false),
-      (t: 0.78, len: 20, tilt: -0.45, isOlive: false),
-      (t: 0.86, len: 18, tilt: 0.42, isOlive: true),
-      (t: 0.94, len: 16, tilt: -0.35, isOlive: false),
-      (t: 1.00, len: 15, tilt: 0.05, isOlive: false),
-    ];
-
-    for (final spec in leafSpecs) {
-      final a = startAngle + (endAngle - startAngle) * spec.t;
-      final radialOffset = r + math.sin(spec.t * math.pi) * 6.0;
-      final base = Offset(
-        center.dx + math.cos(a) * radialOffset,
-        center.dy + math.sin(a) * radialOffset,
-      );
-      // Tangent pointing counter-clockwise/upward along the left arc.
-      final tangent = a + math.pi / 2;
-      _drawWreathLeaf(
-        canvas,
-        base,
-        spec.len,
-        tangent + spec.tilt,
-        spec.isOlive,
-      );
-    }
-
-    // Lush olive leaves fanning behind the side lily (~7:45 position).
-    const lilyAngle = math.pi * 0.79;
-    final lilyCenter = Offset(
-      center.dx + math.cos(lilyAngle) * (circleRadius + 8),
-      center.dy + math.sin(lilyAngle) * (circleRadius + 8),
+    canvas.drawLine(
+      Offset(outerRect.left, sideTopY),
+      Offset(outerRect.left, sideBottomY),
+      sidePaint,
     );
-    _drawWreathLeaf(canvas, lilyCenter + const Offset(-10, -14), 30, -2.35, true);
-    _drawWreathLeaf(canvas, lilyCenter + const Offset(-16, 0), 30, 2.95, true);
-    _drawWreathLeaf(canvas, lilyCenter + const Offset(-10, 14), 28, 2.35, true);
-    _drawWreathLeaf(canvas, lilyCenter + const Offset(10, -16), 26, -1.05, true);
-
-    // Side 6-petal white lily.
-    _drawWreathLily(
-      canvas,
-      center: lilyCenter,
-      radius: 31,
-      rotation: -0.22,
+    canvas.drawLine(
+      Offset(outerRect.right, sideTopY),
+      Offset(outerRect.right, sideBottomY),
+      sidePaint,
     );
-
-    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _CircularWreathFramePainter oldDelegate) =>
-      oldDelegate.circleRadius != circleRadius ||
-      oldDelegate.circleCenterY != circleCenterY;
+  bool shouldRepaint(covariant _HeroArchNichePainter oldDelegate) => false;
 }
 
 /// Paints the warm ivory parchment backdrop, soft diagonal silk ribbons,
@@ -856,227 +794,6 @@ class MemorialParchmentBackdropPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant MemorialParchmentBackdropPainter oldDelegate) =>
       false;
-}
-
-/// Shared botanical leaf painter for the memorial hero wreath & corner blooms.
-void _drawWreathLeaf(
-  Canvas canvas,
-  Offset origin,
-  double length,
-  double angle,
-  bool isOlive,
-) {
-  final w = length * 0.30;
-  canvas.save();
-  canvas.translate(origin.dx, origin.dy);
-  canvas.rotate(angle);
-
-  final upperColors = isOlive
-      ? const [AppColors.iconBgOlive, AppColors.leafSage]
-      : const [AppColors.medallionGoldDeep, AppColors.medallionGoldLight];
-  final lowerColors = isOlive
-      ? const [AppColors.sage, AppColors.leafDeep]
-      : const [AppColors.gold, AppColors.paleGold];
-
-  final upper = Path()
-    ..moveTo(0, 0)
-    ..cubicTo(length * 0.28, -w, length * 0.72, -w * 0.72, length, 0)
-    ..close();
-  canvas.drawPath(
-    upper,
-    Paint()
-      ..shader = LinearGradient(
-        colors: upperColors,
-      ).createShader(Rect.fromLTWH(0, -w, length, w)),
-  );
-
-  final lower = Path()
-    ..moveTo(0, 0)
-    ..cubicTo(length * 0.28, w, length * 0.72, w * 0.72, length, 0)
-    ..close();
-  canvas.drawPath(
-    lower,
-    Paint()
-      ..shader = LinearGradient(
-        colors: lowerColors,
-      ).createShader(Rect.fromLTWH(0, 0, length, w)),
-  );
-
-  canvas.drawLine(
-    const Offset(2, 0),
-    Offset(length * 0.84, 0),
-    Paint()
-      ..color = (isOlive ? AppColors.leafPale : AppColors.paper)
-          .withValues(alpha: 0.55)
-      ..strokeWidth = 0.7
-      ..strokeCap = StrokeCap.round,
-  );
-
-  canvas.restore();
-}
-
-/// Shared 6-petal white lily painter for the circular wreath & corner blooms.
-void _drawWreathLily(
-  Canvas canvas, {
-  required Offset center,
-  required double radius,
-  required double rotation,
-}) {
-  canvas.save();
-  canvas.translate(center.dx, center.dy);
-  canvas.rotate(rotation);
-
-  canvas.drawCircle(
-    const Offset(0.5, 3),
-    radius * 0.70,
-    Paint()
-      ..color = AppColors.warmMid.withValues(alpha: 0.14)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-  );
-
-  for (var i = 0; i < 3; i++) {
-    _drawWreathLilyPetal(
-      canvas,
-      angle: (math.pi / 3) + i * (math.pi * 2 / 3),
-      length: radius * 0.94,
-      width: radius * 0.42,
-      isFront: false,
-    );
-  }
-  for (var i = 0; i < 3; i++) {
-    _drawWreathLilyPetal(
-      canvas,
-      angle: i * (math.pi * 2 / 3),
-      length: radius,
-      width: radius * 0.45,
-      isFront: true,
-    );
-  }
-
-  // Warm golden-olive throat glow.
-  canvas.drawCircle(
-    Offset.zero,
-    radius * 0.26,
-    Paint()
-      ..shader = RadialGradient(
-        colors: [
-          AppColors.flowerHeart.withValues(alpha: 0.82),
-          AppColors.paleGold.withValues(alpha: 0.35),
-          Colors.transparent,
-        ],
-      ).createShader(
-        Rect.fromCircle(center: Offset.zero, radius: radius * 0.26),
-      ),
-  );
-
-  final stamenPaint = Paint()
-    ..color = AppColors.goldInk
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = (radius * 0.032).clamp(0.85, 1.25)
-    ..strokeCap = StrokeCap.round;
-  final antherPaint = Paint()..color = AppColors.amber;
-
-  for (var i = 0; i < 5; i++) {
-    final a = -1.55 + i * 0.56;
-    final tip = Offset(
-      math.cos(a) * radius * 0.44,
-      math.sin(a) * radius * 0.44,
-    );
-    final ctrl = Offset(
-      math.cos(a - 0.16) * radius * 0.24,
-      math.sin(a - 0.16) * radius * 0.24,
-    );
-    final p = Path()
-      ..moveTo(0, 0)
-      ..quadraticBezierTo(ctrl.dx, ctrl.dy, tip.dx, tip.dy);
-    canvas.drawPath(p, stamenPaint);
-
-    canvas.save();
-    canvas.translate(tip.dx, tip.dy);
-    canvas.rotate(a + 0.45);
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: (radius * 0.11).clamp(2.6, 4.4),
-        height: (radius * 0.055).clamp(1.4, 2.2),
-      ),
-      antherPaint,
-    );
-    canvas.restore();
-  }
-
-  canvas.restore();
-}
-
-void _drawWreathLilyPetal(
-  Canvas canvas, {
-  required double angle,
-  required double length,
-  required double width,
-  required bool isFront,
-}) {
-  canvas.save();
-  canvas.rotate(angle);
-
-  final path = Path()
-    ..moveTo(0, 0)
-    ..cubicTo(
-      -width * 0.82,
-      -length * 0.28,
-      -width * 0.64,
-      -length * 0.74,
-      0,
-      -length,
-    )
-    ..cubicTo(
-      width * 0.64,
-      -length * 0.74,
-      width * 0.82,
-      -length * 0.28,
-      0,
-      0,
-    )
-    ..close();
-
-  canvas.drawPath(
-    path,
-    Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.bottomCenter,
-        end: Alignment.topCenter,
-        colors: isFront
-            ? const [
-                AppColors.medallionGoldLight,
-                AppColors.parchment,
-                AppColors.petalWhite,
-              ]
-            : const [
-                AppColors.paleGold,
-                AppColors.waxDrip,
-                AppColors.paper,
-              ],
-        stops: const [0.0, 0.34, 1.0],
-      ).createShader(Rect.fromLTWH(-width, -length, width * 2, length)),
-  );
-
-  canvas.drawPath(
-    path,
-    Paint()
-      ..color = AppColors.waxDeep.withValues(alpha: 0.65)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75,
-  );
-
-  canvas.drawLine(
-    Offset(0, -length * 0.14),
-    Offset(0, -length * 0.80),
-    Paint()
-      ..color = AppColors.paleGold.withValues(alpha: 0.65)
-      ..strokeWidth = 0.8
-      ..strokeCap = StrokeCap.round,
-  );
-
-  canvas.restore();
 }
 
 /// Paints symmetrical botanical clusters of white lilies, buds, and olive-green

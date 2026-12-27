@@ -66,25 +66,23 @@ class _GalleryGridViewState extends State<GalleryGridView> {
 
   Widget _searchBar(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
+    final isWide = MediaQuery.sizeOf(context).width >= 768;
     final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 16),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, isWide ? 22 : 16),
       child: Align(
         alignment: isDesktop ? Alignment.center : Alignment.centerLeft,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: isDesktop ? 620 : double.infinity,
+            maxWidth: isDesktop ? 820 : double.infinity,
           ),
           child: Container(
             key: _searchBarKey,
-            height: 48,
+            height: isWide ? 76 : 48,
             decoration: BoxDecoration(
               color: AppColors.parchment,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppColors.border,
-                width: 1,
-              ),
+              borderRadius: BorderRadius.circular(isWide ? 30 : 20),
+              border: Border.all(color: AppColors.border, width: 1),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.warmDark.withValues(alpha: 0.07),
@@ -96,29 +94,32 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             child: TextField(
               controller: _searchController,
               onChanged: (value) => setState(() => _searchQuery = value),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 14.5,
+                fontSize: isWide ? 21 : 14.5,
                 color: AppColors.warmDark,
               ),
               decoration: InputDecoration(
                 hintText: lang.t('gallery_search_hint'),
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: 14.5,
+                  fontSize: isWide ? 21 : 14.5,
                   color: AppColors.muted,
                 ),
-                prefixIcon: const Padding(
-                  padding: EdgeInsets.only(left: 14, right: 8),
+                prefixIcon: Padding(
+                  padding: EdgeInsets.only(
+                    left: isWide ? 22 : 14,
+                    right: isWide ? 12 : 8,
+                  ),
                   child: Icon(
                     Icons.search_rounded,
-                    size: 21,
+                    size: isWide ? 28 : 21,
                     color: AppColors.muted,
                   ),
                 ),
-                prefixIconConstraints: const BoxConstraints(
-                  minWidth: 42,
-                  minHeight: 42,
+                prefixIconConstraints: BoxConstraints(
+                  minWidth: isWide ? 58 : 42,
+                  minHeight: isWide ? 58 : 42,
                 ),
                 suffixIcon: _searchQuery.isEmpty
                     ? null
@@ -134,8 +135,8 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                         },
                       ),
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 13,
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: isWide ? 18 : 13,
                   horizontal: 4,
                 ),
               ),
@@ -149,6 +150,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   /// Full-capsule category pills — "Lahat" (all) plus one per category.
   Widget _filterPills(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
+    final isWide = MediaQuery.sizeOf(context).width >= 768;
     final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
       padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 4),
@@ -157,7 +159,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
         children: [
           SizedBox(
             key: _filterPillsKey,
-            height: 36,
+            height: isWide ? 64 : 36,
             width: double.infinity,
             child: ShaderMask(
               shaderCallback: (bounds) {
@@ -188,7 +190,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                     onTap: () => _selectGroup(null),
                   ),
                   for (final group in _groups) ...[
-                    const SizedBox(width: 6),
+                    SizedBox(width: isWide ? 12 : 6),
                     _filterPill(
                       label: lang.t(group.key),
                       selected: _selectedGroup == group,
@@ -241,6 +243,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     bool isRemembrances = false,
     Key? key,
   }) {
+    final isWide = MediaQuery.sizeOf(context).width >= 768;
     const activeFill = AppColors.sage;
     const activeText = AppColors.linen;
     final unselectedBg = isRemembrances
@@ -266,7 +269,10 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             child: AnimatedContainer(
               duration: AppMotion.fast,
               curve: AppMotion.easeOut,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: EdgeInsets.symmetric(
+                horizontal: isWide ? 22 : 12,
+                vertical: isWide ? 16 : 6,
+              ),
               decoration: BoxDecoration(
                 color: selected
                     ? activeFill
@@ -304,7 +310,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
-                      fontSize: 12.5,
+                      fontSize: isWide ? 18.5 : 12.5,
                       fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
                       height: 1.2,
                       color: selected ? activeText : unselectedTextColor,
@@ -387,9 +393,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _updatePillsFade());
     // The grid can mount after the Gallery tab is already active (the image
     // manifest may finish loading late), so try once on the first frame too.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) {},
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
     // One fixed shuffle order per page instance: the "Lahat na Larawan"
     // grid shows the photos in a mixed-up order instead of the sorted
     // source order. Built once in initState so the grid doesn't reshuffle
@@ -590,9 +594,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     // the featured stop scrolled the grid (short viewports), jump back first
     // so the row is where the hole expects it.
     final pillsContext = _filterPillsKey.currentContext;
-    final page = pillsContext == null
-        ? null
-        : Scrollable.maybeOf(pillsContext);
+    final page = pillsContext == null ? null : Scrollable.maybeOf(pillsContext);
     if (page != null && page.position.pixels > page.position.minScrollExtent) {
       page.position.jumpTo(page.position.minScrollExtent);
     }
@@ -779,7 +781,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             child: _filterPills(lang),
           ),
         ),
-        // Compact featured-memory card. Hidden while the guarded Last Day
+        // Featured-memory card. Hidden while the guarded Last Day
         // photos are being viewed.
         if (_playableImages.isNotEmpty &&
             _selectedGroup != GalleryGroup.remembrances)
@@ -846,9 +848,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
           ),
         ),
         SliverToBoxAdapter(
-          child: SizedBox(
-            height: Responsive.isDesktop(context) ? 56 : 120,
-          ),
+          child: SizedBox(height: Responsive.isDesktop(context) ? 56 : 120),
         ),
       ],
     );
@@ -857,9 +857,15 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   /// Centered bold Inter title and warm muted subtitle matching the other pages.
   Widget _header(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
+    final isWide = MediaQuery.sizeOf(context).width >= 768;
     final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 16),
+      padding: EdgeInsets.fromLTRB(
+        hPad,
+        isWide ? 24 : 16,
+        hPad,
+        isWide ? 20 : 16,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -868,9 +874,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             child: Text(
               lang.t('nav_gallery'),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 28,
+                fontSize: isWide ? 48 : 28,
                 fontWeight: FontWeight.w700,
                 height: 1.1,
                 letterSpacing: -0.4,
@@ -878,13 +884,13 @@ class _GalleryGridViewState extends State<GalleryGridView> {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: isWide ? 8 : 4),
           Text(
             lang.t('gallery_subtitle'),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Inter',
-              fontSize: 13.5,
+              fontSize: isWide ? 22 : 13.5,
               fontWeight: FontWeight.w400,
               height: 1.35,
               color: AppColors.muted,
@@ -926,19 +932,13 @@ class _PhotoCard extends StatelessWidget {
       filterQuality: FilterQuality.high,
       errorBuilder: (c, e, s) => Container(
         color: AppColors.cream,
-        child: const Icon(
-          Icons.broken_image,
-          size: 32,
-          color: AppColors.muted,
-        ),
+        child: const Icon(Icons.broken_image, size: 32, color: AppColors.muted),
       ),
     );
 
     return Semantics(
       button: true,
-      label: locked
-          ? lang.t('gallery_tap_to_reveal')
-          : lang.t(item.group.key),
+      label: locked ? lang.t('gallery_tap_to_reveal') : lang.t(item.group.key),
       child: HoverBuilder(
         builder: (context, hovered) => GestureDetector(
           onTap: onTap,

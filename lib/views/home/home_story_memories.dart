@@ -52,10 +52,7 @@ class StoryPage extends StatelessWidget {
       _ScrollReveal(
         id: 'about-card',
         index: 5,
-        child: AboutCard(
-          text: lang.t(data.aboutKey),
-          onTap: onOpenGallery,
-        ),
+        child: AboutCard(text: lang.t(data.aboutKey), onTap: onOpenGallery),
       ),
     ];
 
@@ -93,9 +90,7 @@ class StoryPage extends StatelessWidget {
           child: RepaintBoundary(
             child: SizedBox(
               height: heroHeight,
-              child: LolaHeroHeader(
-                model: HomeController.grandmother,
-              ),
+              child: LolaHeroHeader(model: HomeController.grandmother),
             ),
           ),
         ),
@@ -213,12 +208,10 @@ class AboutCard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Text(
           text,
-          // Justified on every card. The card component supplies enough
-          // width that the word gaps stay natural on phones.
-          textAlign: TextAlign.justify,
+          textAlign: TextAlign.left,
           style: AppTextStyles.homeContent.copyWith(
             color: AppColors.warmMid,
-            height: 1.8,
+            height: 1.65,
           ),
         ),
       ),
@@ -276,9 +269,9 @@ class _MemoriesSectionState extends State<MemoriesSection> {
         final photoWidth = (cardWidth * 0.38).roundToDouble();
         final textColumnWidth = cardWidth - photoWidth - 32;
 
-        final textScaler = MediaQuery.textScalerOf(context).clamp(
-          maxScaleFactor: 1.4,
-        );
+        final textScaler = MediaQuery.textScalerOf(
+          context,
+        ).clamp(maxScaleFactor: 1.4);
 
         double maxContentHeight = 0;
         for (final memory in memories) {
@@ -375,8 +368,7 @@ class _TitleAccent extends StatelessWidget {
   final bool mirrored;
   const _TitleAccent({this.mirrored = false});
 
-  static const _assetPath =
-      'assets/images/editing_images/Flower_design.png';
+  static const _assetPath = 'assets/images/editing_images/Flower_design.png';
 
   /// Trimmed artwork ratio (3908x958).
   static const double _aspectRatio = 3908 / 958;
@@ -396,21 +388,14 @@ class _TitleAccent extends StatelessWidget {
     );
 
     if (mirrored) {
-      image = Transform.flip(
-        flipX: true,
-        child: image,
-      );
+      image = Transform.flip(flipX: true, child: image);
     }
 
     return Opacity(
       opacity: 0.9,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: image,
-        ),
+        child: SizedBox(width: width, height: height, child: image),
       ),
     );
   }
@@ -485,10 +470,7 @@ class MemoryCard extends StatelessWidget {
     if (textWidth <= 0) return 0;
 
     final titlePainter = TextPainter(
-      text: TextSpan(
-        text: title,
-        style: AppTextStyles.memoryCardTitle,
-      ),
+      text: TextSpan(text: title, style: AppTextStyles.memoryCardTitle),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
@@ -510,7 +492,13 @@ class MemoryCard extends StatelessWidget {
     )..layout(maxWidth: textWidth);
 
     final bodyHeight = bodyPainter.size.height + 18.0;
-    return _TitleAccent.height + 6 + titlePainter.size.height + 6 + 3 + 10 + bodyHeight;
+    return _TitleAccent.height +
+        6 +
+        titlePainter.size.height +
+        6 +
+        3 +
+        10 +
+        bodyHeight;
   }
 
   @override
@@ -525,167 +513,160 @@ class MemoryCard extends StatelessWidget {
     return RepaintBoundary(
       child: LayoutBuilder(
         builder: (context, constraints) {
-        final cardWidth = constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width - 40;
-        final effectivePhotoWidth =
-            photoWidth ?? (cardWidth * 0.38).roundToDouble();
-        final textColumnWidth = cardWidth - effectivePhotoWidth - 32;
+          final cardWidth = constraints.hasBoundedWidth
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width - 40;
+          final effectivePhotoWidth =
+              photoWidth ?? (cardWidth * 0.38).roundToDouble();
+          final textColumnWidth = cardWidth - effectivePhotoWidth - 32;
 
-        final textScaler = MediaQuery.textScalerOf(context).clamp(
-          maxScaleFactor: 1.4,
-        );
+          final textScaler = MediaQuery.textScalerOf(
+            context,
+          ).clamp(maxScaleFactor: 1.4);
 
-        final double effectiveCardHeight;
-        if (cardHeight != null) {
-          effectiveCardHeight = cardHeight!;
-        } else {
-          final contentH = measureContentHeight(
-            title: lang.t(memory.titleKey),
-            body: lang.t(memory.bodyKey),
-            textWidth: textColumnWidth,
-            textScaler: textScaler,
-          );
-          effectiveCardHeight = math.max(
-            276.0,
-            (contentH + 56.0).ceilToDouble(),
-          );
-        }
+          final double effectiveCardHeight;
+          if (cardHeight != null) {
+            effectiveCardHeight = cardHeight!;
+          } else {
+            final contentH = measureContentHeight(
+              title: lang.t(memory.titleKey),
+              body: lang.t(memory.bodyKey),
+              textWidth: textColumnWidth,
+              textScaler: textScaler,
+            );
+            effectiveCardHeight = math.max(
+              276.0,
+              (contentH + 56.0).ceilToDouble(),
+            );
+          }
 
-        // The photo is the card's only tap target — it opens a full-screen
-        // preview. The rest of the card (title, body) is static text; the
-        // gallery is reached from the section header instead. The expand
-        // badge overlaid on the photo tells visitors it is tappable.
-        final photo = Semantics(
-          button: true,
-          label: lang.t('memory_photo_hint'),
-          child: _Pressable(
-            borderRadius: photoRadius,
-            onTap: () => _openMemoryPhotoPreview(
-              context,
-              memory: memory,
+          // The photo is the card's only tap target — it opens a full-screen
+          // preview. The rest of the card (title, body) is static text; the
+          // gallery is reached from the section header instead. The expand
+          // badge overlaid on the photo tells visitors it is tappable.
+          final photo = Semantics(
+            button: true,
+            label: lang.t('memory_photo_hint'),
+            child: _Pressable(
+              borderRadius: photoRadius,
+              onTap: () => _openMemoryPhotoPreview(context, memory: memory),
+              child: Stack(
+                // The slot is sized tightly by its Positioned parent in the card,
+                // so expand forces the photo to fill the card's full height.
+                fit: StackFit.expand,
+                children: [
+                  _MemoryPhoto(
+                    assetPath: memory.image,
+                    width: effectivePhotoWidth,
+                    height: effectiveCardHeight,
+                    borderRadius: photoRadius,
+                  ),
+                  Positioned(
+                    bottom: 8,
+                    left: photoOnLeft ? 8 : null,
+                    right: photoOnLeft ? null : 8,
+                    child: const IgnorePointer(child: _ExpandBadge()),
+                  ),
+                ],
+              ),
             ),
-            child: Stack(
-              // The slot is sized tightly by its Positioned parent in the card,
-              // so expand forces the photo to fill the card's full height.
-              fit: StackFit.expand,
+          );
+
+          final content = MediaQuery.withClampedTextScaling(
+            // Elderly visitors run large accessibility font sizes; cap the
+            // on-card text so it still grows with the OS setting but stays
+            // readable instead of ballooning the card unpredictably.
+            maxScaleFactor: 1.4,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              // Stretch so the title's TextAlign.center centres across the
+              // whole column (an intrinsically sized Text would sit at the
+              // start even with textAlign.center).
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _MemoryPhoto(
-                  assetPath: memory.image,
-                  width: effectivePhotoWidth,
-                  height: effectiveCardHeight,
-                  borderRadius: photoRadius,
+                // Centered botanical spray above the title.
+                Center(
+                  child: IgnorePointer(
+                    child: _TitleAccent(mirrored: !photoOnLeft),
+                  ),
                 ),
-                Positioned(
-                  bottom: 8,
-                  left: photoOnLeft ? 8 : null,
-                  right: photoOnLeft ? null : 8,
-                  child: const IgnorePointer(
-                    child: _ExpandBadge(),
+                const SizedBox(height: 6),
+                // Carved serif heading: dark, centred.
+                Text(
+                  lang.t(memory.titleKey),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.memoryCardTitle,
+                ),
+                const SizedBox(height: 6),
+                // Short gold rule beneath the title (~6px above, ~10px below).
+                Center(
+                  child: Container(
+                    key: const ValueKey('memory-title-rule'),
+                    width: 34,
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: AppColors.gold.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(1.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                // Body text at 12sp with 1.5 line height.
+                BalancedJustifyText(
+                  lang.t(memory.bodyKey),
+                  textAlign: TextAlign.left,
+                  style: AppTextStyles.homeContent.copyWith(
+                    color: AppColors.muted,
+                    fontSize: 12,
+                    height: 1.5,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ],
             ),
-          ),
-        );
+          );
 
-        final content = MediaQuery.withClampedTextScaling(
-          // Elderly visitors run large accessibility font sizes; cap the
-          // on-card text so it still grows with the OS setting but stays
-          // readable instead of ballooning the card unpredictably.
-          maxScaleFactor: 1.4,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            // Stretch so the title's TextAlign.center centres across the
-            // whole column (an intrinsically sized Text would sit at the
-            // start even with textAlign.center).
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Centered botanical spray above the title.
-              Center(
-                child: IgnorePointer(
-                  child: _TitleAccent(mirrored: !photoOnLeft),
+          return Container(
+            height: effectiveCardHeight,
+            decoration: BoxDecoration(
+              color: AppColors.paper,
+              borderRadius: BorderRadius.circular(_radius),
+              border: Border.all(
+                color: AppColors.rose.withValues(alpha: 0.14),
+                width: 0.7,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.05),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
                 ),
-              ),
-              const SizedBox(height: 6),
-              // Carved serif heading: dark, centred.
-              Text(
-                lang.t(memory.titleKey),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.memoryCardTitle,
-              ),
-              const SizedBox(height: 6),
-              // Short gold rule beneath the title (~6px above, ~10px below).
-              Center(
-                child: Container(
-                  key: const ValueKey('memory-title-rule'),
-                  width: 34,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: AppColors.gold.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(1.5),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              // Body text at 12sp with 1.5 line height.
-              BalancedJustifyText(
-                lang.t(memory.bodyKey),
-                textAlign: TextAlign.left,
-                style: AppTextStyles.homeContent.copyWith(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                  height: 1.5,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        );
-
-        return Container(
-          height: effectiveCardHeight,
-          decoration: BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.circular(_radius),
-            border: Border.all(
-              color: AppColors.rose.withValues(alpha: 0.14),
-              width: 0.7,
+              ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.05),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            children: [
-              // Pinned to both vertical edges so the photo fills the entire card height.
-              Positioned(
-                top: 0,
-                bottom: 0,
-                left: photoOnLeft ? 0 : null,
-                right: photoOnLeft ? null : 0,
-                width: effectivePhotoWidth,
-                child: photo,
-              ),
-              // Vertically centered text column.
-              Positioned(
-                top: 0,
-                bottom: 0,
-                left: photoOnLeft ? (effectivePhotoWidth + 16) : 16,
-                right: photoOnLeft ? 16 : (effectivePhotoWidth + 16),
-                child: Center(
-                  child: content,
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                // Pinned to both vertical edges so the photo fills the entire card height.
+                Positioned(
+                  top: 0,
+                  bottom: 0,
+                  left: photoOnLeft ? 0 : null,
+                  right: photoOnLeft ? null : 0,
+                  width: effectivePhotoWidth,
+                  child: photo,
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+                // Vertically centered text column.
+                Positioned(
+                  top: 0,
+                  bottom: 0,
+                  left: photoOnLeft ? (effectivePhotoWidth + 16) : 16,
+                  right: photoOnLeft ? 16 : (effectivePhotoWidth + 16),
+                  child: Center(child: content),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -906,10 +887,7 @@ class QuoteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.border,
-          width: 1.0,
-        ),
+        border: Border.all(color: AppColors.border, width: 1.0),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.07),
@@ -1028,8 +1006,6 @@ class TimelineWidget extends StatelessWidget {
                     children: [
                       Text(
                         lang.t(e.titleKey),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.homeContent.copyWith(
                           color: AppColors.textDark,
                         ),

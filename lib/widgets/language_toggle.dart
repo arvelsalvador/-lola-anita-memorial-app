@@ -30,6 +30,9 @@ class LanguageToggle extends StatelessWidget {
         child: Tooltip(
           message: '${lang.t('settings_language')} ($code)',
           child: Material(
+            elevation: 3,
+            shadowColor: AppColors.warmDark.withValues(alpha: 0.12),
+            surfaceTintColor: Colors.transparent,
             color: _buttonFill.withValues(alpha: 0.86),
             shape: const CircleBorder(
               side: BorderSide(color: AppColors.border, width: 1.0),
@@ -114,37 +117,37 @@ class _LanguageSheet extends StatelessWidget {
                   ),
               ],
             ),
-          const SizedBox(height: 16),
-          _LangOption(
-            flag: 'PH',
-            label: 'Tagalog',
-            selected: lang.isTagalog,
-            onTap: () {
-              lang.setLanguage(AppLanguage.tagalog);
-              Navigator.pop(context);
-            },
-          ),
-          const SizedBox(height: 8),
-          _LangOption(
-            flag: 'BC',
-            label: 'Bicol',
-            selected: lang.isBicol,
-            onTap: () {
-              lang.setLanguage(AppLanguage.bicol);
-              Navigator.pop(context);
-            },
-          ),
-          const SizedBox(height: 8),
-          _LangOption(
-            flag: 'UK',
-            label: 'English',
-            selected: lang.isEnglish,
-            onTap: () {
-              lang.setLanguage(AppLanguage.english);
-              Navigator.pop(context);
-            },
-          ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+            _LangOption(
+              flag: 'PH',
+              label: 'Tagalog',
+              selected: lang.isTagalog,
+              onTap: () {
+                lang.setLanguage(AppLanguage.tagalog);
+                Navigator.pop(context);
+              },
+            ),
+            const SizedBox(height: 8),
+            _LangOption(
+              flag: 'BC',
+              label: 'Bicol',
+              selected: lang.isBicol,
+              onTap: () {
+                lang.setLanguage(AppLanguage.bicol);
+                Navigator.pop(context);
+              },
+            ),
+            const SizedBox(height: 8),
+            _LangOption(
+              flag: 'UK',
+              label: 'English',
+              selected: lang.isEnglish,
+              onTap: () {
+                lang.setLanguage(AppLanguage.english);
+                Navigator.pop(context);
+              },
+            ),
+            const SizedBox(height: 16),
           ],
         ),
       ),

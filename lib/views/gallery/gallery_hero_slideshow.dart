@@ -109,11 +109,16 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
   Widget _heroCard(LanguageProvider lang) {
     if (widget.images.isEmpty) return const SizedBox.shrink();
     final item = widget.images[_heroIndex % widget.images.length];
-    final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 18.0;
+    final isWide = MediaQuery.sizeOf(context).width >= 768;
+    final hPad = isWide ? 28.0 : 18.0;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 4),
+      padding: EdgeInsets.fromLTRB(
+        hPad,
+        isWide ? 18 : 10,
+        hPad,
+        isWide ? 10 : 4,
+      ),
       child: Semantics(
         button: true,
         label: lang.t('gallery_highlights'),
@@ -123,7 +128,7 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
             builder: (context, hovered) => PressableScale(
               child: Material(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(28),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
                   mouseCursor: SystemMouseCursors.click,
@@ -143,74 +148,65 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                     duration: AppMotion.fast,
                     curve: AppMotion.easeOut,
                     padding: EdgeInsets.symmetric(
-                      horizontal: isDesktop ? 22 : 18,
-                      vertical: isDesktop ? 18 : 16,
+                      horizontal: isWide ? 26 : 18,
+                      vertical: isWide ? 24 : 16,
                     ),
-                  decoration: BoxDecoration(
-                    color: AppColors.paper,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: hovered
-                          ? AppColors.gold.withValues(alpha: 0.7)
-                          : AppColors.sandBorder,
-                      width: hovered ? 1.2 : 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.warmDark.withValues(
-                          alpha: hovered ? 0.10 : 0.04,
-                        ),
-                        blurRadius: hovered ? 16 : 8,
-                        offset: const Offset(0, 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.paper,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: hovered
+                            ? AppColors.gold.withValues(alpha: 0.7)
+                            : AppColors.sandBorder,
+                        width: hovered ? 1.2 : 1,
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      _heroPhotoStack(item),
-                      SizedBox(width: isDesktop ? 20 : 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              lang.t('gallery_highlights_title'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: isDesktop ? 18 : 16.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.sage,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            if (isDesktop)
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.warmDark.withValues(
+                            alpha: hovered ? 0.10 : 0.04,
+                          ),
+                          blurRadius: hovered ? 16 : 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        _heroPhotoStack(item),
+                        SizedBox(width: isWide ? 28 : 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                               Text(
-                                '${widget.images.length} ${lang.t('gallery_photos')}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.muted,
+                                lang.t('gallery_highlights_title'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: isWide ? 28 : 16.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.sage,
                                 ),
-                              )
-                            else
+                              ),
+                              const SizedBox(height: 6),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.play_circle_outline_rounded,
-                                    size: 16,
+                                    size: isWide ? 26 : 16,
                                     color: AppColors.muted,
                                   ),
-                                  const SizedBox(width: 6),
+                                  SizedBox(width: isWide ? 10 : 6),
                                   Flexible(
                                     child: Text(
                                       lang.t('gallery_tap_to_play'),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 13.5,
+                                      style: TextStyle(
+                                        fontSize: isWide ? 20 : 13.5,
                                         fontWeight: FontWeight.w500,
                                         color: AppColors.muted,
                                       ),
@@ -218,58 +214,27 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                                   ),
                                 ],
                               ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      if (isDesktop)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.sage,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.play_arrow_rounded,
-                                color: AppColors.paper,
-                                size: 17,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                lang.t('gallery_tap_to_play'),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.paper,
-                                ),
-                              ),
                             ],
                           ),
-                        )
-                      else
+                        ),
+                        SizedBox(width: isWide ? 18 : 10),
                         Container(
-                          width: 42,
-                          height: 42,
+                          width: isWide ? 68 : 42,
+                          height: isWide ? 68 : 42,
                           decoration: const BoxDecoration(
                             color: AppColors.sage,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.paper,
-                            size: 24,
+                            size: isWide ? 38 : 24,
                           ),
                         ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
               ),
             ),
           ),
@@ -283,32 +248,33 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
   /// _heroIndex photo with a play badge; the two behind it peek out from
   /// the corner, rotated slightly, so the stack reads as "there's more."
   Widget _heroPhotoStack(GalleryImageItem frontItem) {
+    final scale = MediaQuery.sizeOf(context).width >= 768 ? 1.8 : 1.0;
     final count = widget.images.length;
     final backItem = count > 2 ? widget.images[(_heroIndex + 2) % count] : null;
     final midItem = count > 1 ? widget.images[(_heroIndex + 1) % count] : null;
 
     return SizedBox(
-      width: 118,
-      height: 96,
+      width: 118 * scale,
+      height: 96 * scale,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           if (backItem != null)
             Positioned(
               left: 0,
-              top: 15,
+              top: 15 * scale,
               child: Transform.rotate(
                 angle: -0.20,
-                child: _stackPhoto(backItem, size: 70, opacity: 0.55),
+                child: _stackPhoto(backItem, size: 70 * scale, opacity: 0.55),
               ),
             ),
           if (midItem != null)
             Positioned(
-              left: 14,
-              top: 6,
+              left: 14 * scale,
+              top: 6 * scale,
               child: Transform.rotate(
                 angle: -0.09,
-                child: _stackPhoto(midItem, size: 80, opacity: 0.8),
+                child: _stackPhoto(midItem, size: 80 * scale, opacity: 0.8),
               ),
             ),
           Positioned(
@@ -321,7 +287,7 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
               child: _stackPhoto(
                 frontItem,
                 key: ValueKey(_heroIndex),
-                size: 94,
+                size: 94 * scale,
               ),
             ),
           ),

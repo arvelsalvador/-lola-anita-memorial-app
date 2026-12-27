@@ -356,7 +356,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                               ),
                             ),
 
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
 
                             // ── ── [ SA MAHAL ♥ NA ALAALA ] ── ──────────────
                             AnimatedBuilder(
@@ -373,15 +373,15 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Container(
-                                          width: 42 * t,
+                                          width: 46 * t,
                                           height: 0.9,
                                           color: AppColors.warmBorder,
                                         ),
-                                        const SizedBox(width: 8),
+                                        const SizedBox(width: 9),
                                         child!,
-                                        const SizedBox(width: 8),
+                                        const SizedBox(width: 9),
                                         Container(
-                                          width: 42 * t,
+                                          width: 46 * t,
                                           height: 0.9,
                                           color: AppColors.warmBorder,
                                         ),
@@ -406,7 +406,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                                       header.left,
                                       style: const TextStyle(
                                         fontFamily: 'Inter',
-                                        fontSize: 11.5,
+                                        fontSize: 12.5,
                                         fontWeight: FontWeight.w500,
                                         letterSpacing: 1.8,
                                         color: AppColors.linen,
@@ -426,7 +426,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                                       header.right,
                                       style: const TextStyle(
                                         fontFamily: 'Inter',
-                                        fontSize: 11.5,
+                                        fontSize: 12.5,
                                         fontWeight: FontWeight.w500,
                                         letterSpacing: 1.8,
                                         color: AppColors.linen,
@@ -437,7 +437,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                               ),
                             ),
 
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
 
                             // ── 2-line serif name ───────────────────────────
                             _fadeRise(
@@ -454,7 +454,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                                       style: const TextStyle(
                                         fontFamily: 'PlayfairDisplay',
                                         fontFamilyFallback: _serifFallback,
-                                        fontSize: 48,
+                                        fontSize: 54,
                                         fontWeight: FontWeight.w700,
                                         height: 1.02,
                                         letterSpacing: -0.2,
@@ -462,14 +462,14 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                                       ),
                                     ),
                                     if (name.line2.isNotEmpty) ...[
-                                      const SizedBox(height: 2),
+                                      const SizedBox(height: 3),
                                       Text(
                                         name.line2,
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
                                           fontFamily: 'PlayfairDisplay',
                                           fontFamilyFallback: _serifFallback,
-                                          fontSize: 33,
+                                          fontSize: 37,
                                           fontWeight: FontWeight.w400,
                                           height: 1.12,
                                           color: AppColors.warmMid,
@@ -481,7 +481,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                               ),
                             ),
 
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 16),
 
                             // ── Outlined years pill (1940 – 2025) ──────────
                             _fadeRise(
@@ -511,7 +511,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                                     '${model.birthYear}  \u2013  ${model.passingYear}',
                                     style: const TextStyle(
                                       fontFamily: 'Inter',
-                                      fontSize: 16.5,
+                                      fontSize: 19,
                                       fontWeight: FontWeight.w600,
                                       letterSpacing: 1.3,
                                       color: AppColors.warmDark,
@@ -521,7 +521,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                               ),
                             ),
 
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 16),
 
                             // ── Italic serif tagline quote ──────────────────
                             _fadeRise(
@@ -540,7 +540,7 @@ class _SplashArchedHeroState extends State<_SplashArchedHero>
                                     fontFamily: 'PlayfairDisplay',
                                     fontFamilyFallback: _serifFallback,
                                     fontStyle: FontStyle.italic,
-                                    fontSize: 17.5,
+                                    fontSize: 20,
                                     fontWeight: FontWeight.w400,
                                     height: 1.38,
                                     color: AppColors.warmDark,
@@ -582,8 +582,8 @@ class _SplashArchedPortraitWithLilies extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 294,
-      height: 194,
+      width: 334,
+      height: 220,
       child: FittedBox(
         fit: BoxFit.contain,
         child: SizedBox(
