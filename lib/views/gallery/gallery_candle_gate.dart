@@ -4,22 +4,19 @@ part of 'gallery_page.dart';
 /// photos.
 ///
 /// Styled in the unified warm-parchment & botanical-sage editorial voice:
-/// subtle tone-on-tone silk waves, corner white-lily sprays, top back button +
-/// `SA PAG-ALAALA` heart header, lily-framed portrait medallion, italic serif
-/// remembrance message, pillar candle flanked by white lilies with a curved
-/// `"Pindutin po"` sage pill, outlined photo-count pill, and a bottom heart
-/// divider. Tapping anywhere lights the flame and opens the photos.
+/// subtle tone-on-tone silk waves, corner white-lily sprays, top back button,
+/// italic serif remembrance message, pillar candle flanked by white lilies
+/// with a curved `"Pindutin po"` sage pill, and a bottom heart divider.
+/// Tapping anywhere
+/// lights the flame and opens the photos.
 class CandleGate extends StatefulWidget {
-  final int photoCount;
-
-  const CandleGate({super.key, required this.photoCount});
+  const CandleGate({super.key});
 
   @override
   State<CandleGate> createState() => _CandleGateState();
 }
 
 class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
-  static const _portraitAsset = AppAssets.nanayPortrait;
   static const _serifFallback = ['Times New Roman', 'serif'];
 
   static const double _handPhaseOffset = 0.71;
@@ -84,8 +81,6 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
           backgroundColor: AppColors.cream,
           body: Semantics(
             button: true,
-            label: lang.t('remembrance_gate_label'),
-            hint: lang.t('remembrance_gate_subtitle'),
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -157,25 +152,7 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
                                           children: [
-                                            // ── Top header: SA PAG-ALAALA ─
-                                            StaggerEntrance(
-                                              controller: _entrance,
-                                              begin: 0.0,
-                                              end: 0.35,
-                                              offset: const Offset(0, -6),
-                                              child: _topHeader(lang),
-                                            ),
-
-                                            const SizedBox(height: 12),
-
-                                            // ── Portrait medallion flanked by lilies ─
-                                            const _PortraitMedallion(
-                                              asset: _portraitAsset,
-                                            ),
-
-                                            const SizedBox(height: 14),
-
-                                            // ── Italic serif headline & subtitle ─────
+                                            // ── Italic serif headline ─────
                                             StaggerEntrance(
                                               controller: _entrance,
                                               begin: 0.25,
@@ -207,43 +184,6 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
                                               ),
                                             ),
 
-                                            const SizedBox(height: 8),
-
-                                            StaggerEntrance(
-                                              controller: _entrance,
-                                              begin: 0.38,
-                                              end: 0.72,
-                                              offset: const Offset(0, 8),
-                                              child: AnimatedSwitcher(
-                                                duration: const Duration(
-                                                  milliseconds: 420,
-                                                ),
-                                                child: Text(
-                                                  _lit
-                                                      ? lang.t(
-                                                          'remembrance_gate_lit',
-                                                        )
-                                                      : lang.t(
-                                                          'remembrance_gate_subtitle',
-                                                        ),
-                                                  key: ValueKey(_lit),
-                                                  textAlign: TextAlign.center,
-                                                  style: TextStyle(
-                                                    fontFamily:
-                                                        'PlayfairDisplay',
-                                                    fontFamilyFallback:
-                                                        _serifFallback,
-                                                    fontStyle: FontStyle.italic,
-                                                    fontSize: 14.5,
-                                                    height: 1.38,
-                                                    color: _lit
-                                                        ? AppColors.sage
-                                                        : AppColors.textDark,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-
                                             const SizedBox(height: 12),
 
                                             // ── Candle + lilies + "Pindutin po" pill ─
@@ -258,7 +198,7 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
 
                                             const SizedBox(height: 18),
 
-                                            // ── Photo-count pill + hint + heart rule ─
+                                            // ── Hint + heart rule ─
                                             StaggerEntrance(
                                               controller: _entrance,
                                               begin: 0.55,
@@ -267,8 +207,6 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  _photoCountPill(lang),
-                                                  const SizedBox(height: 14),
                                                   AnimatedSwitcher(
                                                     duration: const Duration(
                                                       milliseconds: 350,
@@ -366,56 +304,6 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _topHeader(LanguageProvider lang) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Container(
-            height: 0.9,
-            color: AppColors.warmBorder.withValues(alpha: 0.7),
-          ),
-        ),
-        const SizedBox(width: 10),
-        const Icon(
-          Icons.favorite_rounded,
-          size: 11,
-          color: AppColors.sage,
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          flex: 0,
-          child: Text(
-            lang.t('remembrance_gate_label').toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'PlayfairDisplay',
-              fontFamilyFallback: _serifFallback,
-              fontSize: 12,
-              letterSpacing: 2.6,
-              fontWeight: FontWeight.w600,
-              color: AppColors.sage,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        const Icon(
-          Icons.favorite_rounded,
-          size: 11,
-          color: AppColors.sage,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Container(
-            height: 0.9,
-            color: AppColors.warmBorder.withValues(alpha: 0.7),
-          ),
-        ),
-      ],
     );
   }
 
@@ -543,46 +431,6 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
     );
   }
 
-  Widget _photoCountPill(LanguageProvider lang) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-      decoration: BoxDecoration(
-        color: AppColors.parchment.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: AppColors.warmBorder.withValues(alpha: 0.75),
-          width: 1.0,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.groups_rounded,
-            size: 21,
-            color: AppColors.sage,
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              '${widget.photoCount} ${lang.t('gallery_photos')}'
-              '${lang.t('remembrance_gate_held')}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.warmDark,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _bottomHeartDivider() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -605,94 +453,6 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
           color: AppColors.warmDark.withValues(alpha: 0.45),
         ),
       ],
-    );
-  }
-}
-
-/// Double-rimmed circular portrait medallion of Nanay flanked symmetrically on
-/// the lower-left and lower-right by painted white lilies & olive sprigs.
-class _PortraitMedallion extends StatelessWidget {
-  final String asset;
-
-  const _PortraitMedallion({required this.asset});
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: SizedBox(
-        width: 244,
-        height: 146,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 138,
-              height: 138,
-              padding: const EdgeInsets.all(4.5),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.parchment.withValues(alpha: 0.7),
-                border: Border.all(
-                  color: AppColors.warmBorder.withValues(alpha: 0.78),
-                  width: 1.1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.warmDark.withValues(alpha: 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(2.5),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.parchment,
-                  border: Border.all(
-                    color: AppColors.gold.withValues(alpha: 0.85),
-                    width: 1.4,
-                  ),
-                ),
-                child: ClipOval(
-                  child: Image.asset(
-                    asset,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.high,
-                    cacheHeight: ImageDecode.height(256, context),
-                    errorBuilder: (c, e, s) => Container(
-                      color: AppColors.cream,
-                      child: const Icon(
-                        Icons.person_outline_rounded,
-                        size: 32,
-                        color: AppColors.muted,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // Symmetrical small white lilies + rising olive sprigs hugging the
-            // lower left & right sides of the portrait medallion.
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 92,
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _SymmetricalLiliesClusterPainter(
-                    lilyRadius: 20,
-                    spreadFactor: 0.29,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -760,8 +520,8 @@ class _GateParchmentBackdropPainter extends CustomPainter {
       false;
 }
 
-/// Symmetrical left/right white lily & olive-sprig clusters used around both
-/// the portrait medallion and the candle base.
+/// Symmetrical left/right white lily & olive-sprig clusters used around the
+/// candle base.
 class _SymmetricalLiliesClusterPainter extends CustomPainter {
   final double lilyRadius;
   final double spreadFactor;

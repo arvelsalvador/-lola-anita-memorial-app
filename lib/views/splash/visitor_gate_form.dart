@@ -8,6 +8,7 @@ import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
 import 'package:nita/views/condolences/candle_section.dart';
 import 'package:nita/widgets/ornament_divider.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 
 /// Required visitor gate shown over the splash: name + full address.
 ///
@@ -222,9 +223,11 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
             ),
           ],
           const SizedBox(height: 18),
-          SizedBox(
-            height: 52,
-            child: ElevatedButton(
+          PressableScale(
+            enabled: isValid && !_sending,
+            child: SizedBox(
+              height: 52,
+              child: ElevatedButton(
               onPressed: (isValid && !_sending) ? _submit : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warmDeep,
@@ -252,6 +255,7 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
                         ),
                       ],
                     ),
+            ),
             ),
           ),
           const SizedBox(height: 14),

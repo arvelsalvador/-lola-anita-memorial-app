@@ -76,10 +76,10 @@ class StoryPage extends StatelessWidget {
     final screenSize = MediaQuery.sizeOf(context);
     final heroHeight = isDesktop
         ? math.min(
-            (screenSize.height * 0.58).clamp(450.0, 540.0),
+            (screenSize.height * 0.68).clamp(500.0, 590.0),
             math.max(0.0, screenSize.height - _heroReservedExtent),
           )
-        : (screenSize.width * 0.98).clamp(350.0, 440.0);
+        : (screenSize.width * 1.24).clamp(470.0, 560.0);
 
     return CustomScrollView(
       controller: controller,
@@ -796,14 +796,10 @@ void _openMemoryPhotoPreview(
   required MemoryItem memory,
 }) {
   Navigator.of(context).push(
-    PageRouteBuilder(
-      opaque: false,
+    overlayRoute(
+      _MemoryPhotoPreview(memory: memory),
       barrierColor: AppColors.viewerBackground.withValues(alpha: 0.88),
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
-      pageBuilder: (context, animation, secondaryAnimation) {
-        return _MemoryPhotoPreview(memory: memory);
-      },
+      barrierDismissible: true,
     ),
   );
 }

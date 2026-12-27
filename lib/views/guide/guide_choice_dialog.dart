@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/guide_art_precache.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/views/guide/guide_content.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 
 /// Shows the guide-choice popup as a modal dialog with a dark scrim,
 /// cream ornamental card, waving mascot on the left, left-aligned title & body,
@@ -16,7 +18,8 @@ Future<bool> showGuideChoiceDialog(BuildContext context) async {
     barrierDismissible: false,
     barrierColor: AppColors.viewerBackground.withValues(alpha: 0.60),
     barrierLabel: 'Guide choice',
-    transitionDuration: Duration.zero,
+    transitionDuration: AppMotion.modalEnter,
+    transitionBuilder: AppMotion.modalTransitionBuilder,
     pageBuilder: (context, anim1, anim2) => const _GuideChoiceDialogWidget(),
   );
 
@@ -169,10 +172,11 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                 SizedBox(height: isCompact ? 14 : 18),
 
                                 // Primary pill button with arrow
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: isCompact ? 42 : 46,
-                                  child: ElevatedButton(
+                                PressableScale(
+                                  child: SizedBox(
+                                    width: double.infinity,
+                                    height: isCompact ? 42 : 46,
+                                    child: ElevatedButton(
                                     onPressed: () => _close(true),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppColors.sage,
@@ -210,6 +214,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                         ),
                                       ],
                                     ),
+                                  ),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -250,26 +255,28 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                     Positioned(
                       top: 12,
                       right: 12,
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () => _close(false),
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: AppColors.cream,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.stoneBorder,
-                                width: 0.8,
+                      child: PressableScale(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => _close(false),
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: AppColors.cream,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.stoneBorder,
+                                  width: 0.8,
+                                ),
                               ),
-                            ),
-                            child: const Icon(
-                              Icons.close_rounded,
-                              size: 16,
-                              color: AppColors.warmDeep,
+                              child: const Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: AppColors.warmDeep,
+                              ),
                             ),
                           ),
                         ),

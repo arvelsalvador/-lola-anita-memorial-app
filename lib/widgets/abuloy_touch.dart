@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/ui/responsive.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/views/condolences/donation_section.dart';
 import 'package:nita/widgets/ornamental_card.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 
 /// Floating assistive touch for Abuloy: one quiet entry point visible on
 /// every main tab. Tapping opens the donation dialog, so the gift stays
@@ -165,22 +167,27 @@ class AbuloyTouchVisual extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lift = dragging ? 1.0 : 0.0;
-    return HoverBuilder(
-      enabled: onTap != null,
-      builder: (context, hovered) => Material(
-        color: Colors.transparent,
-        shape: const CircleBorder(),
-        elevation: 0,
-        child: SizedBox(
-          width: AbuloyTouch.size,
-          height: AbuloyTouch.size,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Outer cream ring with subtle static shadow
-              Container(
-                width: AbuloyTouch.buttonSize,
-                height: AbuloyTouch.buttonSize,
+    return PressableScale(
+      enabled: onTap != null && !dragging,
+      pressedScale: 0.94,
+      child: HoverBuilder(
+        enabled: onTap != null,
+        builder: (context, hovered) => Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          elevation: 0,
+          child: SizedBox(
+            width: AbuloyTouch.size,
+            height: AbuloyTouch.size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Outer cream ring with smooth hover/drag elevation
+                AnimatedContainer(
+                  duration: AppMotion.fast,
+                  curve: AppMotion.easeOut,
+                  width: AbuloyTouch.buttonSize,
+                  height: AbuloyTouch.buttonSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.paper.withValues(alpha: 0.95),
@@ -253,6 +260,7 @@ class AbuloyTouchVisual extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -294,7 +302,8 @@ Future<void> showAbuloyDialog(BuildContext context) {
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: AppColors.viewerBackground.withValues(alpha: 0.54),
-    transitionDuration: Duration.zero,
+    transitionDuration: AppMotion.modalEnter,
+    transitionBuilder: AppMotion.modalTransitionBuilder,
     pageBuilder: (dialogContext, _, _) {
       final lang = dialogContext.watch<LanguageProvider>();
       return Dialog(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/utils/motion.dart';
 
 /// Single shared Material theme for the entire memorial app.
 ///
@@ -111,6 +112,8 @@ class AppTheme {
       thickness: const WidgetStatePropertyAll<double>(6.0),
     ),
     tooltipTheme: TooltipThemeData(
+      waitDuration: const Duration(milliseconds: 350),
+      showDuration: const Duration(milliseconds: 1800),
       decoration: BoxDecoration(
         color: AppColors.charcoal.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(8),
@@ -127,19 +130,25 @@ class AppTheme {
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: _NoTransitionsBuilder(),
-        TargetPlatform.iOS: _NoTransitionsBuilder(),
-        TargetPlatform.linux: _NoTransitionsBuilder(),
-        TargetPlatform.macOS: _NoTransitionsBuilder(),
-        TargetPlatform.windows: _NoTransitionsBuilder(),
-        TargetPlatform.fuchsia: _NoTransitionsBuilder(),
+        TargetPlatform.android: _EmilPageTransitionsBuilder(),
+        TargetPlatform.iOS: _EmilPageTransitionsBuilder(),
+        TargetPlatform.linux: _EmilPageTransitionsBuilder(),
+        TargetPlatform.macOS: _EmilPageTransitionsBuilder(),
+        TargetPlatform.windows: _EmilPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: _EmilPageTransitionsBuilder(),
       },
     ),
   );
 }
 
-class _NoTransitionsBuilder extends PageTransitionsBuilder {
-  const _NoTransitionsBuilder();
+class _EmilPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _EmilPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => AppMotion.pageEnter;
+
+  @override
+  Duration get reverseTransitionDuration => AppMotion.pageExit;
 
   @override
   Widget buildTransitions<T>(
@@ -149,6 +158,11 @@ class _NoTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    return child;
+    return AppMotion.pageTransitionBuilder(
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
   }
 }

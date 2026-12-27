@@ -10,6 +10,7 @@ import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/models/forum_post_model.dart';
 import 'package:nita/views/condolences/forum/create_post_dialog.dart';
 import 'package:nita/views/condolences/forum/forum_post_card.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 
 /// The community messages & stories board connected directly to the database.
@@ -593,9 +594,10 @@ class _ForumHeader extends StatelessWidget {
         const SizedBox(height: 12),
         KeyedSubtree(
           key: buttonKey,
-          child: SizedBox(
-          height: 52,
-          child: OutlinedButton(
+          child: PressableScale(
+            child: SizedBox(
+              height: 52,
+              child: OutlinedButton(
             onPressed: () {
               HapticFeedback.lightImpact().catchError((_) {});
               onShareTap();
@@ -628,6 +630,7 @@ class _ForumHeader extends StatelessWidget {
                 ),
               ],
             ),
+          ),
           ),
         ),
         ),

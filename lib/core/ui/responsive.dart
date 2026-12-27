@@ -2,6 +2,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/utils/motion.dart';
 
 /// Shared responsive breakpoints, spacing helpers, and adaptive modal helper
 /// so the memorial scales cleanly across phones, tablets, and desktop web
@@ -72,7 +73,8 @@ class Responsive {
         barrierDismissible: true,
         barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: AppColors.viewerBackground.withValues(alpha: 0.54),
-        transitionDuration: Duration.zero,
+        transitionDuration: AppMotion.modalEnter,
+        transitionBuilder: AppMotion.modalTransitionBuilder,
         pageBuilder: (dialogContext, _, _) {
           final maxHeight = MediaQuery.sizeOf(dialogContext).height * 0.86;
           return Dialog(
@@ -119,7 +121,7 @@ class Responsive {
       context: context,
       isScrollControlled: isScrollControlled,
       useSafeArea: useSafeArea,
-      sheetAnimationStyle: AnimationStyle.noAnimation,
+      sheetAnimationStyle: AppMotion.sheetAnimationStyle(context),
       backgroundColor: transparentSheet ? Colors.transparent : backgroundColor,
       shape: transparentSheet
           ? null

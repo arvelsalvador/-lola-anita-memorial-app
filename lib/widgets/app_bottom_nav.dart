@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/ui/responsive.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/widgets/nav_bar_icons.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 
 /// Navigation destination entry shared by the mobile/tablet bottom nav and
 /// the desktop top navigation bar.
@@ -121,14 +123,14 @@ class AppBottomNav extends StatelessWidget {
                                       ? AppColors.linen
                                       : _inkBlack;
 
-                                  return GestureDetector(
-                                    onTap: () => onTap(i),
-                                    behavior: HitTestBehavior.opaque,
-                                    child: AnimatedContainer(
-                                      duration: const Duration(
-                                        milliseconds: 180,
-                                      ),
-                                      curve: Curves.easeOutCubic,
+                                  return PressableScale(
+                                    pressedScale: 0.96,
+                                    child: GestureDetector(
+                                      onTap: () => onTap(i),
+                                      behavior: HitTestBehavior.opaque,
+                                      child: AnimatedContainer(
+                                        duration: AppMotion.fast,
+                                        curve: AppMotion.easeOut,
                                       constraints: const BoxConstraints(
                                         minHeight: 46,
                                       ),
@@ -186,6 +188,7 @@ class AppBottomNav extends StatelessWidget {
                                           ),
                                         ],
                                       ),
+                                    ),
                                     ),
                                   );
                                 },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 
 /// Circular icon button on a translucent (or filled) dark chip, used for
 /// slideshow controls and the admin page header.
@@ -47,17 +48,19 @@ class CircleIconButton extends StatelessWidget {
         foregroundColor ?? (filled ? AppColors.warmDark : AppColors.paper);
     final glyph = Icon(icon, size: size, color: ink);
 
-    final button = Material(
-      color: surface,
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        mouseCursor: SystemMouseCursors.click,
-        onTap: onTap,
-        child: buttonSize == null
-            ? Padding(padding: const EdgeInsets.all(11), child: glyph)
-            : SizedBox(width: buttonSize, height: buttonSize, child: glyph),
+    final button = PressableScale(
+      child: Material(
+        color: surface,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          mouseCursor: SystemMouseCursors.click,
+          onTap: onTap,
+          child: buttonSize == null
+              ? Padding(padding: const EdgeInsets.all(11), child: glyph)
+              : SizedBox(width: buttonSize, height: buttonSize, child: glyph),
+        ),
       ),
     );
     if (tooltip == null || tooltip!.isEmpty) return button;

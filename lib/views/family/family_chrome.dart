@@ -65,10 +65,12 @@ class FamilySummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: OrnamentalCard(
+    return PressableScale(
+      enabled: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: OrnamentalCard(
         radius: 12,
         borderColor: AppColors.muted,
         borderAlpha: 0.16,
@@ -124,6 +126,7 @@ class FamilySummaryCard extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -139,11 +142,12 @@ class FamilyFooterNote extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
 
     return HoverBuilder(
-      builder: (context, hovered) => Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+      builder: (context, hovered) => PressableScale(
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
           borderRadius: BorderRadius.circular(12),
           mouseCursor: SystemMouseCursors.click,
           onTap: () {
@@ -190,6 +194,7 @@ class FamilyFooterNote extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

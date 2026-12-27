@@ -9,8 +9,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/constants/donation.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/ornament_divider.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 
 /// Abuloy (GCash) section at the bottom of the Pakikiramay tab.
 ///
@@ -85,10 +87,15 @@ class _DonationCardBodyState extends State<DonationCardBody> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _QrImage(
-          key: ValueKey(selected.qrAssetPath),
-          qrAssetPath: selected.qrAssetPath,
-          qrLabel: '${lang.t('donate_qr_label')} — ${selected.accountName}',
+        AnimatedSwitcher(
+          duration: AppMotion.tab,
+          switchInCurve: AppMotion.easeOut,
+          switchOutCurve: AppMotion.easeOut,
+          child: _QrImage(
+            key: ValueKey(selected.qrAssetPath),
+            qrAssetPath: selected.qrAssetPath,
+            qrLabel: '${lang.t('donate_qr_label')} — ${selected.accountName}',
+          ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -258,23 +265,26 @@ class _AccountBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected
-                ? AppColors.goldLight.withValues(alpha: 0.3)
-                : AppColors.paper,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? AppColors.gold : AppColors.stoneBorder,
-              width: selected ? 1.2 : 1,
+    return PressableScale(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            curve: AppMotion.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.goldLight.withValues(alpha: 0.3)
+                  : AppColors.paper,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected ? AppColors.gold : AppColors.stoneBorder,
+                width: selected ? 1.2 : 1,
+              ),
             ),
-          ),
           child: Row(
             children: [
               Container(
@@ -360,6 +370,7 @@ class _AccountBlock extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -376,10 +387,11 @@ class _OpenGcashButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: ElevatedButton(
+    return PressableScale(
+      child: SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: ElevatedButton(
         onPressed: () => _openGcash(context),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.sage,
@@ -412,6 +424,7 @@ class _OpenGcashButton extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -434,7 +447,8 @@ class _OpenGcashButton extends StatelessWidget {
         barrierDismissible: true,
         barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: AppColors.viewerBackground.withValues(alpha: 0.54),
-        transitionDuration: Duration.zero,
+        transitionDuration: AppMotion.modalEnter,
+        transitionBuilder: AppMotion.modalTransitionBuilder,
         pageBuilder: (dialogContext, _, _) =>
             _WebGcashGuideDialog(account: account),
       );

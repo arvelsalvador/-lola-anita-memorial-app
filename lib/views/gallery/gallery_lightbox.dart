@@ -137,6 +137,7 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
     final location = lang.t(item.location ?? 'loc_lipa');
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: AppMotion.sheetAnimationStyle(context),
       backgroundColor: AppColors.parchment,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -220,30 +221,33 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
     double? customSize,
   }) {
     final size = customSize ?? (isDesktop ? 40.0 : 38.0);
-    return Opacity(
-      opacity: enabled ? 1.0 : 0.34,
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: AppColors.cream,
-          shape: const CircleBorder(
-            side: BorderSide(color: AppColors.stoneBorder, width: 1.0),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            mouseCursor: enabled
-                ? SystemMouseCursors.click
-                : SystemMouseCursors.basic,
-            onTap: enabled ? onTap : null,
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: Center(
-                child: Icon(
-                  icon,
-                  color: AppColors.warmDark,
-                  size: isDesktop ? 24 : 22,
+    return PressableScale(
+      enabled: enabled,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.34,
+        child: Tooltip(
+          message: tooltip,
+          child: Material(
+            color: AppColors.cream,
+            shape: const CircleBorder(
+              side: BorderSide(color: AppColors.stoneBorder, width: 1.0),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              mouseCursor: enabled
+                  ? SystemMouseCursors.click
+                  : SystemMouseCursors.basic,
+              onTap: enabled ? onTap : null,
+              child: SizedBox(
+                width: size,
+                height: size,
+                child: Center(
+                  child: Icon(
+                    icon,
+                    color: AppColors.warmDark,
+                    size: isDesktop ? 24 : 22,
+                  ),
                 ),
               ),
             ),
@@ -277,37 +281,45 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
         : AppColors.warmDark;
 
     return Expanded(
-      child: Material(
-        color: bgColor,
-        shape: StadiumBorder(
-          side: BorderSide(color: borderColor, width: 1.0),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          mouseCursor: SystemMouseCursors.click,
-          onTap: onTap,
-          child: SizedBox(
-            height: 40,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 16.5, color: fgColor),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: fgColor,
+      child: PressableScale(
+        child: Material(
+          color: Colors.transparent,
+          shape: const StadiumBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            mouseCursor: SystemMouseCursors.click,
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.easeOut,
+              height: 40,
+              decoration: ShapeDecoration(
+                color: bgColor,
+                shape: StadiumBorder(
+                  side: BorderSide(color: borderColor, width: 1.0),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 16.5, color: fgColor),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: fgColor,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

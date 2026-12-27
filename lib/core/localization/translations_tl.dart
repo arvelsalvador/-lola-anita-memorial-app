@@ -617,12 +617,7 @@ const Map<String, String> translationsTl = {
   'gallery_tap_to_reveal': 'Pindutin upang makita',
   'memory_photo_hint': 'Pindutin ang larawan upang tingnan',
   'gallery_choose_music': 'Pumili ng Musika',
-  'remembrance_gate_label': 'Sa Pag-alaala',
   'remembrance_gate_title': 'Sa kanyang huling mga araw, hindi siya nag-iisa.',
-  'remembrance_gate_subtitle':
-      'Pindutin ang kandila upang sindihan ito bilang alaala sa kanya.',
-  'remembrance_gate_lit': 'Ang kanyang alaala ay patuloy na nabubuhay sa atin.',
-  'remembrance_gate_held': ', itinuring nang may pagmamahal.',
   'remembrance_gate_tap_hint': 'Pindutin kahit saan upang sindihan ang kandila',
   'remembrance_gate_waiting': 'Unti-unting lilitaw ang kanyang mga larawan...',
   'remembrance_gate_please_tap': 'Pindutin po',

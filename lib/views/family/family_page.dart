@@ -43,6 +43,7 @@ import 'package:nita/widgets/framed_memorial_portrait.dart';
 import 'package:nita/widgets/gradient_avatar.dart';
 import 'package:nita/widgets/ornament_divider.dart';
 import 'package:nita/widgets/ornamental_card.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 import 'package:nita/widgets/tag_chip.dart';
 import 'package:nita/views/family/family_tree_canvas_page.dart';

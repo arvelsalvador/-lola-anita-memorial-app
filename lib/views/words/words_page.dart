@@ -7,6 +7,7 @@ import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/display_utils.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/controllers/words_controller.dart';
 import 'package:nita/controllers/guide_controller.dart';
@@ -15,6 +16,7 @@ import 'package:nita/models/words_model.dart';
 import 'package:nita/views/guide/guide_page.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/gradient_avatar.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 
 /// Words tab — the family's words for Lola Anita, redesigned to match the
@@ -409,7 +411,7 @@ class _FilterChips extends StatelessWidget {
             selected: active == null,
             onTap: active == null ? null : () => onSelected(null),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           chip(
             label: lang.t('words_filter_children'),
             selected: active == QuoteGroup.children,
@@ -417,7 +419,7 @@ class _FilterChips extends StatelessWidget {
               active == QuoteGroup.children ? null : QuoteGroup.children,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           chip(
             label: lang.t('words_filter_grandchildren'),
             selected: active == QuoteGroup.grandchildren,
@@ -427,7 +429,7 @@ class _FilterChips extends StatelessWidget {
                   : QuoteGroup.grandchildren,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           chip(
             label: lang.t('words_filter_siblings'),
             selected: active == QuoteGroup.siblings,
@@ -463,38 +465,44 @@ class _FilterChip extends StatelessWidget {
 
     return HoverBuilder(
       enabled: onTap != null,
-      builder: (context, hovered) => Material(
-        color: selected
-            ? activeFill
-            : (hovered ? AppColors.cream : unselectedBg),
-        borderRadius: pillRadius,
-        child: InkWell(
+      builder: (context, hovered) => PressableScale(
+        enabled: onTap != null,
+        child: Material(
+          color: Colors.transparent,
           borderRadius: pillRadius,
-          mouseCursor: onTap != null
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.basic,
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 42),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-            decoration: BoxDecoration(
-              borderRadius: pillRadius,
-              border: Border.all(
+          child: InkWell(
+            borderRadius: pillRadius,
+            mouseCursor: onTap != null
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.easeOut,
+              constraints: const BoxConstraints(minHeight: 34),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
                 color: selected
-                    ? Colors.transparent
-                    : (hovered ? AppColors.gold : unselectedBorder),
-                width: 0.8,
+                    ? activeFill
+                    : (hovered ? AppColors.cream : unselectedBg),
+                borderRadius: pillRadius,
+                border: Border.all(
+                  color: selected
+                      ? Colors.transparent
+                      : (hovered ? AppColors.gold : unselectedBorder),
+                  width: 0.8,
+                ),
               ),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 13.5,
-                fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
-                height: 1.2,
-                color: selected ? activeText : unselectedText,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12.5,
+                  fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                  height: 1.2,
+                  color: selected ? activeText : unselectedText,
+                ),
               ),
             ),
           ),

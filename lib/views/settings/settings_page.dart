@@ -6,6 +6,7 @@ import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/widgets/ornamental_card.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/views/admin/admin_page.dart';
 
 part 'settings_about.dart';
@@ -419,24 +420,26 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                Material(
-                  color: AppColors.paper.withValues(alpha: 0.9),
-                  shape: const CircleBorder(
-                    side: BorderSide(color: AppColors.border, width: 1.0),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    mouseCursor: SystemMouseCursors.click,
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: const SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: Center(
-                        child: Icon(
-                          Icons.arrow_back_rounded,
-                          size: 20,
-                          color: AppColors.warmDark,
+                PressableScale(
+                  child: Material(
+                    color: AppColors.paper.withValues(alpha: 0.9),
+                    shape: const CircleBorder(
+                      side: BorderSide(color: AppColors.border, width: 1.0),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      mouseCursor: SystemMouseCursors.click,
+                      onTap: () => Navigator.of(context).maybePop(),
+                      child: const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Center(
+                          child: Icon(
+                            Icons.arrow_back_rounded,
+                            size: 20,
+                            color: AppColors.warmDark,
+                          ),
                         ),
                       ),
                     ),

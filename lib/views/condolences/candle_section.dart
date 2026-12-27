@@ -9,6 +9,7 @@ import 'package:nita/data/condolences/condolence_repository.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
 import 'package:nita/views/home/home_page.dart';
 import 'package:nita/widgets/candle_widget.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 
 /// The "Sindihan ang kandila" card: a video of a candle being lit in
 /// Nanay's memory, with a local session counter (Firebase paused).
@@ -410,10 +411,12 @@ class _CandleSectionState extends State<CandleSection> {
           const SizedBox(height: 16),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 280),
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
+            child: PressableScale(
+              enabled: !controller.loading && isMessageValid,
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
                 onPressed: (controller.loading || !isMessageValid)
                     ? null
                     : _handleLightTap,
@@ -444,6 +447,7 @@ class _CandleSectionState extends State<CandleSection> {
                     Text(lang.t('candle_light')),
                   ],
                 ),
+              ),
               ),
             ),
           ),

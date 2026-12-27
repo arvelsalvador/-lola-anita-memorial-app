@@ -8,6 +8,7 @@ import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/data/security/spam_guard.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 
 /// Simple compose sheet for sharing a message, memory, or condolence.
 class CreatePostDialog extends StatefulWidget {
@@ -274,9 +275,11 @@ class _CreatePostDialogState extends State<CreatePostDialog> {
               const SizedBox(height: 16),
 
               // Submit button
-              SizedBox(
-                height: 48,
-                child: ElevatedButton(
+              PressableScale(
+                enabled: !_submitting,
+                child: SizedBox(
+                  height: 48,
+                  child: ElevatedButton(
                   onPressed: _submitting ? null : _handleSubmit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.warmDark,
@@ -310,6 +313,7 @@ class _CreatePostDialogState extends State<CreatePostDialog> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                ),
                 ),
               ),
             ],

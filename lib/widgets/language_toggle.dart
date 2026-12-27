@@ -4,6 +4,8 @@ import 'package:nita/core/utils/display_utils.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/ui/responsive.dart';
+import 'package:nita/core/utils/motion.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/top_bar_icons.dart';
 
 /// Circular warm-ivory language switcher with a thin-stroke globe icon;
@@ -21,35 +23,37 @@ class LanguageToggle extends StatelessWidget {
     final isDesktop = Responsive.isDesktop(context);
     final btnSize = isDesktop ? 40.0 : 34.0;
 
-    return Semantics(
-      button: true,
-      label: '${lang.t('settings_language')} ($code)',
-      child: Tooltip(
-        message: '${lang.t('settings_language')} ($code)',
-        child: Material(
-          color: _buttonFill.withValues(alpha: 0.86),
-          shape: const CircleBorder(
-            side: BorderSide(color: AppColors.border, width: 1.0),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            mouseCursor: SystemMouseCursors.click,
-            onTap: () {
-              Responsive.showAdaptiveModal<void>(
-                context: context,
-                desktopMaxWidth: 380,
-                backgroundColor: AppColors.paper,
-                builder: (context) => const _LanguageSheet(),
-              );
-            },
-            child: SizedBox(
-              width: btnSize,
-              height: btnSize,
-              child: Center(
-                child: TopBarGlobeIcon(
-                  size: isDesktop ? 20 : 17.5,
-                  color: _iconColor,
+    return PressableScale(
+      child: Semantics(
+        button: true,
+        label: '${lang.t('settings_language')} ($code)',
+        child: Tooltip(
+          message: '${lang.t('settings_language')} ($code)',
+          child: Material(
+            color: _buttonFill.withValues(alpha: 0.86),
+            shape: const CircleBorder(
+              side: BorderSide(color: AppColors.border, width: 1.0),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              mouseCursor: SystemMouseCursors.click,
+              onTap: () {
+                Responsive.showAdaptiveModal<void>(
+                  context: context,
+                  desktopMaxWidth: 380,
+                  backgroundColor: AppColors.paper,
+                  builder: (context) => const _LanguageSheet(),
+                );
+              },
+              child: SizedBox(
+                width: btnSize,
+                height: btnSize,
+                child: Center(
+                  child: TopBarGlobeIcon(
+                    size: isDesktop ? 20 : 17.5,
+                    color: _iconColor,
+                  ),
                 ),
               ),
             ),
@@ -166,52 +170,60 @@ class _LangOption extends StatelessWidget {
     final isPlainCode = DisplayUtils.isPlainText(flag);
 
     return HoverBuilder(
-      builder: (context, hovered) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        mouseCursor: SystemMouseCursors.click,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected
-                ? AppColors.roseLight
-                : (hovered
-                      ? AppColors.goldLight.withValues(alpha: 0.25)
-                      : AppColors.cream),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
+      builder: (context, hovered) => PressableScale(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          mouseCursor: SystemMouseCursors.click,
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            curve: AppMotion.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
               color: selected
-                  ? AppColors.rose
+                  ? AppColors.roseLight
                   : (hovered
-                        ? AppColors.gold.withValues(alpha: 0.6)
-                        : AppColors.stoneBorder.withValues(alpha: 0.7)),
-              width: 1,
-            ),
-          ),
-        child: Row(
-          children: [
-            Text(
-              flag,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: isPlainCode ? 15 : 24,
-                letterSpacing: isPlainCode ? 0.5 : 0,
+                        ? AppColors.goldLight.withValues(alpha: 0.25)
+                        : AppColors.cream),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected
+                    ? AppColors.rose
+                    : (hovered
+                          ? AppColors.gold.withValues(alpha: 0.6)
+                          : AppColors.stoneBorder.withValues(alpha: 0.7)),
+                width: 1,
               ),
             ),
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 15,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                color: AppColors.textDark,
-              ),
+            child: Row(
+              children: [
+                Text(
+                  flag,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: isPlainCode ? 15 : 24,
+                    letterSpacing: isPlainCode ? 0.5 : 0,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                const Spacer(),
+                if (selected)
+                  const Icon(
+                    Icons.check_circle,
+                    color: AppColors.rose,
+                    size: 20,
+                  ),
+              ],
             ),
-            const Spacer(),
-              if (selected)
-                const Icon(Icons.check_circle, color: AppColors.rose, size: 20),
-            ],
           ),
         ),
       ),

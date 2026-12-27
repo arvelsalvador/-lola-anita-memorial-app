@@ -9,6 +9,7 @@ import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/constants/app_routes.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/controllers/guide_controller.dart';
@@ -30,6 +31,8 @@ import 'package:nita/widgets/balanced_justify_text.dart';
 import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/ornament_divider.dart';
 import 'package:nita/widgets/ornamental_card.dart';
+import 'package:nita/widgets/pressable_scale.dart';
+import 'package:nita/widgets/reveal_on_appear.dart';
 import 'package:nita/widgets/section_label.dart';
 import 'package:nita/widgets/install_app_dialog.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
@@ -155,10 +158,10 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // Same warm backdrop as the splash, so the gate bounce (or the
-    // millisecond-scale check) never flashes white or half-built content.
+    // Same warm parchment backdrop as the splash, so the gate bounce (or the
+    // millisecond-scale check) never flashes dark or half-built content.
     if (!_gateChecked) {
-      return const Scaffold(backgroundColor: AppColors.warmDark);
+      return const Scaffold(backgroundColor: AppColors.cream);
     }
     return HomeShell(
       selectedTab: _controller.selectedTab,
@@ -436,7 +439,10 @@ class _HomeShellState extends State<HomeShell> {
                                       TickerMode(
                                         key: ValueKey('tab-ticker-$i'),
                                         enabled: i == widget.selectedTab,
-                                        child: bodies[i],
+                                        child: _TabTransitionPane(
+                                          active: i == widget.selectedTab,
+                                          child: bodies[i],
+                                        ),
                                       ),
                                   ],
                                 ),

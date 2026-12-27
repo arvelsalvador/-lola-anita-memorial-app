@@ -287,23 +287,25 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     required String tooltip,
     required VoidCallback onTap,
   }) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: AppColors.parchment.withValues(alpha: 0.94),
-        shape: const CircleBorder(
-          side: BorderSide(color: AppColors.border, width: 1.0),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          mouseCursor: SystemMouseCursors.click,
-          onTap: onTap,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Center(
-              child: Icon(icon, color: AppColors.warmDark, size: 21),
+    return PressableScale(
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: AppColors.parchment.withValues(alpha: 0.94),
+          shape: const CircleBorder(
+            side: BorderSide(color: AppColors.border, width: 1.0),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            mouseCursor: SystemMouseCursors.click,
+            onTap: onTap,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(
+                child: Icon(icon, color: AppColors.warmDark, size: 21),
+              ),
             ),
           ),
         ),
@@ -335,39 +337,41 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
         ? AppColors.roseDeep
         : AppColors.warmDark;
 
-    return Tooltip(
-      message: tooltip,
-      child: Container(
-        decoration: primary
-            ? BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.warmDark.withValues(alpha: 0.16),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
+    return PressableScale(
+      child: Tooltip(
+        message: tooltip,
+        child: Container(
+          decoration: primary
+              ? BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.16),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                )
+              : null,
+          child: Material(
+            color: bgColor,
+            shape: CircleBorder(
+              side: BorderSide(color: borderColor, width: 1.0),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              mouseCursor: SystemMouseCursors.click,
+              onTap: onTap,
+              child: SizedBox(
+                width: size,
+                height: size,
+                child: Center(
+                  child: Icon(
+                    icon,
+                    color: fgColor,
+                    size: primary ? 26 : 20,
                   ),
-                ],
-              )
-            : null,
-        child: Material(
-          color: bgColor,
-          shape: CircleBorder(
-            side: BorderSide(color: borderColor, width: 1.0),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            mouseCursor: SystemMouseCursors.click,
-            onTap: onTap,
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: Center(
-                child: Icon(
-                  icon,
-                  color: fgColor,
-                  size: primary ? 26 : 20,
                 ),
               ),
             ),
@@ -527,9 +531,9 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                           vertical: isDesktop ? 14 : 10,
                         ),
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 420),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
+                          duration: const Duration(milliseconds: 300),
+                          switchInCurve: AppMotion.easeOut,
+                          switchOutCurve: AppMotion.easeOut,
                           child: Container(
                             key: ValueKey(safeIndex),
                             padding: const EdgeInsets.all(6),

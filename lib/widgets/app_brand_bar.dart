@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/ui/responsive.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
 import 'package:nita/widgets/language_toggle.dart';
 import 'package:nita/widgets/nav_bar_icons.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/top_bar_icons.dart';
 
 /// Shared top bar: "Nanay Anita" + optional visitor greeting on the left,
@@ -134,25 +136,27 @@ class AppBrandBar extends StatelessWidget {
           );
 
     final brandWidget = onHomeTap != null
-        ? Semantics(
-            button: true,
-            label: homeTooltip ?? 'Pumunta sa Tahanan',
-            child: Tooltip(
-              message: homeTooltip ?? 'Pumunta sa Tahanan',
-              child: Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
+        ? PressableScale(
+            child: Semantics(
+              button: true,
+              label: homeTooltip ?? 'Pumunta sa Tahanan',
+              child: Tooltip(
+                message: homeTooltip ?? 'Pumunta sa Tahanan',
+                child: Material(
+                  color: Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
-                  mouseCursor: SystemMouseCursors.click,
-                  onTap: onHomeTap,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 4,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    mouseCursor: SystemMouseCursors.click,
+                    onTap: onHomeTap,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      child: brandGroup,
                     ),
-                    child: brandGroup,
                   ),
                 ),
               ),
@@ -164,26 +168,28 @@ class AppBrandBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (onHelpTap != null) ...[
-          Tooltip(
-            message: helpTooltip ?? '',
-            child: Material(
-              color: _buttonFill.withValues(alpha: 0.86),
-              shape: const CircleBorder(
-                side: BorderSide(color: AppColors.border, width: 1.0),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                mouseCursor: SystemMouseCursors.click,
-                onTap: onHelpTap,
-                child: SizedBox(
-                  width: btnSize,
-                  height: btnSize,
-                  child: Center(
-                    child: Icon(
-                      Icons.help_outline_rounded,
-                      size: isDesktop ? 21 : 18,
-                      color: _iconColor,
+          PressableScale(
+            child: Tooltip(
+              message: helpTooltip ?? '',
+              child: Material(
+                color: _buttonFill.withValues(alpha: 0.86),
+                shape: const CircleBorder(
+                  side: BorderSide(color: AppColors.border, width: 1.0),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  mouseCursor: SystemMouseCursors.click,
+                  onTap: onHelpTap,
+                  child: SizedBox(
+                    width: btnSize,
+                    height: btnSize,
+                    child: Center(
+                      child: Icon(
+                        Icons.help_outline_rounded,
+                        size: isDesktop ? 21 : 18,
+                        color: _iconColor,
+                      ),
                     ),
                   ),
                 ),
@@ -195,25 +201,27 @@ class AppBrandBar extends StatelessWidget {
         const LanguageToggle(),
         if (onSettingsTap != null) ...[
           SizedBox(width: btnGap),
-          Tooltip(
-            message: settingsTooltip ?? '',
-            child: Material(
-              color: _buttonFill.withValues(alpha: 0.86),
-              shape: const CircleBorder(
-                side: BorderSide(color: AppColors.border, width: 1.0),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                mouseCursor: SystemMouseCursors.click,
-                onTap: onSettingsTap,
-                child: SizedBox(
-                  width: btnSize,
-                  height: btnSize,
-                  child: Center(
-                    child: TopBarMenuIcon(
-                      size: isDesktop ? 20 : 17.5,
-                      color: _iconColor,
+          PressableScale(
+            child: Tooltip(
+              message: settingsTooltip ?? '',
+              child: Material(
+                color: _buttonFill.withValues(alpha: 0.86),
+                shape: const CircleBorder(
+                  side: BorderSide(color: AppColors.border, width: 1.0),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  mouseCursor: SystemMouseCursors.click,
+                  onTap: onSettingsTap,
+                  child: SizedBox(
+                    width: btnSize,
+                    height: btnSize,
+                    child: Center(
+                      child: TopBarMenuIcon(
+                        size: isDesktop ? 20 : 17.5,
+                        color: _iconColor,
+                      ),
                     ),
                   ),
                 ),
@@ -339,79 +347,85 @@ class _DesktopTopNav extends StatelessWidget {
               selected: active,
               label: label,
               child: HoverBuilder(
-                builder: (context, hovered) => Material(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
+                builder: (context, hovered) => PressableScale(
+                  child: Material(
+                    color: Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
-                    mouseCursor: SystemMouseCursors.click,
-                    hoverColor: _activeInk.withValues(alpha: 0.06),
-                    focusColor: _activeInk.withValues(alpha: 0.12),
-                    onTap: () => onTap(i),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? _activeInk.withValues(alpha: 0.10)
-                            : (hovered
-                                  ? AppColors.warmDark.withValues(alpha: 0.04)
-                                  : Colors.transparent),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: active
-                              ? _activeInk.withValues(alpha: 0.28)
-                              : Colors.transparent,
-                          width: 0.8,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      mouseCursor: SystemMouseCursors.click,
+                      hoverColor: _activeInk.withValues(alpha: 0.06),
+                      focusColor: _activeInk.withValues(alpha: 0.12),
+                      onTap: () => onTap(i),
+                      child: AnimatedContainer(
+                        duration: AppMotion.fast,
+                        curve: AppMotion.easeOut,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
                         ),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              NavBarIcon(
-                                index: i,
-                                size: 17,
-                                color: active
-                                    ? _activeInk
-                                    : (hovered
-                                          ? AppColors.warmDark
-                                          : _mutedInk),
-                              ),
-                              const SizedBox(width: 7),
-                              Text(
-                                label,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 13,
-                                  fontWeight: active
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  letterSpacing: 0.2,
+                        decoration: BoxDecoration(
+                          color: active
+                              ? _activeInk.withValues(alpha: 0.10)
+                              : (hovered
+                                    ? AppColors.warmDark.withValues(alpha: 0.04)
+                                    : Colors.transparent),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: active
+                                ? _activeInk.withValues(alpha: 0.28)
+                                : Colors.transparent,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                NavBarIcon(
+                                  index: i,
+                                  size: 17,
                                   color: active
                                       ? _activeInk
                                       : (hovered
                                             ? AppColors.warmDark
                                             : _mutedInk),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Container(
-                            width: active ? 18 : 0,
-                            height: 2,
-                            decoration: BoxDecoration(
-                              color: _activeInk,
-                              borderRadius: BorderRadius.circular(2),
+                                const SizedBox(width: 7),
+                                Text(
+                                  label,
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 13,
+                                    fontWeight: active
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    letterSpacing: 0.2,
+                                    color: active
+                                        ? _activeInk
+                                        : (hovered
+                                              ? AppColors.warmDark
+                                              : _mutedInk),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 3),
+                            AnimatedContainer(
+                              duration: AppMotion.tab,
+                              curve: AppMotion.easeInOut,
+                              width: active ? 18 : 0,
+                              height: 2,
+                              decoration: BoxDecoration(
+                                color: _activeInk,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

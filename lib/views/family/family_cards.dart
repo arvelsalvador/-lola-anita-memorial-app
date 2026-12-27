@@ -197,37 +197,39 @@ class _MemberThumbnailCard extends StatelessWidget {
     // shared detail sheet for this person. HoverBuilder adds desktop
     // click cursor and a soft gold edge lift without changing mobile visuals.
     return HoverBuilder(
-      builder: (context, hovered) => GestureDetector(
-        onTap: () => showMemberDetailSheet(context, member),
-        child: OrnamentalCard(
-          width: double.infinity,
-          radius: 12,
-          borderColor: hovered ? AppColors.gold : AppColors.muted,
-          borderAlpha: hovered ? 0.55 : 0.16,
-          borderWidth: hovered ? 1.1 : 0.8,
-          shadowOpacity: hovered ? 0.09 : 0.03,
-          shadowBlur: hovered ? 14 : 10,
-          shadowOffset: Offset(0, hovered ? 4 : 2),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _MemberPortrait(member: member, size: portraitSize ?? 88),
-              const SizedBox(height: 9),
-              Text(
-                member.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11.5,
-                  color: AppColors.textDark,
+      builder: (context, hovered) => PressableScale(
+        child: GestureDetector(
+          onTap: () => showMemberDetailSheet(context, member),
+          child: OrnamentalCard(
+            width: double.infinity,
+            radius: 12,
+            borderColor: hovered ? AppColors.gold : AppColors.muted,
+            borderAlpha: hovered ? 0.55 : 0.16,
+            borderWidth: hovered ? 1.1 : 0.8,
+            shadowOpacity: hovered ? 0.09 : 0.03,
+            shadowBlur: hovered ? 14 : 10,
+            shadowOffset: Offset(0, hovered ? 4 : 2),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _MemberPortrait(member: member, size: portraitSize ?? 88),
+                const SizedBox(height: 9),
+                Text(
+                  member.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11.5,
+                    color: AppColors.textDark,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

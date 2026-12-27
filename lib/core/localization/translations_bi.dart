@@ -631,12 +631,7 @@ const Map<String, String> translationsBi = {
   'gallery_tap_to_reveal': 'Pindota tanganing mahiling',
   'memory_photo_hint': 'Pindota an ladawan tanganing mahiling',
   'gallery_choose_music': 'Pumili nin Musika',
-  'remembrance_gate_label': 'Sa Pagromdom',
   'remembrance_gate_title': 'Sa saiyang huring mga aldaw, dai siya nag-iisa.',
-  'remembrance_gate_subtitle':
-      'Pindota an kandila tanganing sindihan iyan sa pagromdom sa saiya.',
-  'remembrance_gate_lit': 'Padagos na nabubuhay sa sato an saiyang memorya.',
-  'remembrance_gate_held': ', iningatan may pagkamoot.',
   'remembrance_gate_tap_hint':
       'Pindota kun saen man tanganing sindihan an kandila',
   'remembrance_gate_waiting': 'Marahan na lalataw an saiyang mga ladawan...',

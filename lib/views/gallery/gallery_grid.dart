@@ -66,9 +66,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
 
   Widget _searchBar(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 16.0;
+    final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, isDesktop ? 16 : 10),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 16),
       child: Align(
         alignment: isDesktop ? Alignment.center : Alignment.centerLeft,
         child: ConstrainedBox(
@@ -77,58 +77,55 @@ class _GalleryGridViewState extends State<GalleryGridView> {
           ),
           child: Container(
             key: _searchBarKey,
-            height: isDesktop ? 48 : 40,
+            height: 48,
             decoration: BoxDecoration(
               color: AppColors.parchment,
-              borderRadius: BorderRadius.circular(isDesktop ? 20 : 16),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: AppColors.border,
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.06),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+                  color: AppColors.warmDark.withValues(alpha: 0.07),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
             child: TextField(
               controller: _searchController,
               onChanged: (value) => setState(() => _searchQuery = value),
-              style: TextStyle(
+              style: const TextStyle(
                 fontFamily: 'Inter',
-                fontSize: isDesktop ? 14.5 : 13,
+                fontSize: 14.5,
                 color: AppColors.warmDark,
               ),
               decoration: InputDecoration(
                 hintText: lang.t('gallery_search_hint'),
-                hintStyle: TextStyle(
+                hintStyle: const TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: isDesktop ? 14.5 : 13,
+                  fontSize: 14.5,
                   color: AppColors.muted,
                 ),
-                prefixIcon: Padding(
-                  padding: EdgeInsets.only(
-                    left: isDesktop ? 14 : 12,
-                    right: isDesktop ? 8 : 6,
-                  ),
+                prefixIcon: const Padding(
+                  padding: EdgeInsets.only(left: 14, right: 8),
                   child: Icon(
                     Icons.search_rounded,
-                    size: isDesktop ? 21 : 18,
+                    size: 21,
                     color: AppColors.muted,
                   ),
                 ),
-                prefixIconConstraints: BoxConstraints(
-                  minWidth: isDesktop ? 42 : 34,
-                  minHeight: isDesktop ? 42 : 34,
+                prefixIconConstraints: const BoxConstraints(
+                  minWidth: 42,
+                  minHeight: 42,
                 ),
                 suffixIcon: _searchQuery.isEmpty
                     ? null
                     : IconButton(
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.close_rounded,
-                          size: isDesktop ? 18 : 16,
+                          size: 18,
                           color: AppColors.muted,
                         ),
                         onPressed: () {
@@ -137,9 +134,8 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                         },
                       ),
                 border: InputBorder.none,
-                isDense: !isDesktop,
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: isDesktop ? 13 : 10,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 13,
                   horizontal: 4,
                 ),
               ),
@@ -153,15 +149,15 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   /// Full-capsule category pills — "Lahat" (all) plus one per category.
   Widget _filterPills(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 16.0;
+    final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 2),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           SizedBox(
             key: _filterPillsKey,
-            height: isDesktop ? 44 : 34,
+            height: 36,
             width: double.infinity,
             child: ShaderMask(
               shaderCallback: (bounds) {
@@ -190,16 +186,14 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                     label: lang.t('gallery_all'),
                     selected: _selectedGroup == null,
                     onTap: () => _selectGroup(null),
-                    compact: !isDesktop,
                   ),
                   for (final group in _groups) ...[
-                    SizedBox(width: isDesktop ? 8 : 6),
+                    const SizedBox(width: 6),
                     _filterPill(
                       label: lang.t(group.key),
                       selected: _selectedGroup == group,
                       onTap: () => _onFilterTap(group),
                       isRemembrances: group == GalleryGroup.remembrances,
-                      compact: !isDesktop,
                       key: group == GalleryGroup.remembrances
                           ? _hulingArawKey
                           : null,
@@ -245,7 +239,6 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     required bool selected,
     required VoidCallback onTap,
     bool isRemembrances = false,
-    bool compact = false,
     Key? key,
   }) {
     const activeFill = AppColors.sage;
@@ -262,62 +255,63 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     final pillRadius = BorderRadius.circular(999);
 
     return HoverBuilder(
-      builder: (context, hovered) => Material(
-        key: key,
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: pillRadius,
-          mouseCursor: SystemMouseCursors.click,
-          onTap: onTap,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 13 : 18,
-              vertical: compact ? 6 : 9,
-            ),
-            decoration: BoxDecoration(
-              color: selected
-                  ? activeFill
-                  : (hovered
-                        ? (isRemembrances
-                              ? AppColors.sage.withValues(alpha: 0.22)
-                              : AppColors.cream)
-                        : unselectedBg),
-              borderRadius: pillRadius,
-              border: Border.all(
+      builder: (context, hovered) => PressableScale(
+        child: Material(
+          key: key,
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: pillRadius,
+            mouseCursor: SystemMouseCursors.click,
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.easeOut,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
                 color: selected
-                    ? Colors.transparent
+                    ? activeFill
                     : (hovered
-                          ? (isRemembrances ? AppColors.sage : AppColors.gold)
-                          : unselectedBorder),
-                width: isRemembrances && !selected ? 1.2 : 0.8,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isRemembrances) ...[
-                  Icon(
-                    Icons.local_fire_department_rounded,
-                    size: compact ? 12.5 : 14,
-                    color: selected ? activeText : unselectedTextColor,
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: compact ? 12 : 13.5,
-                    fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
-                    height: 1.2,
-                    color: selected ? activeText : unselectedTextColor,
-                  ),
+                          ? (isRemembrances
+                                ? AppColors.sage.withValues(alpha: 0.22)
+                                : AppColors.cream)
+                          : unselectedBg),
+                borderRadius: pillRadius,
+                border: Border.all(
+                  color: selected
+                      ? Colors.transparent
+                      : (hovered
+                            ? (isRemembrances ? AppColors.sage : AppColors.gold)
+                            : unselectedBorder),
+                  width: isRemembrances && !selected ? 1.2 : 0.8,
                 ),
-              ],
+              ),
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isRemembrances) ...[
+                    Icon(
+                      Icons.local_fire_department_rounded,
+                      size: 13,
+                      color: selected ? activeText : unselectedTextColor,
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12.5,
+                      fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                      height: 1.2,
+                      color: selected ? activeText : unselectedTextColor,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -336,10 +330,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
 
   Future<void> _onFilterTap(GalleryGroup group) async {
     if (group == GalleryGroup.remembrances && _selectedGroup != group) {
-      final count = widget.images.where((i) => i.group == group).length;
       final lit = await Navigator.of(context).push<bool>(
         fadeRoute(
-          CandleGate(photoCount: count),
+          const CandleGate(),
           duration: const Duration(milliseconds: 400),
           animate: true,
         ),
@@ -864,14 +857,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   /// Centered bold Inter title and warm muted subtitle matching the other pages.
   Widget _header(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 16.0;
+    final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        hPad,
-        isDesktop ? 16 : 10,
-        hPad,
-        isDesktop ? 16 : 10,
-      ),
+      padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -880,9 +868,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             child: Text(
               lang.t('nav_gallery'),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontFamily: 'Inter',
-                fontSize: isDesktop ? 28 : 24,
+                fontSize: 28,
                 fontWeight: FontWeight.w700,
                 height: 1.1,
                 letterSpacing: -0.4,
@@ -890,13 +878,13 @@ class _GalleryGridViewState extends State<GalleryGridView> {
               ),
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 4),
           Text(
             lang.t('gallery_subtitle'),
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: 'Inter',
-              fontSize: isDesktop ? 13.5 : 12,
+              fontSize: 13.5,
               fontWeight: FontWeight.w400,
               height: 1.35,
               color: AppColors.muted,

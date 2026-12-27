@@ -6,15 +6,10 @@ part of 'family_page.dart';
 void showMemberPhotoViewer(BuildContext context, FamilyMember member) {
   if (member.photoPath == null) return;
   Navigator.of(context).push(
-    PageRouteBuilder(
-      opaque: false,
+    overlayRoute(
+      _MemberPhotoViewer(member: member),
       barrierColor: AppColors.viewerBackground.withValues(alpha: 0.94),
       barrierDismissible: true,
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
-      pageBuilder: (context, animation, secondaryAnimation) {
-        return _MemberPhotoViewer(member: member);
-      },
     ),
   );
 }
