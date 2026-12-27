@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/ui/responsive.dart';
 
 /// Shared centered page title, copied from the Family page header
 /// ([FamilyPageHeader]): Inter title, upright subtitle, and gold rule.
@@ -17,6 +18,8 @@ class PageTitleHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = Responsive.isDesktop(context);
+
     return Column(
       children: [
         FittedBox(
@@ -24,9 +27,9 @@ class PageTitleHeader extends StatelessWidget {
           child: Text(
             title,
             textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 31,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: isDesktop ? 31 : 26,
               height: 1,
               fontWeight: FontWeight.w700,
               color: AppColors.warmDark,
@@ -37,9 +40,9 @@ class PageTitleHeader extends StatelessWidget {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Inter',
-            fontSize: 13.5,
+            fontSize: isDesktop ? 13.5 : 12.5,
             color: AppColors.warmMid,
           ),
         ),

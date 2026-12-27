@@ -18,6 +18,8 @@ class LanguageToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final code = DisplayUtils.languageCode(lang.language);
+    final isDesktop = Responsive.isDesktop(context);
+    final btnSize = isDesktop ? 40.0 : 34.0;
 
     return Semantics(
       button: true,
@@ -41,12 +43,12 @@ class LanguageToggle extends StatelessWidget {
                 builder: (context) => const _LanguageSheet(),
               );
             },
-            child: const SizedBox(
-              width: 40,
-              height: 40,
+            child: SizedBox(
+              width: btnSize,
+              height: btnSize,
               child: Center(
                 child: TopBarGlobeIcon(
-                  size: 20,
+                  size: isDesktop ? 20 : 17.5,
                   color: _iconColor,
                 ),
               ),

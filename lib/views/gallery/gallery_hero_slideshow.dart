@@ -110,10 +110,15 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
     if (widget.images.isEmpty) return const SizedBox.shrink();
     final item = widget.images[_heroIndex % widget.images.length];
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 18.0;
+    final hPad = isDesktop ? 32.0 : 16.0;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 4),
+      padding: EdgeInsets.fromLTRB(
+        hPad,
+        isDesktop ? 10 : 6,
+        hPad,
+        isDesktop ? 4 : 2,
+      ),
       child: Semantics(
         button: true,
         label: lang.t('gallery_highlights'),
@@ -122,9 +127,9 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
           child: HoverBuilder(
             builder: (context, hovered) => Material(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(isDesktop ? 20 : 16),
               child: InkWell(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(isDesktop ? 20 : 16),
                 mouseCursor: SystemMouseCursors.click,
                 onTap: () {
                   final shuffled = List<GalleryImageItem>.of(widget.images)
@@ -140,12 +145,12 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                 },
                 child: Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: isDesktop ? 22 : 18,
-                    vertical: isDesktop ? 18 : 16,
+                    horizontal: isDesktop ? 22 : 12,
+                    vertical: isDesktop ? 18 : 10,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.paper,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(isDesktop ? 20 : 16),
                     border: Border.all(
                       color: hovered
                           ? AppColors.gold.withValues(alpha: 0.7)
@@ -164,25 +169,28 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                   ),
                   child: Row(
                     children: [
-                      _heroPhotoStack(item),
-                      SizedBox(width: isDesktop ? 20 : 16),
+                      _heroPhotoStack(item, compact: !isDesktop),
+                      SizedBox(width: isDesktop ? 20 : 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              lang.t('gallery_highlights_title'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: isDesktop ? 18 : 16.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.sage,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                lang.t('gallery_highlights_title'),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: isDesktop ? 18 : 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.sage,
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            SizedBox(height: isDesktop ? 6 : 4),
                             if (isDesktop)
                               Text(
                                 '${widget.images.length} ${lang.t('gallery_photos')}',
@@ -197,17 +205,17 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                                 children: [
                                   const Icon(
                                     Icons.play_circle_outline_rounded,
-                                    size: 16,
+                                    size: 13.5,
                                     color: AppColors.muted,
                                   ),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
                                       lang.t('gallery_tap_to_play'),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        fontSize: 13.5,
+                                        fontSize: 11.5,
                                         fontWeight: FontWeight.w500,
                                         color: AppColors.muted,
                                       ),
@@ -218,7 +226,7 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                           ],
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: isDesktop ? 10 : 8),
                       if (isDesktop)
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -251,8 +259,8 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                         )
                       else
                         Container(
-                          width: 42,
-                          height: 42,
+                          width: 32,
+                          height: 32,
                           decoration: const BoxDecoration(
                             color: AppColors.sage,
                             shape: BoxShape.circle,
@@ -260,7 +268,7 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                           child: const Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.paper,
-                            size: 24,
+                            size: 19,
                           ),
                         ),
                     ],
@@ -278,33 +286,41 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
   /// of one swapping thumbnail. The front card shows the current
   /// _heroIndex photo with a play badge; the two behind it peek out from
   /// the corner, rotated slightly, so the stack reads as "there's more."
-  Widget _heroPhotoStack(GalleryImageItem frontItem) {
+  Widget _heroPhotoStack(GalleryImageItem frontItem, {bool compact = false}) {
     final count = widget.images.length;
     final backItem = count > 2 ? widget.images[(_heroIndex + 2) % count] : null;
     final midItem = count > 1 ? widget.images[(_heroIndex + 1) % count] : null;
 
     return SizedBox(
-      width: 118,
-      height: 96,
+      width: compact ? 84 : 118,
+      height: compact ? 68 : 96,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           if (backItem != null)
             Positioned(
               left: 0,
-              top: 15,
+              top: compact ? 11 : 15,
               child: Transform.rotate(
                 angle: -0.20,
-                child: _stackPhoto(backItem, size: 70, opacity: 0.55),
+                child: _stackPhoto(
+                  backItem,
+                  size: compact ? 48 : 70,
+                  opacity: 0.55,
+                ),
               ),
             ),
           if (midItem != null)
             Positioned(
-              left: 14,
-              top: 6,
+              left: compact ? 10 : 14,
+              top: compact ? 4 : 6,
               child: Transform.rotate(
                 angle: -0.09,
-                child: _stackPhoto(midItem, size: 80, opacity: 0.8),
+                child: _stackPhoto(
+                  midItem,
+                  size: compact ? 56 : 80,
+                  opacity: 0.8,
+                ),
               ),
             ),
           Positioned(
@@ -313,7 +329,7 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
             child: _stackPhoto(
               frontItem,
               key: ValueKey(_heroIndex),
-              size: 94,
+              size: compact ? 66 : 94,
             ),
           ),
         ],

@@ -551,16 +551,16 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
         Container(
           width: double.infinity,
           color: AppColors.cream,
-          padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 12),
+          padding: EdgeInsets.fromLTRB(hPad, 2, hPad, 8),
           child: Center(
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 5,
+                horizontal: 6,
+                vertical: 3,
               ),
               decoration: BoxDecoration(
                 color: AppColors.parchment.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: AppColors.border,
                   width: 1,
@@ -568,8 +568,8 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.warmDark.withValues(alpha: 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
                   ),
                 ],
               ),
@@ -583,23 +583,23 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
                       active: _activeFocus == _TreeFocus.lola,
                       onTap: () => _selectFocus(_TreeFocus.lola),
                       leading: Container(
-                        width: 28,
-                        height: 28,
+                        width: 22,
+                        height: 22,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: _activeFocus == _TreeFocus.lola
                                 ? AppColors.sage
                                 : AppColors.parchment,
-                            width: 1.8,
+                            width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
                               color: AppColors.warmDark.withValues(
                                 alpha: 0.12,
                               ),
-                              blurRadius: 5,
-                              offset: const Offset(0, 2),
+                              blurRadius: 4,
+                              offset: const Offset(0, 1.5),
                             ),
                           ],
                         ),
@@ -612,40 +612,40 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     _LegendItem(
                       label: lang.isEnglish ? 'Children' : 'Anak',
                       active: _activeFocus == _TreeFocus.anak,
                       onTap: () => _selectFocus(_TreeFocus.anak),
                       leading: Icon(
                         Icons.person_outline_rounded,
-                        size: 19,
+                        size: 15.5,
                         color: _activeFocus == _TreeFocus.anak
                             ? AppColors.sage
                             : AppColors.muted,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     _LegendItem(
                       label: lang.isEnglish ? 'Grandchildren' : 'Apo',
                       active: _activeFocus == _TreeFocus.apo,
                       onTap: () => _selectFocus(_TreeFocus.apo),
                       leading: Icon(
                         Icons.people_outline_rounded,
-                        size: 19,
+                        size: 15.5,
                         color: _activeFocus == _TreeFocus.apo
                             ? AppColors.sage
                             : AppColors.muted,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     _LegendItem(
                       label: lang.isEnglish ? 'Siblings' : 'Kapatid',
                       active: _activeFocus == _TreeFocus.kapatid,
                       onTap: () => _selectFocus(_TreeFocus.kapatid),
                       leading: Icon(
                         Icons.diversity_3_outlined,
-                        size: 19,
+                        size: 15.5,
                         color: _activeFocus == _TreeFocus.kapatid
                             ? AppColors.sage
                             : AppColors.muted,
@@ -1138,17 +1138,17 @@ class _LegendItem extends StatelessWidget {
         mouseCursor: SystemMouseCursors.click,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               leading,
-              const SizedBox(width: 7),
+              const SizedBox(width: 4.5),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: 13.5,
+                  fontSize: 12,
                   fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                   color: active ? AppColors.sage : AppColors.textDark,
                 ),

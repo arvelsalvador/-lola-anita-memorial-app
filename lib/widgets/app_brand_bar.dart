@@ -64,7 +64,7 @@ class AppBrandBar extends StatelessWidget {
 
   /// Height of the interactive bar row.
   static double barHeightFor(BuildContext context) =>
-      Responsive.isDesktop(context) ? 72 : 68;
+      Responsive.isDesktop(context) ? 72 : 56;
 
   static const Color _barFill = AppColors.cream;
   static const Color _buttonFill = AppColors.paper;
@@ -78,6 +78,8 @@ class AppBrandBar extends StatelessWidget {
     final showDesktopNav =
         isDesktop && selectedNavIndex != null && onNavTap != null;
     final hasGreeting = greeting != null && greeting!.isNotEmpty;
+    final btnSize = isDesktop ? 40.0 : 34.0;
+    final btnGap = isDesktop ? 8.0 : 6.0;
 
     final brandGroup = hasGreeting
         ? Semantics(
@@ -87,26 +89,26 @@ class AppBrandBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Nanay Anita',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: isDesktop ? 13 : 11.5,
                     fontWeight: FontWeight.w400,
-                    height: 1.25,
+                    height: 1.2,
                     letterSpacing: 0.1,
                     color: _inkMuted,
                     fontFamily: 'Inter',
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(
                   greeting!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 20,
+                  style: TextStyle(
+                    fontSize: isDesktop ? 20 : 16.5,
                     fontWeight: FontWeight.w600,
                     height: 1.15,
                     letterSpacing: -0.3,
@@ -117,12 +119,12 @@ class AppBrandBar extends StatelessWidget {
               ],
             ),
           )
-        : const Text(
+        : Text(
             'Nanay Anita',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: isDesktop ? 20 : 17,
               fontWeight: FontWeight.w600,
               height: 1.15,
               letterSpacing: -0.3,
@@ -174,13 +176,13 @@ class AppBrandBar extends StatelessWidget {
                 customBorder: const CircleBorder(),
                 mouseCursor: SystemMouseCursors.click,
                 onTap: onHelpTap,
-                child: const SizedBox(
-                  width: 40,
-                  height: 40,
+                child: SizedBox(
+                  width: btnSize,
+                  height: btnSize,
                   child: Center(
                     child: Icon(
                       Icons.help_outline_rounded,
-                      size: 21,
+                      size: isDesktop ? 21 : 18,
                       color: _iconColor,
                     ),
                   ),
@@ -188,11 +190,11 @@ class AppBrandBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: btnGap),
         ],
         const LanguageToggle(),
         if (onSettingsTap != null) ...[
-          const SizedBox(width: 8),
+          SizedBox(width: btnGap),
           Tooltip(
             message: settingsTooltip ?? '',
             child: Material(
@@ -205,12 +207,12 @@ class AppBrandBar extends StatelessWidget {
                 customBorder: const CircleBorder(),
                 mouseCursor: SystemMouseCursors.click,
                 onTap: onSettingsTap,
-                child: const SizedBox(
-                  width: 40,
-                  height: 40,
+                child: SizedBox(
+                  width: btnSize,
+                  height: btnSize,
                   child: Center(
                     child: TopBarMenuIcon(
-                      size: 20,
+                      size: isDesktop ? 20 : 17.5,
                       color: _iconColor,
                     ),
                   ),

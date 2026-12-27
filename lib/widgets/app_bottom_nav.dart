@@ -61,133 +61,139 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final pillRadius = BorderRadius.circular(36);
+    final pillRadius = BorderRadius.circular(30);
 
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: pillRadius,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.warmDark.withValues(alpha: 0.15),
-                    blurRadius: 22,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: AppColors.warmDark.withValues(alpha: 0.06),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: pillRadius,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 6,
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.05,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 540),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: pillRadius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.14),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
                     ),
-                    decoration: BoxDecoration(
-                      color: _pillFill.withValues(alpha: 0.96),
-                      borderRadius: pillRadius,
-                      border: Border.all(
-                        color: _pillBorder,
-                        width: 1.2,
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.06),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: pillRadius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 4,
                       ),
-                    ),
-                    child: Row(
-                      children: List.generate(items.length, (i) {
-                        final item = items[i];
-                        final active = selectedIndex == i;
-                        return Expanded(
-                          child: Semantics(
-                            button: true,
-                            selected: active,
-                            label: lang.t(item.labelKey),
-                            child: HoverBuilder(
-                              builder: (context, hovered) {
-                                final itemColor = active
-                                    ? AppColors.linen
-                                    : _inkBlack;
+                      decoration: BoxDecoration(
+                        color: _pillFill.withValues(alpha: 0.96),
+                        borderRadius: pillRadius,
+                        border: Border.all(
+                          color: _pillBorder,
+                          width: 1.1,
+                        ),
+                      ),
+                      child: Row(
+                        children: List.generate(items.length, (i) {
+                          final item = items[i];
+                          final active = selectedIndex == i;
+                          return Expanded(
+                            child: Semantics(
+                              button: true,
+                              selected: active,
+                              label: lang.t(item.labelKey),
+                              child: HoverBuilder(
+                                builder: (context, hovered) {
+                                  final itemColor = active
+                                      ? AppColors.linen
+                                      : _inkBlack;
 
-                                return GestureDetector(
-                                  onTap: () => onTap(i),
-                                  behavior: HitTestBehavior.opaque,
-                                  // 48px+ tap target for elderly visitors.
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 180),
-                                    curve: Curves.easeOutCubic,
-                                    constraints: const BoxConstraints(
-                                      minHeight: 54,
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 6,
-                                      horizontal: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: active
-                                          ? _activeAccent
-                                          : (hovered
-                                                ? AppColors.warmDark.withValues(
-                                                    alpha: 0.05,
-                                                  )
-                                                : Colors.transparent),
-                                      borderRadius: BorderRadius.circular(28),
-                                      border: Border.all(
+                                  return GestureDetector(
+                                    onTap: () => onTap(i),
+                                    behavior: HitTestBehavior.opaque,
+                                    child: AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 180,
+                                      ),
+                                      curve: Curves.easeOutCubic,
+                                      constraints: const BoxConstraints(
+                                        minHeight: 46,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 5,
+                                        horizontal: 2,
+                                      ),
+                                      decoration: BoxDecoration(
                                         color: active
                                             ? _activeAccent
-                                            : Colors.transparent,
-                                        width: 0.9,
-                                      ),
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        NavBarIcon(
-                                          index: i,
-                                          size: 22,
-                                          color: itemColor,
+                                            : (hovered
+                                                  ? AppColors.warmDark
+                                                        .withValues(alpha: 0.05)
+                                                  : Colors.transparent),
+                                        borderRadius: BorderRadius.circular(24),
+                                        border: Border.all(
+                                          color: active
+                                              ? _activeAccent
+                                              : Colors.transparent,
+                                          width: 0.9,
                                         ),
-                                        const SizedBox(height: 4),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 2,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          NavBarIcon(
+                                            index: i,
+                                            size: 19,
+                                            color: itemColor,
                                           ),
-                                          child: Text(
-                                            lang.t(item.labelKey),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontFamily: 'Inter',
-                                              fontSize: 11,
-                                              height: 1.15,
-                                              color: itemColor,
-                                              fontWeight: active
-                                                  ? FontWeight.w700
-                                                  : FontWeight.w400,
+                                          const SizedBox(height: 3),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 2,
+                                            ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                lang.t(item.labelKey),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: TextStyle(
+                                                  fontFamily: 'Inter',
+                                                  fontSize: 10.5,
+                                                  height: 1.15,
+                                                  color: itemColor,
+                                                  fontWeight: active
+                                                      ? FontWeight.w700
+                                                      : FontWeight.w500,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-                        );
-                      }),
+                          );
+                        }),
+                      ),
                     ),
                   ),
                 ),

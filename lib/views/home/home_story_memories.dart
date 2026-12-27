@@ -79,7 +79,7 @@ class StoryPage extends StatelessWidget {
             (screenSize.height * 0.58).clamp(450.0, 540.0),
             math.max(0.0, screenSize.height - _heroReservedExtent),
           )
-        : (screenSize.width * 1.18).clamp(440.0, 530.0);
+        : (screenSize.width * 0.98).clamp(350.0, 440.0);
 
     return CustomScrollView(
       controller: controller,

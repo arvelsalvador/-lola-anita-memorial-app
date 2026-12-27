@@ -41,13 +41,13 @@ class Responsive {
   static double horizontalPadding(BuildContext context) {
     if (isDesktop(context)) return 32;
     if (isTablet(context)) return 24;
-    return 20;
+    return 16;
   }
 
   /// Bottom scroll clearance: desktop moves navigation into the top bar so
   /// tabs do not need to reserve space for the floating bottom nav.
   static double bottomNavClearance(BuildContext context) =>
-      isDesktop(context) ? 48 : 100;
+      isDesktop(context) ? 48 : 88;
 
   static double heroHeaderPaddingTop(BuildContext context) {
     if (isMobile(context)) return 48;

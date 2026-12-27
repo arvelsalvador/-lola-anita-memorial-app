@@ -77,7 +77,7 @@ class LolaHeroHeader extends StatelessWidget {
 
                   Center(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 24, 14, 10),
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
                       child: MediaQuery.withClampedTextScaling(
                         maxScaleFactor: 1.15,
                         child: FittedBox(
@@ -403,10 +403,10 @@ class _SoftParchmentCurvesPainter extends CustomPainter {
       Paint()..color = AppColors.sandBorder.withValues(alpha: 0.36),
     );
 
-    // Gentle layered champagne waves sweeping across the bottom.
+    // Gentle layered champagne waves sweeping across the lower hero.
     final backWave = Path()
-      ..moveTo(0, h * 0.90)
-      ..cubicTo(w * 0.28, h * 0.97, w * 0.68, h * 0.88, w, h * 0.82)
+      ..moveTo(0, h * 0.82)
+      ..cubicTo(w * 0.28, h * 0.90, w * 0.68, h * 0.80, w, h * 0.73)
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
@@ -416,14 +416,33 @@ class _SoftParchmentCurvesPainter extends CustomPainter {
     );
 
     final frontWave = Path()
-      ..moveTo(0, h * 0.93)
-      ..cubicTo(w * 0.34, h * 0.99, w * 0.72, h * 0.94, w, h * 0.88)
+      ..moveTo(0, h * 0.86)
+      ..cubicTo(w * 0.34, h * 0.93, w * 0.72, h * 0.87, w, h * 0.80)
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
     canvas.drawPath(
       frontWave,
-      Paint()..color = AppColors.archChampagne.withValues(alpha: 0.36),
+      Paint()..color = AppColors.archChampagne.withValues(alpha: 0.34),
+    );
+
+    // Smooth bottom feather into AppColors.cream so the waves stay visible
+    // while melting seamlessly into the Story section below with no hard edge.
+    final fadeRect = Rect.fromLTRB(0, h * 0.84, w, h);
+    canvas.drawRect(
+      fadeRect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.cream.withValues(alpha: 0.0),
+            AppColors.cream.withValues(alpha: 0.35),
+            AppColors.cream.withValues(alpha: 0.78),
+            AppColors.cream,
+          ],
+          stops: const [0.0, 0.38, 0.74, 1.0],
+        ).createShader(fadeRect),
     );
   }
 

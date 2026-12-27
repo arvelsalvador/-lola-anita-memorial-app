@@ -32,6 +32,24 @@ class LolaApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         scrollBehavior: const AppScrollBehavior(),
         theme: AppTheme.light,
+        builder: (context, child) {
+          if (child == null) return const SizedBox.shrink();
+          final mq = MediaQuery.of(context);
+          if (mq.size.width < Responsive.mobileBreakpoint) {
+            final widthFactor = mq.size.width < 380
+                ? 0.90
+                : (mq.size.width < 430 ? 0.94 : 1.0);
+            final effectiveScale =
+                (mq.textScaler.scale(1.0) * widthFactor).clamp(0.85, 1.15);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.linear(effectiveScale),
+              ),
+              child: child,
+            );
+          }
+          return child;
+        },
         initialRoute: AppRoutes.splash,
         routes: {
           AppRoutes.splash: (_) => const SplashPage(),
