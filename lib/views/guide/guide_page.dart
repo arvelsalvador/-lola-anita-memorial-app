@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/guide_art_precache.dart';
 import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
@@ -20,7 +21,7 @@ import 'package:nita/widgets/top_bar_icons.dart';
 
 /// Which tour a [GuidePage] runs.
 enum GuideTour {
-  /// Homepage: top bar, Abuloy touch, bottom navigation.
+  /// Home: responsive top-bar and navigation orientation.
   home,
 
   /// Gallery: the search bar, then the filter pills.
@@ -199,16 +200,26 @@ class _GuidePageState extends State<GuidePage> {
     GuideTour.family => familyGuideSteps,
     GuideTour.words => wordsGuideSteps,
     GuideTour.condolences => condolencesGuideSteps,
-    GuideTour.home => guideSteps,
+    GuideTour.home =>
+      Responsive.isDesktop(context) ? desktopGuideSteps : guideSteps,
   };
 
   final VisitorRepository _visitorRepo = const VisitorRepository();
   GuideController? _guideController;
   bool _guideOpenScheduled = false;
+  bool? _lastDesktopLayout;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final isDesktop = Responsive.isDesktop(context);
+    if (_lastDesktopLayout != null &&
+        _lastDesktopLayout != isDesktop &&
+        widget.tour == GuideTour.home) {
+      _step = 0;
+    }
+    _lastDesktopLayout = isDesktop;
+
     _guideController = context.read<GuideController>();
     if (!_guideOpenScheduled) {
       _guideOpenScheduled = true;
@@ -906,9 +917,7 @@ class _HighlightedAbuloy extends StatelessWidget {
             Container(
               width: ringSize,
               height: ringSize,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(shape: BoxShape.circle),
             ),
             const AbuloyTouchVisual(),
             // Same gold dashed outline as the Gallery spotlight.
@@ -1126,10 +1135,7 @@ class _CutoutStep extends StatelessWidget {
               key: outlineKey,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(outlineRadius),
-                border: Border.all(
-                  color: AppColors.paleGold,
-                  width: 2.2,
-                ),
+                border: Border.all(color: AppColors.paleGold, width: 2.2),
               ),
             ),
           ),
@@ -1172,9 +1178,7 @@ class _CutoutStep extends StatelessWidget {
             right: size.width - rect.right,
             top: rect.top + math.min(rect.height * 0.36, 175.0),
             child: const IgnorePointer(
-              child: ExcludeSemantics(
-                child: Center(child: PanHandHint()),
-              ),
+              child: ExcludeSemantics(child: Center(child: PanHandHint())),
             ),
           ),
         Positioned.fill(
@@ -1241,9 +1245,7 @@ class _CutoutStep extends StatelessWidget {
                               alignment: (overlayDialogueAtBottom || placeAbove)
                                   ? Alignment.bottomCenter
                                   : Alignment.topCenter,
-                              child: SingleChildScrollView(
-                                child: dialogue,
-                              ),
+                              child: SingleChildScrollView(child: dialogue),
                             );
                           },
                         ),
@@ -1488,10 +1490,7 @@ class _LitTopBar extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: AppColors.paleGold,
-              width: 2.2,
-            ),
+            border: Border.all(color: AppColors.paleGold, width: 2.2),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
@@ -1504,6 +1503,8 @@ class _LitTopBar extends StatelessWidget {
                 showBottomBorder: false,
                 onHelpTap: () {},
                 onSettingsTap: () {},
+                selectedNavIndex: 0,
+                onNavTap: (_) {},
               ),
             ),
           ),
@@ -1529,9 +1530,7 @@ class _TourBouncingArrow extends StatelessWidget {
     const cream = AppColors.cream;
 
     return Icon(
-      pointingUp
-          ? Icons.arrow_upward_rounded
-          : Icons.arrow_downward_rounded,
+      pointingUp ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
       size: _TourBouncingArrow.size,
       color: cream,
     );
@@ -1575,9 +1574,7 @@ List<_TopBarGuideItem> _guideItemsForSpotlight(
   final (AppGuideGlyph glyph, String label) = switch (spotlight) {
     GuideSpotlight.bottomNav => (
       AppGuideGlyph.pages,
-      lang.isEnglish
-          ? 'Pages'
-          : (lang.isBicol ? 'Mga Pahina' : 'Mga Pahina'),
+      lang.isEnglish ? 'Pages' : (lang.isBicol ? 'Mga Pahina' : 'Mga Pahina'),
     ),
     GuideSpotlight.abuloy => (
       AppGuideGlyph.abuloy,
@@ -1585,9 +1582,7 @@ List<_TopBarGuideItem> _guideItemsForSpotlight(
     ),
     GuideSpotlight.gallerySearchBar => (
       AppGuideGlyph.search,
-      lang.isEnglish
-          ? 'Search'
-          : (lang.isBicol ? 'Maghanap' : 'Maghanap'),
+      lang.isEnglish ? 'Search' : (lang.isBicol ? 'Maghanap' : 'Maghanap'),
     ),
     GuideSpotlight.galleryFilterPills => (
       AppGuideGlyph.filter,
@@ -1891,10 +1886,7 @@ class _BubblePointerPainter extends CustomPainter {
   final Color color;
   final bool pointingUp;
 
-  const _BubblePointerPainter({
-    required this.color,
-    required this.pointingUp,
-  });
+  const _BubblePointerPainter({required this.color, required this.pointingUp});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2100,9 +2092,7 @@ class _SpeechBubble extends StatelessWidget {
           if (maxHeight == null)
             _buildContent()
           else
-            Flexible(
-              child: SingleChildScrollView(child: _buildContent()),
-            ),
+            Flexible(child: SingleChildScrollView(child: _buildContent())),
           const SizedBox(height: 18),
           Row(
             children: [
@@ -2164,9 +2154,7 @@ class _SpeechBubble extends StatelessWidget {
                   backgroundColor: _accentGreen,
                   foregroundColor: AppColors.linen,
                   minimumSize: const Size(0, 42),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: compact ? 18 : 22,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: compact ? 18 : 22),
                   shape: const StadiumBorder(),
                   elevation: 0,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -2235,6 +2223,8 @@ class _HighlightedNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= 1024;
+
     // Keeps our floating pill AppBottomNav completely untouched, framed by a
     // luminous solid gold pill outline matching the top bar spotlight.
     return IgnorePointer(
@@ -2246,15 +2236,17 @@ class _HighlightedNav extends StatelessWidget {
             Positioned.fill(
               child: SafeArea(
                 top: false,
-                minimum: const EdgeInsets.only(bottom: 10),
+                minimum: const EdgeInsets.only(bottom: 8),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
+                      constraints: BoxConstraints(
+                        maxWidth: isWide ? 1440 : 540,
+                      ),
                       child: Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(36),
+                          borderRadius: BorderRadius.circular(isWide ? 96 : 30),
                           border: Border.all(
                             color: AppColors.paleGold,
                             width: 2.2,

@@ -698,6 +698,10 @@ const Map<String, String> translationsEn = {
   'guide_topbar_body':
       'Here you can see your name, change the language, get help, and '
       'open Settings.',
+  'guide_desktop_nav_title': 'Your pages are up here',
+  'guide_desktop_nav_body':
+      'Use these tabs to switch between Home, Gallery, Family, Words, and '
+      'Condolences. Help, language, and Settings are on the right.',
   'guide_abuloy_title': 'Abuloy, always within reach',
   'guide_abuloy_body':
       'Tap the gold button anytime to see the GCash details for sending '

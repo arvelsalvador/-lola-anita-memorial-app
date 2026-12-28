@@ -133,10 +133,10 @@ class AppBottomNav extends StatelessWidget {
                                         duration: AppMotion.fast,
                                         curve: AppMotion.easeOut,
                                         constraints: BoxConstraints(
-                                          minHeight: isWide ? 156 : 46,
+                                          minHeight: isWide ? 156 : 52,
                                         ),
                                         padding: EdgeInsets.symmetric(
-                                          vertical: isWide ? 16 : 5,
+                                          vertical: isWide ? 16 : 6,
                                           horizontal: isWide ? 8 : 2,
                                         ),
                                         decoration: BoxDecoration(
@@ -165,7 +165,7 @@ class AppBottomNav extends StatelessWidget {
                                           children: [
                                             NavBarIcon(
                                               index: i,
-                                              size: isWide ? 48 : 19,
+                                              size: isWide ? 48 : 21,
                                               color: itemColor,
                                             ),
                                             SizedBox(height: isWide ? 12 : 3),
@@ -184,7 +184,7 @@ class AppBottomNav extends StatelessWidget {
                                                     fontFamily: 'Inter',
                                                     fontSize: isWide
                                                         ? 32
-                                                        : 10.5,
+                                                        : 11.5,
                                                     height: 1.15,
                                                     color: itemColor,
                                                     fontWeight: active

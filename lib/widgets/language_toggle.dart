@@ -21,7 +21,7 @@ class LanguageToggle extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
     final code = DisplayUtils.languageCode(lang.language);
     final isDesktop = Responsive.isDesktop(context);
-    final btnSize = isDesktop ? 40.0 : 34.0;
+    final btnSize = isDesktop ? 44.0 : 38.0;
 
     return PressableScale(
       child: Semantics(
@@ -54,7 +54,7 @@ class LanguageToggle extends StatelessWidget {
                 height: btnSize,
                 child: Center(
                   child: TopBarGlobeIcon(
-                    size: isDesktop ? 20 : 17.5,
+                    size: isDesktop ? 22 : 19,
                     color: _iconColor,
                   ),
                 ),

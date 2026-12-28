@@ -539,8 +539,7 @@ const Map<String, String> translationsTl = {
   'words_quote_4_name': 'Roberto Daiz',
   'words_quote_5': 'Salamat at paalam.',
   'words_quote_5_name': 'Rodolfo Daiz',
-  'words_quote_6':
-      'Sana maayos ka kung nasaan ka man, at sana masaya ka.',
+  'words_quote_6': 'Sana maayos ka kung nasaan ka man, at sana masaya ka.',
   'words_quote_6_name': 'Sonia Daiz',
   // Mga apo
   'words_quote_7':
@@ -719,6 +718,10 @@ const Map<String, String> translationsTl = {
   'guide_topbar_body':
       'Pindutin ang button ng wika (TL / BC / EN) para magpalit ng wika. '
       'Ang gear ay nagbubukas ng Mga Setting.',
+  'guide_desktop_nav_title': 'Nasa itaas ang mga pahina',
+  'guide_desktop_nav_body':
+      'Pindutin ang tab para lumipat sa Tahanan, Galeri, Pamilya, Mga Salita, '
+      'o Pakikiramay. Nasa kanan ang tulong, wika, at Mga Setting.',
   'guide_abuloy_title': 'Abuloy, laging abot-kamay',
   'guide_abuloy_body':
       'Pindutin ang gintong button para makita ang GCash details para sa '

@@ -72,7 +72,7 @@ const GuideStep navGuideStep = GuideStep(
   spotlight: GuideSpotlight.bottomNav,
 );
 
-/// Top bar first, then the bottom nav.
+/// The mobile tour introduces the utility bar, then the bottom navigation.
 const List<GuideStep> guideSteps = [
   GuideStep(
     art: GuideArt.wave,
@@ -81,6 +81,17 @@ const List<GuideStep> guideSteps = [
     spotlight: GuideSpotlight.topBar,
   ),
   navGuideStep,
+];
+
+/// Desktop navigation and utility actions share one top bar, so explain them
+/// together and spotlight the real desktop navigation there.
+const List<GuideStep> desktopGuideSteps = [
+  GuideStep(
+    art: GuideArt.wave,
+    titleKey: 'guide_desktop_nav_title',
+    bodyKey: 'guide_desktop_nav_body',
+    spotlight: GuideSpotlight.topBar,
+  ),
 ];
 
 /// The Gallery search-bar stop. The search field narrows the photo grid as
@@ -185,6 +196,4 @@ const GuideStep condolencesReplyReactStep = GuideStep(
 );
 
 /// The Pakikiramay tour: private message stop.
-const List<GuideStep> condolencesGuideSteps = [
-  condolencesPrivateMessageStep,
-];
+const List<GuideStep> condolencesGuideSteps = [condolencesPrivateMessageStep];

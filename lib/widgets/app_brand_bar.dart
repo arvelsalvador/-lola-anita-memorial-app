@@ -66,7 +66,7 @@ class AppBrandBar extends StatelessWidget {
 
   /// Height of the interactive bar row.
   static double barHeightFor(BuildContext context) =>
-      Responsive.isDesktop(context) ? 72 : 56;
+      Responsive.isDesktop(context) ? 80 : 62;
 
   static const Color _barFill = AppColors.cream;
   static const Color _buttonFill = AppColors.paper;
@@ -80,7 +80,7 @@ class AppBrandBar extends StatelessWidget {
     final showDesktopNav =
         isDesktop && selectedNavIndex != null && onNavTap != null;
     final hasGreeting = greeting != null && greeting!.isNotEmpty;
-    final btnSize = isDesktop ? 40.0 : 34.0;
+    final btnSize = isDesktop ? 44.0 : 38.0;
     final btnGap = isDesktop ? 8.0 : 6.0;
 
     final brandGroup = hasGreeting
@@ -96,7 +96,7 @@ class AppBrandBar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: isDesktop ? 13 : 11.5,
+                    fontSize: isDesktop ? 13.5 : 12.5,
                     fontWeight: FontWeight.w400,
                     height: 1.2,
                     letterSpacing: 0.1,
@@ -110,7 +110,7 @@ class AppBrandBar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: isDesktop ? 20 : 16.5,
+                    fontSize: isDesktop ? 21 : 17.5,
                     fontWeight: FontWeight.w600,
                     height: 1.15,
                     letterSpacing: -0.3,
@@ -126,7 +126,7 @@ class AppBrandBar extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: isDesktop ? 20 : 17,
+              fontSize: isDesktop ? 21 : 18,
               fontWeight: FontWeight.w600,
               height: 1.15,
               letterSpacing: -0.3,
@@ -190,7 +190,7 @@ class AppBrandBar extends StatelessWidget {
                     child: Center(
                       child: Icon(
                         Icons.help_outline_rounded,
-                        size: isDesktop ? 21 : 18,
+                        size: isDesktop ? 23 : 20,
                         color: _iconColor,
                       ),
                     ),
@@ -225,7 +225,7 @@ class AppBrandBar extends StatelessWidget {
                     height: btnSize,
                     child: Center(
                       child: TopBarMenuIcon(
-                        size: isDesktop ? 20 : 17.5,
+                        size: isDesktop ? 22 : 19,
                         color: _iconColor,
                       ),
                     ),
@@ -362,8 +362,8 @@ class _DesktopTopNav extends StatelessWidget {
                         duration: AppMotion.fast,
                         curve: AppMotion.easeOut,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
+                          horizontal: 15,
+                          vertical: 9,
                         ),
                         decoration: BoxDecoration(
                           color: active
@@ -387,7 +387,7 @@ class _DesktopTopNav extends StatelessWidget {
                               children: [
                                 NavBarIcon(
                                   index: i,
-                                  size: 17,
+                                  size: 18,
                                   color: active
                                       ? _activeInk
                                       : (hovered
@@ -399,7 +399,7 @@ class _DesktopTopNav extends StatelessWidget {
                                   label,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     fontWeight: active
                                         ? FontWeight.w600
                                         : FontWeight.w500,

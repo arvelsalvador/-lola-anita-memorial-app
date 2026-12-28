@@ -733,6 +733,10 @@ const Map<String, String> translationsBi = {
   'guide_topbar_body':
       'Pindoton an button kan tataramon (TL / BC / EN) para magsalida nin '
       'tataramon. An gear nagbubukas kan Mga Setting.',
+  'guide_desktop_nav_title': 'Yaon sa itaas an mga pahina',
+  'guide_desktop_nav_body':
+      'Pindoton an tab para lumipat sa Harong, Galeriya, Pamilya, Mga Tataramon, '
+      'o Pakikiramay. An tabang, tataramon, asin Mga Setting yaon sa too.',
   'guide_abuloy_title': 'Abuloy, yaon sa kamot',
   'guide_abuloy_body':
       'Pindoton an bulawan na button para mahiling an GCash details para '
