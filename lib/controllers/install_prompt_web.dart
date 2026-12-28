@@ -68,26 +68,57 @@ class InstallPromptPlatform {
     }
   }
 
-  /// True when running in a mobile/tablet browser (phones & touch tablets)
-  /// so desktop visitors are not interrupted by the mobile install sheet.
-  bool get isMobileBrowser {
+  /// True only when running in a mobile phone browser (e.g. iPhone, iPod,
+  /// Android phone). Explicitly excludes PCs/desktops, tablets (iPad,
+  /// iPadOS, Android tablets), and any other non-phone devices.
+  bool get isMobilePhone {
     try {
       final ua = _navigator.userAgent;
-      if (ua.contains('Android') ||
-          ua.contains('iPhone') ||
-          ua.contains('iPad') ||
+
+      // Exclude tablets and desktop OSes explicitly first.
+      if (ua.contains('iPad') ||
+          ua.contains('Tablet') ||
+          ua.contains('PlayBook') ||
+          ua.contains('Silk') ||
+          ua.contains('Kindle') ||
+          ua.contains('Macintosh') ||
+          ua.contains('Windows NT') ||
+          ua.contains('CrOS')) {
+        return false;
+      }
+
+      // Standard mobile phone user-agent tokens.
+      if (ua.contains('iPhone') ||
           ua.contains('iPod') ||
-          ua.contains('Mobile') ||
-          (_navigator.maxTouchPoints > 1 && ua.contains('Macintosh'))) {
+          (ua.contains('Android') && ua.contains('Mobile')) ||
+          ua.contains('Windows Phone') ||
+          ua.contains('IEMobile') ||
+          ua.contains('Opera Mini') ||
+          ua.contains('BlackBerry') ||
+          ua.contains('BB10') ||
+          ua.contains('webOS')) {
         return true;
       }
+
+      // Exclude desktop Linux/X11 browsers.
+      if (ua.contains('X11') ||
+          (ua.contains('Linux') && !ua.contains('Android'))) {
+        return false;
+      }
+
+      // Fallback for reduced-UA mobile phone browsers: coarse touch pointer,
+      // no hover capability, and phone-sized viewport.
       return _window.matchMedia('(pointer: coarse)').matches &&
-          _window.matchMedia('(max-width: 900px)').matches;
+          _window.matchMedia('(hover: none)').matches &&
+          _window.matchMedia('(max-width: 600px)').matches;
     } catch (error) {
-      debugPrint('InstallPrompt: mobile check failed ($error)');
+      debugPrint('InstallPrompt: mobile phone check failed ($error)');
       return false;
     }
   }
+
+  /// Alias kept for callers checking mobile browser eligibility.
+  bool get isMobileBrowser => isMobilePhone;
 
   /// True only for Safari on iPhone or iPad.
   ///

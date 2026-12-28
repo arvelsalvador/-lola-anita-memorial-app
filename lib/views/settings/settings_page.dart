@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/controllers/install_prompt_controller.dart';
@@ -224,7 +223,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 );
               },
             ),
-            if (kIsWeb && !InstallPromptController.shared.isStandalone) ...[
+            if (InstallPromptController.shared.isEligibleDevice) ...[
               const Divider(
                 height: 1,
                 thickness: 1,

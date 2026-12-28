@@ -32,8 +32,16 @@ class InstallPromptController extends ChangeNotifier {
   /// True when the page is already running as an installed standalone PWA.
   bool get isStandalone => _platform.isStandalone;
 
-  /// True when the visitor is on a mobile browser.
-  bool get isMobileBrowser => _platform.isMobileBrowser;
+  /// True only when running on a mobile phone web browser (excludes PCs,
+  /// desktops, tablets, and native builds).
+  bool get isMobilePhone => kIsWeb && _platform.isMobilePhone;
+
+  /// True when the visitor is on a mobile phone browser.
+  bool get isMobileBrowser => isMobilePhone;
+
+  /// Single source of truth: true only on a mobile phone web browser that is
+  /// not already running as an installed standalone PWA.
+  bool get isEligibleDevice => isMobilePhone && !isStandalone;
 
   /// True when a native browser install prompt is currently ready to trigger.
   bool get hasDeferredPrompt => _platform.hasDeferredPrompt;
@@ -41,9 +49,9 @@ class InstallPromptController extends ChangeNotifier {
   /// True when iPhone/iPad Safari needs the Share-sheet instructions.
   bool get needsIosInstructions => _platform.isIosSafari;
 
-  /// Starts listening for the browser's install event.
+  /// Starts listening for the browser's install event on eligible phones.
   void start() {
-    if (!kIsWeb || _disposed) return;
+    if (!isMobilePhone || _disposed) return;
     try {
       _platform.listen(_notifyInstallAvailable);
     } catch (error) {
@@ -51,17 +59,14 @@ class InstallPromptController extends ChangeNotifier {
     }
   }
 
-  /// Returns true when the download pop-up should auto-appear for this web visit.
+  /// Returns true when the download pop-up should auto-appear for this visit.
   ///
-  /// Shows on any non-standalone web browser (mobile or desktop) unless the
-  /// visitor already saw it this session or chose "Don't show this again".
+  /// Only shows on non-standalone mobile phone browsers unless the visitor
+  /// already saw it this session or chose "Don't show this again".
   Future<bool> canShowPrompt() async {
-    if (!kIsWeb || _disposed || _shownThisSession) return false;
+    if (!isEligibleDevice || _disposed || _shownThisSession) return false;
 
     try {
-      // Already installed and running on its own? Never ask again.
-      if (_platform.isStandalone) return false;
-
       await _loadDontShowState();
       if (_disposed || _dontShowAgain || _shownThisSession) return false;
 
@@ -81,7 +86,7 @@ class InstallPromptController extends ChangeNotifier {
 
   /// Opens the browser's own install prompt.
   Future<bool> triggerInstall() async {
-    if (!kIsWeb || _disposed) return false;
+    if (!isMobilePhone || _disposed) return false;
     final started = await _platform.triggerInstall();
     if (started) markShown();
     return started;

@@ -208,15 +208,15 @@ class _HomepageDownloadAppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!kIsWeb) return const SizedBox.shrink();
-
     final controller = InstallPromptController.shared;
+    if (!controller.isEligibleDevice) return const SizedBox.shrink();
+
     controller.start();
 
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        if (controller.isStandalone) return const SizedBox.shrink();
+        if (!controller.isEligibleDevice) return const SizedBox.shrink();
 
         final lang = context.watch<LanguageProvider>();
         final label = lang.isEnglish

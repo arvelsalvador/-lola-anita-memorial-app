@@ -10,18 +10,18 @@ import 'package:nita/widgets/qr_code_box.dart';
 /// Pause before the download pop-up appears after opening the site.
 const Duration _installPromptDelay = Duration(seconds: 2);
 
-/// Shows the download pop-up after a 2-second delay on web visits, unless the
-/// app is already installed or the visitor tapped "Don't show this again".
+/// Shows the download pop-up after a 2-second delay on mobile phone web visits,
+/// unless the app is already installed or the visitor tapped "Don't show this
+/// again". Completely disabled on PC/desktop, tablets, and native builds.
 Future<void> showInstallPromptIfEligible(BuildContext context) async {
-  if (!kIsWeb) return;
-
   final controller = InstallPromptController.shared;
+  if (!controller.isEligibleDevice) return;
 
   try {
     controller.start();
 
     await Future<void>.delayed(_installPromptDelay);
-    if (!context.mounted) return;
+    if (!context.mounted || !controller.isEligibleDevice) return;
 
     if (!await _waitForCurrentRoute(context)) return;
 
@@ -35,13 +35,12 @@ Future<void> showInstallPromptIfEligible(BuildContext context) async {
   }
 }
 
-/// Opens the clean QR + "I-download Ngayon" pop-up card first whenever the
-/// visitor taps the Download App button on the homepage or in Settings.
+/// Opens the clean QR + "I-download Ngayon" pop-up card whenever the visitor
+/// taps the Download App button on a mobile phone. No-op on non-phone devices.
 Future<void> handleManualInstallTap(BuildContext context) async {
-  if (!kIsWeb) return;
   final controller = InstallPromptController.shared;
+  if (!controller.isEligibleDevice || !context.mounted) return;
   controller.start();
-  if (controller.isStandalone || !context.mounted) return;
   await _presentInstallDialog(context, controller: controller, manual: true);
 }
 
