@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
@@ -75,31 +73,27 @@ class AppBottomNav extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: isWide ? 1440 : 540),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: pillRadius,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.warmDark.withValues(
-                        alpha: isWide ? 0.10 : 0.14,
+              child: RepaintBoundary(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: pillRadius,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.warmDark.withValues(
+                          alpha: isWide ? 0.10 : 0.14,
+                        ),
+                        blurRadius: 16,
+                        offset: const Offset(0, 5),
                       ),
-                      blurRadius: 20,
-                      offset: const Offset(0, 6),
-                    ),
-                    BoxShadow(
-                      color: AppColors.warmDark.withValues(alpha: 0.06),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: pillRadius,
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(
-                      sigmaX: isWide ? 8 : 18,
-                      sigmaY: isWide ? 8 : 18,
-                    ),
+                      BoxShadow(
+                        color: AppColors.warmDark.withValues(alpha: 0.06),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: pillRadius,
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: isWide ? 8 : 4,
@@ -107,7 +101,7 @@ class AppBottomNav extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: _pillFill.withValues(
-                          alpha: isWide ? 0.99 : 0.96,
+                          alpha: isWide ? 0.99 : 0.97,
                         ),
                         borderRadius: pillRadius,
                         border: Border.all(

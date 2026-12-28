@@ -29,6 +29,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   // Search text the visitor typed. Empty string = no search filter.
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
 
   /// Global rect source for the Gallery guide: the lit bar is the real one.
   final GlobalKey _searchBarKey = GlobalKey();
@@ -92,7 +93,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             ),
             child: TextField(
               controller: _searchController,
-              onChanged: (value) => setState(() => _searchQuery = value),
+              onChanged: _onSearchChanged,
               style: const TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 14.5,
@@ -117,7 +118,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                   minWidth: 42,
                   minHeight: 42,
                 ),
-                suffixIcon: _searchQuery.isEmpty
+                suffixIcon: _searchController.text.isEmpty && _searchQuery.isEmpty
                     ? null
                     : IconButton(
                         icon: const Icon(
@@ -126,6 +127,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                           color: AppColors.muted,
                         ),
                         onPressed: () {
+                          _searchDebounce?.cancel();
                           _searchController.clear();
                           setState(() => _searchQuery = '');
                         },
@@ -663,7 +665,28 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     }
   }
 
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    if (value.isEmpty) {
+      if (_searchQuery.isNotEmpty) {
+        setState(() => _searchQuery = '');
+      }
+      return;
+    }
+    _searchDebounce = Timer(const Duration(milliseconds: 180), () {
+      if (!mounted || _searchQuery == value) return;
+      setState(() => _searchQuery = value);
+    });
+  }
+
   late final math.Random _shuffleRandom;
+
+  /// Cached playable images & available groups so rebuilds don't allocate
+  /// fresh lists (which previously caused HeroSlideshowCard to reset its timer).
+  List<GalleryImageItem>? _cachedPlayableSource;
+  late List<GalleryImageItem> _cachedPlayableImages;
+  List<GalleryImageItem>? _cachedGroupsSource;
+  late List<GalleryGroup> _cachedGroups;
 
   /// The photos in shuffled order — computed once, then reused so every
   /// rebuild shows the same mixed order.
@@ -675,6 +698,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     widget.activeTab?.removeListener(_onActiveTabChanged);
     widget.guideRequests?.removeListener(_onGuideRequested);
     _hulingArawRect.dispose();
@@ -710,12 +734,25 @@ class _GalleryGridViewState extends State<GalleryGridView> {
 
   /// Photos that may auto-play in the highlights slideshow; the final-day
   /// Remembrances are deliberately kept out of it.
-  List<GalleryImageItem> get _playableImages =>
-      widget.images.where((i) => i.group != GalleryGroup.remembrances).toList();
+  List<GalleryImageItem> get _playableImages {
+    if (!identical(_cachedPlayableSource, widget.images)) {
+      _cachedPlayableSource = widget.images;
+      _cachedPlayableImages = widget.images
+          .where((i) => i.group != GalleryGroup.remembrances)
+          .toList(growable: false);
+    }
+    return _cachedPlayableImages;
+  }
 
-  List<GalleryGroup> get _groups => GalleryGroup.values
-      .where((g) => widget.images.any((i) => i.group == g))
-      .toList();
+  List<GalleryGroup> get _groups {
+    if (!identical(_cachedGroupsSource, widget.images)) {
+      _cachedGroupsSource = widget.images;
+      _cachedGroups = GalleryGroup.values
+          .where((g) => widget.images.any((i) => i.group == g))
+          .toList(growable: false);
+    }
+    return _cachedGroups;
+  }
 
   int _columnsFor(double width) {
     if (width >= Responsive.wideDesktopBreakpoint) return 5;
@@ -748,6 +785,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     return CustomScrollView(
       controller: widget.controller,
       primary: false,
+      cacheExtent: 600,
       slivers: [
         SliverToBoxAdapter(
           child: RevealOnAppear(
@@ -960,55 +998,56 @@ class _PhotoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final reduceMotion = AppMotion.reduceMotion(context);
     final photo = Image.asset(
       item.path,
       fit: BoxFit.cover,
-      filterQuality: FilterQuality.high,
+      cacheWidth: ImageDecode.width(400, context),
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || reduceMotion) return child;
+        return AnimatedOpacity(
+          opacity: frame == null ? 0.0 : 1.0,
+          duration: AppMotion.fast,
+          curve: AppMotion.easeOut,
+          child: child,
+        );
+      },
       errorBuilder: (c, e, s) => Container(
         color: AppColors.cream,
         child: const Icon(Icons.broken_image, size: 32, color: AppColors.muted),
       ),
     );
 
-    return Semantics(
-      button: true,
-      label: locked ? lang.t('gallery_tap_to_reveal') : lang.t(item.group.key),
-      child: HoverBuilder(
-        builder: (context, hovered) => GestureDetector(
-          onTap: onTap,
-          child: AspectRatio(
-            aspectRatio: _aspectRatioFor(index),
-            child: OrnamentalCard(
-              clipBehavior: Clip.antiAlias,
-              radius: 16,
-              borderColor: locked ? AppColors.sage : AppColors.gold,
-              borderAlpha: hovered ? 0.55 : (locked ? 0.35 : 0.18),
-              borderWidth: hovered ? 1.1 : 0.6,
-              shadowOpacity: hovered ? 0.16 : 0.10,
-              shadowBlur: hovered ? 18 : 12,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    color: AppColors.cream,
-                    child: const Center(
-                      child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.rose,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (locked)
-                    ImageFiltered(
-                      imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: photo,
-                    )
-                  else
-                    photo,
+    return RepaintBoundary(
+      child: Semantics(
+        button: true,
+        label: locked ? lang.t('gallery_tap_to_reveal') : lang.t(item.group.key),
+        child: HoverBuilder(
+          builder: (context, hovered) => GestureDetector(
+            onTap: onTap,
+            child: AspectRatio(
+              aspectRatio: _aspectRatioFor(index),
+              child: OrnamentalCard(
+                clipBehavior: Clip.antiAlias,
+                radius: 16,
+                borderColor: locked ? AppColors.sage : AppColors.gold,
+                borderAlpha: hovered ? 0.55 : (locked ? 0.35 : 0.18),
+                borderWidth: hovered ? 1.1 : 0.6,
+                shadowOpacity: hovered ? 0.16 : 0.10,
+                shadowBlur: hovered ? 18 : 12,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    const ColoredBox(color: AppColors.cream),
+                    if (locked)
+                      ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                        child: photo,
+                      )
+                    else
+                      photo,
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -1146,6 +1185,7 @@ class _PhotoCard extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
             ),
           ),
         ),

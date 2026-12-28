@@ -22,6 +22,8 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data' show Float32List;
 import 'dart:ui' show PointMode;
 
 import 'package:flutter/gestures.dart';
@@ -32,6 +34,7 @@ import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/core/utils/display_utils.dart';

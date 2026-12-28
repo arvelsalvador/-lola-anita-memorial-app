@@ -477,7 +477,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
       ..translateByDouble(dx, dy, 0, 1)
       ..scaleByDouble(scale, scale, scale, 1);
 
-    if (!animate) {
+    if (!animate || AppMotion.reduceMotion(context)) {
       _animController.stop();
       _transform.value = target;
       return;
@@ -885,8 +885,9 @@ class _EditorialRootNode extends StatelessWidget {
                         ? Image.asset(
                             member.photoPath!,
                             fit: BoxFit.cover,
+                            gaplessPlayback: true,
                             filterQuality: FilterQuality.medium,
-                            cacheWidth: ImageDecode.width(188, context),
+                            cacheWidth: ImageDecode.width(142, context),
                           )
                         : Container(
                             color: AppColors.blushPaper,
@@ -1018,9 +1019,10 @@ class _EditorialPortraitNode extends StatelessWidget {
                       ? Image.asset(
                           member.photoPath!,
                           fit: BoxFit.cover,
+                          gaplessPlayback: true,
                           filterQuality: FilterQuality.medium,
                           cacheWidth: ImageDecode.width(
-                            avatarSize * 2,
+                            avatarSize * 1.5,
                             context,
                           ),
                           errorBuilder: (_, _, _) => _initialsFill(initials),
@@ -1067,10 +1069,17 @@ class _EditorialPortraitNode extends StatelessWidget {
 }
 
 /// Paints an infinite full-viewport dotted canvas grid that tracks the
-/// [InteractiveViewer] transform in a single batched `drawPoints` call
-/// (zero per-dot shaders and zero widget rebuilds while panning/zooming).
+/// [InteractiveViewer] transform in a single batched `drawRawPoints` call
+/// using a reused [Float32List] buffer (zero per-frame Offset allocations and
+/// zero widget rebuilds while panning/zooming).
 class _FamilyCanvasGridPainter extends CustomPainter {
   final TransformationController transform;
+
+  static final Paint _dotPaint = Paint()
+    ..color = const Color(0x8CD1D5DB)
+    ..strokeCap = StrokeCap.round;
+
+  Float32List _buffer = Float32List(0);
 
   _FamilyCanvasGridPainter({required this.transform})
     : super(repaint: transform);
@@ -1082,25 +1091,38 @@ class _FamilyCanvasGridPainter extends CustomPainter {
     final tx = matrix.storage[12];
     final ty = matrix.storage[13];
 
-    final step = 28.0 * scale;
+    // Floor dot spacing at 18px so zoomed-out views stay crisp without
+    // flooding low-end GPUs with thousands of dense points.
+    final step = math.max(18.0, 28.0 * scale);
     final startX = (tx + 14.0 * scale) % step;
     final startY = (ty + 14.0 * scale) % step;
 
-    final points = <Offset>[];
+    final cols = ((size.width - startX) / step).ceil();
+    final rows = ((size.height - startY) / step).ceil();
+    if (cols <= 0 || rows <= 0) return;
+
+    final needed = cols * rows * 2;
+    if (_buffer.length < needed) {
+      _buffer = Float32List(needed);
+    }
+
+    var i = 0;
     for (var y = startY; y < size.height; y += step) {
       for (var x = startX; x < size.width; x += step) {
-        points.add(Offset(x, y));
+        if (i + 1 >= _buffer.length) break;
+        _buffer[i++] = x;
+        _buffer[i++] = y;
       }
     }
 
-    if (points.isEmpty) return;
+    if (i == 0) return;
 
-    final dotPaint = Paint()
-      ..color = const Color(0x8CD1D5DB)
-      ..strokeWidth = (2.6 * scale).clamp(1.6, 4.0)
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawPoints(PointMode.points, points, dotPaint);
+    _dotPaint.strokeWidth = (2.6 * scale).clamp(1.6, 4.0);
+    canvas.drawRawPoints(
+      PointMode.points,
+      Float32List.sublistView(_buffer, 0, i),
+      _dotPaint,
+    );
   }
 
   @override

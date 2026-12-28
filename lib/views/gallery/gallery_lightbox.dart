@@ -60,7 +60,7 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
     final itemSpan = _thumbSize + _thumbGap;
     final target = (index * itemSpan) - (pos.viewportDimension - _thumbSize) / 2;
     final clamped = target.clamp(pos.minScrollExtent, pos.maxScrollExtent);
-    if (animate) {
+    if (animate && !AppMotion.reduceMotion(context)) {
       _thumbController.animateTo(
         clamped,
         duration: const Duration(milliseconds: 220),
@@ -418,7 +418,9 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                             child: Image.asset(
                               image.path,
                               fit: BoxFit.contain,
-                              filterQuality: FilterQuality.high,
+                              cacheWidth: _decodeWidth(context),
+                              gaplessPlayback: true,
+                              filterQuality: FilterQuality.medium,
                               errorBuilder: (c, e, s) => const Icon(
                                 Icons.broken_image,
                                 size: 80,

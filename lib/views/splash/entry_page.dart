@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/controllers/guide_controller.dart';
@@ -10,6 +12,7 @@ import 'package:nita/views/guide/guide_choice_dialog.dart';
 import 'package:nita/views/home/home_page.dart';
 import 'package:nita/views/splash/visitor_gate_form.dart';
 import 'package:nita/widgets/app_brand_bar.dart';
+import 'package:nita/widgets/install_app_dialog.dart';
 
 /// The entry screen shown once to new visitors: collects name and address,
 /// and upon submission presents the Guide-choice popup on the same page
@@ -33,6 +36,7 @@ class _EntryPageState extends State<EntryPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       precacheGuideArt(context);
+      unawaited(showInstallPromptIfEligible(context));
     });
   }
 

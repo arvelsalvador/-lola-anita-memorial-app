@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:nita/controllers/condolences_controller.dart';
-import 'package:nita/controllers/forum_controller.dart';
 import 'package:nita/controllers/gallery_controller.dart';
 import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/controllers/home_controller.dart';
@@ -180,7 +179,6 @@ void main() {
             galleryController: GalleryController(),
             wordsController: WordsController(),
             condolencesController: CondolencesController(),
-            forumController: ForumController(),
           ),
         ),
       );

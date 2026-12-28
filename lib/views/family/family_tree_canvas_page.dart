@@ -355,31 +355,33 @@ class _FamilyTreeCanvasPageState extends State<FamilyTreeCanvasPage> {
                   minScale: 0.4,
                   maxScale: 2.5,
                   boundaryMargin: const EdgeInsets.all(200),
-                  child: SizedBox(
-                    width: _canvasSize.width,
-                    height: _canvasSize.height,
-                    child: Stack(
-                      children: [
-                        CustomPaint(
-                          size: _canvasSize,
-                          painter: _TreeEdgePainter(_edges),
-                        ),
-                        CustomPaint(
-                          size: _canvasSize,
-                          painter: _SiblingEdgePainter(_siblingEdges),
-                        ),
-                        for (final node in _nodes)
-                          Positioned(
-                            left: node.rect.left,
-                            top: node.rect.top,
-                            width: node.rect.width,
-                            height: node.rect.height,
-                            child: _TreeNodeCard(
-                              member: node.member,
-                              isRoot: node.isRoot,
-                            ),
+                  child: RepaintBoundary(
+                    child: SizedBox(
+                      width: _canvasSize.width,
+                      height: _canvasSize.height,
+                      child: Stack(
+                        children: [
+                          CustomPaint(
+                            size: _canvasSize,
+                            painter: _TreeEdgePainter(_edges),
                           ),
-                      ],
+                          CustomPaint(
+                            size: _canvasSize,
+                            painter: _SiblingEdgePainter(_siblingEdges),
+                          ),
+                          for (final node in _nodes)
+                            Positioned(
+                              left: node.rect.left,
+                              top: node.rect.top,
+                              width: node.rect.width,
+                              height: node.rect.height,
+                              child: _TreeNodeCard(
+                                member: node.member,
+                                isRoot: node.isRoot,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

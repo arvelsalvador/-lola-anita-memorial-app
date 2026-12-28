@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/constants/donation.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/utils/motion.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/ornament_divider.dart';
@@ -179,6 +180,8 @@ class _QrImage extends StatelessWidget {
               qrAssetPath,
               width: 190,
               height: 190,
+              cacheWidth: ImageDecode.width(190, context),
+              gaplessPlayback: true,
               // Contain, not cover: a non-square source JPG must keep its
               // full quiet zone or the QR stops scanning. The card
               // background is already white, so letterboxing is invisible.

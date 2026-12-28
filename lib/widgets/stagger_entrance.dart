@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nita/core/utils/motion.dart';
 
 /// Staggered fade + rise entrance: fades a child in over the [begin]-[end]
 /// slice of a shared parent animation, optionally rising from [offset].
@@ -22,6 +23,9 @@ class StaggerEntrance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppMotion.reduceMotion(context)) {
+      return child;
+    }
     final animation = CurvedAnimation(
       parent: controller,
       curve: Interval(begin, end, curve: curve),

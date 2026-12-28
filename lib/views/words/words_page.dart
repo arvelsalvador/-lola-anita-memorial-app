@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/ui/responsive.dart';
@@ -236,6 +235,7 @@ class _WordsPageState extends State<WordsPage> {
     return CustomScrollView(
       controller: widget.controller,
       primary: false,
+      cacheExtent: 500,
       physics: locked ? const NeverScrollableScrollPhysics() : null,
       slivers: [
         SliverToBoxAdapter(
@@ -385,23 +385,22 @@ class _WordsPageState extends State<WordsPage> {
           )
         else
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 100),
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 132),
             sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                for (var i = 0; i < quotes.length; i++)
-                  Padding(
-                    key: ValueKey(quotes[i].quoteKey),
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: RevealOnAppear(
-                      id: 'words-quote-${quotes[i].quoteKey}',
-                      index: 3 + i,
-                      floatUp: true,
-                      animate: i < 6,
-                      child: FamilyQuoteCard(quote: quotes[i]),
-                    ),
+              delegate: SliverChildBuilderDelegate(
+                (context, i) => Padding(
+                  key: ValueKey(quotes[i].quoteKey),
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: RevealOnAppear(
+                    id: 'words-quote-${quotes[i].quoteKey}',
+                    index: 3 + i,
+                    floatUp: true,
+                    animate: i < 6,
+                    child: FamilyQuoteCard(quote: quotes[i]),
                   ),
-                const SizedBox(height: 32),
-              ]),
+                ),
+                childCount: quotes.length,
+              ),
             ),
           ),
       ],
@@ -621,21 +620,22 @@ class FamilyQuoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.parchment,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-      child: Column(
+    return RepaintBoundary(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.parchment,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border, width: 1.0),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -709,6 +709,7 @@ class FamilyQuoteCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -749,7 +750,8 @@ class _MemberAvatar extends StatelessWidget {
         child: Image.asset(
           path,
           fit: BoxFit.cover,
-          filterQuality: FilterQuality.high,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
           cacheWidth: ImageDecode.width(size, context),
           errorBuilder: (_, _, _) =>
               GradientAvatar(size: size, initials: _initialsOf(name)),

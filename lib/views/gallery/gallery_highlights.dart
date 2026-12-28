@@ -724,10 +724,13 @@ class _KenBurnsPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final decodeWidth = Responsive.isDesktop(context) ? 1600 : 1080;
     return Image.asset(
       item.path,
       fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
+      cacheWidth: decodeWidth,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
       errorBuilder: (c, e, s) => const Padding(
         padding: EdgeInsets.all(48),
         child: Icon(Icons.broken_image, size: 72, color: AppColors.muted),

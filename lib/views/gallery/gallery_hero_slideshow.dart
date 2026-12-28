@@ -331,7 +331,9 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
               Image.asset(
                 item.path,
                 fit: BoxFit.cover,
-                filterQuality: FilterQuality.high,
+                cacheWidth: ImageDecode.width(size, context),
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.medium,
                 errorBuilder: (c, e, s) => Container(
                   color: AppColors.cream,
                   child: const Icon(

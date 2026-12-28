@@ -7,16 +7,11 @@ import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/motion.dart';
 import 'package:nita/widgets/qr_code_box.dart';
 
-/// Pause before the invitation appears, so Home can settle first.
+/// Pause before the download pop-up appears after opening the site.
 const Duration _installPromptDelay = Duration(seconds: 2);
 
-/// How long a browser may take to announce installability after that pause.
-const Duration _browserPromptGrace = Duration(seconds: 10);
-
-/// Shows the gentle install invitation once per mobile browser session when
-/// the app is not already installed and has not been recently dismissed.
-///
-/// Does nothing on native builds, desktop browsers, or standalone PWA mode.
+/// Shows the download pop-up after a 2-second delay on web visits, unless the
+/// app is already installed or the visitor tapped "Don't show this again".
 Future<void> showInstallPromptIfEligible(BuildContext context) async {
   if (!kIsWeb) return;
 
@@ -28,11 +23,9 @@ Future<void> showInstallPromptIfEligible(BuildContext context) async {
     await Future<void>.delayed(_installPromptDelay);
     if (!context.mounted) return;
 
-    if (!await _waitForHome(context)) return;
+    if (!await _waitForCurrentRoute(context)) return;
 
-    final shouldShow = await controller.canShowPrompt(
-      browserWait: _browserPromptGrace,
-    );
+    final shouldShow = await controller.canShowPrompt();
     if (!shouldShow || !context.mounted) return;
 
     controller.markShown();
@@ -97,12 +90,15 @@ Future<void> _presentInstallDialog(
                     Navigator.of(dialogContext).pop();
                   }
                 },
-                onNotNow: () async {
+                onNotNow: () {
                   Navigator.of(dialogContext).pop();
-                  if (!manual) {
-                    await controller.snooze();
-                  }
                 },
+                onDontShowAgain: manual
+                    ? null
+                    : () async {
+                        Navigator.of(dialogContext).pop();
+                        await controller.dismissForever();
+                      },
               ),
             ),
           ),
@@ -112,12 +108,12 @@ Future<void> _presentInstallDialog(
   );
 }
 
-/// Waits until Home is the top route again.
-Future<bool> _waitForHome(BuildContext context) async {
+/// Waits until the host route is the top route (avoids stacking over dialogs).
+Future<bool> _waitForCurrentRoute(BuildContext context) async {
   for (var attempt = 0; attempt < 60; attempt++) {
     if (!context.mounted) return false;
     if (ModalRoute.of(context)?.isCurrent ?? false) return true;
-    await Future<void>.delayed(const Duration(seconds: 2));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
   }
   return false;
 }
@@ -135,6 +131,7 @@ class InstallAppDialog extends StatefulWidget {
     this.appUrl = 'https://nanay-anita.app',
     required this.onInstall,
     required this.onNotNow,
+    this.onDontShowAgain,
   });
 
   /// True on iPhone/iPad Safari, where the browser has no install prompt.
@@ -151,6 +148,9 @@ class InstallAppDialog extends StatefulWidget {
 
   /// Closes the pop-up card.
   final VoidCallback onNotNow;
+
+  /// Optional permanent dismiss action ("Don't show this again").
+  final VoidCallback? onDontShowAgain;
 
   @override
   State<InstallAppDialog> createState() => _InstallAppDialogState();
@@ -198,6 +198,9 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
     final dismissLabel = isEnglish
         ? 'Not now'
         : (isBicol ? 'Atiyan na' : 'Mamaya na');
+    final dontShowLabel = isEnglish
+        ? "Don't show this again"
+        : (isBicol ? 'Dai na ipahiling giraray' : 'Huwag nang ipakita muli');
 
     final step1Text = widget.iosInstructions
         ? (isEnglish
@@ -424,6 +427,29 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                     ),
                   ),
                 ),
+
+                if (widget.onDontShowAgain != null) ...[
+                  const SizedBox(height: 2),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 36,
+                    child: TextButton(
+                      onPressed: widget.onDontShowAgain,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.muted,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(
+                        dontShowLabel,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

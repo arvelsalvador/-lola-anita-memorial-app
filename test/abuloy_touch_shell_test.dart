@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:nita/controllers/condolences_controller.dart';
-import 'package:nita/controllers/forum_controller.dart';
 import 'package:nita/controllers/gallery_controller.dart';
 import 'package:nita/controllers/home_controller.dart';
 import 'package:nita/controllers/words_controller.dart';
@@ -16,14 +15,13 @@ import 'package:nita/widgets/abuloy_touch.dart';
 /// must be present no matter which tab is showing — and its dialog must
 /// open from a real tab, not just an isolated harness.
 Widget _shell(int selectedTab) => HomeShell(
-      selectedTab: selectedTab,
-      onTabChanged: (_) {},
-      homeController: HomeController(),
-      galleryController: GalleryController(),
-      wordsController: WordsController(),
-      condolencesController: CondolencesController(),
-      forumController: ForumController(),
-    );
+  selectedTab: selectedTab,
+  onTabChanged: (_) {},
+  homeController: HomeController(),
+  galleryController: GalleryController(),
+  wordsController: WordsController(),
+  condolencesController: CondolencesController(),
+);
 
 Future<void> _pumpShell(WidgetTester tester, int tab) async {
   await tester.pumpWidget(

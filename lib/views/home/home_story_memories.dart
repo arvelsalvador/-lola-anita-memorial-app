@@ -504,9 +504,10 @@ class _TitleAccent extends StatelessWidget {
       _assetPath,
       width: width,
       height: height,
-      cacheWidth: ImageDecode.width(width * 2, context),
+      cacheWidth: ImageDecode.width(width, context),
+      gaplessPlayback: true,
       fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
+      filterQuality: FilterQuality.medium,
       color: AppColors.warmDark.withValues(alpha: 0.72),
       colorBlendMode: BlendMode.srcIn,
       errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -841,14 +842,23 @@ class _MemoryPhoto extends StatelessWidget {
         borderRadius: borderRadius,
       );
     }
+    // With BoxFit.cover in a tall portrait slot, constraining only the narrower
+    // axis (width) under-decodes landscape and 3:4 photos along the tall axis,
+    // forcing BoxFit.cover to upscale them 2-3x (blurry). Constraining the
+    // longer axis keeps every photo crisp at 1:1 physical pixels without
+    // decoding full camera-resolution bitmaps.
+    final decodeByHeight = height >= width;
     return ClipRRect(
       borderRadius: borderRadius,
       child: Image.asset(
         path,
         width: width,
         height: height,
+        cacheWidth: decodeByHeight ? null : ImageDecode.width(width, context),
+        cacheHeight: decodeByHeight ? ImageDecode.height(height, context) : null,
+        gaplessPlayback: true,
         fit: BoxFit.cover,
-        filterQuality: FilterQuality.high,
+        filterQuality: FilterQuality.medium,
         errorBuilder: (context, error, stackTrace) => _PhotoPlaceholder(
           width: width,
           height: height,

@@ -288,7 +288,9 @@ class _MemberDetailSheet extends StatelessWidget {
               ? Image.asset(
                   member.photoPath!,
                   fit: BoxFit.cover,
-                  filterQuality: FilterQuality.high,
+                  cacheWidth: ImageDecode.width(118, context),
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
                   errorBuilder: (_, _, _) => _MemberPortrait(
                     member: member,
                     size: 108,

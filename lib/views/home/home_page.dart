@@ -96,6 +96,10 @@ class _HomePageState extends State<HomePage> {
         context.read<GuideController?>()?.hasEnteredInfo ?? false;
     if (enteredInSession) {
       _gateChecked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(showInstallPromptIfEligible(context));
+      });
       return;
     }
 
@@ -216,6 +220,7 @@ class _HomeShellState extends State<HomeShell> {
   final ValueNotifier<int> _condolencesGuideRequest = ValueNotifier<int>(0);
 
   late final List<ScrollController> _controllers;
+  late final Set<int> _visitedTabs = {widget.selectedTab};
   GuideController? _guideController;
 
   @override
@@ -240,43 +245,37 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
-  // Built fresh on every build() instead of cached once in initState, so
-  // that if the parent ever swaps in new controller instances, the tab
-  // bodies always point at the current ones rather than the ones captured
-  // on first mount. This is cheap — these are thin wrapper widgets, and
-  // IndexedStack preserves each tab's scroll position by matching widget
-  // type/position, not by list identity, so rebuilding the list is safe.
-  List<Widget> _buildBodies() {
-    return [
-      StoryPage(
+  Widget _buildTabBody(int index) {
+    return switch (index) {
+      0 => StoryPage(
         controller: _controllers[0],
         onOpenGallery: () => widget.onTabChanged(1),
         homeController: widget.homeController,
       ),
-      GalleryPage(
+      1 => GalleryPage(
         controller: _controllers[1],
         activeTab: _activeTab,
         guideRequests: _galleryGuideRequest,
         galleryController: widget.galleryController,
       ),
-      FamilyPage(
+      2 => FamilyPage(
         controller: _controllers[2],
         activeTab: _activeTab,
         guideRequests: _familyGuideRequest,
       ),
-      WordsPage(
+      3 => WordsPage(
         controller: _controllers[3],
         activeTab: _activeTab,
         guideRequests: _wordsGuideRequest,
         wordsController: widget.wordsController,
       ),
-      CondolencesPage(
+      _ => CondolencesPage(
         controller: _controllers[4],
         activeTab: _activeTab,
         guideRequests: _condolencesGuideRequest,
         condolencesController: widget.condolencesController,
       ),
-    ];
+    };
   }
 
   // The shared `?` in the top bar: replay the tour that belongs to the tab
@@ -344,6 +343,7 @@ class _HomeShellState extends State<HomeShell> {
   void didUpdateWidget(covariant HomeShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.selectedTab != oldWidget.selectedTab) {
+      _visitedTabs.add(widget.selectedTab);
       _activeTab.value = widget.selectedTab;
       final tabId = _tabIdFor(widget.selectedTab);
       // The new tab always starts at the very top, even if it was scrolled
@@ -366,7 +366,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final bodies = _buildBodies();
+    _visitedTabs.add(widget.selectedTab);
     final isDesktop = Responsive.isDesktop(context);
     final onCondolencesTab = widget.selectedTab == 4;
     // On mobile/tablet the Pakikiramay gradient runs up behind a translucent
@@ -420,36 +420,37 @@ class _HomeShellState extends State<HomeShell> {
                             child: IndexedStack(
                               index: widget.selectedTab,
                               children: [
-                                for (int i = 0; i < bodies.length; i++)
-                                  // IndexedStack keeps every tab mounted, so
-                                  // keep TickerMode around each tab so the
-                                  // condolence candle's flame flicker pauses
-                                  // when another tab is active.
-                                  // Tab 0 (StoryPage) spans full width so its
-                                  // hero backdrop flows edge-to-edge on
-                                  // desktop while its body sections center
-                                  // inside contentMaxWidth; other tabs stay
-                                  // centered at contentMaxWidth here.
-                                  TickerMode(
-                                    key: ValueKey('tab-ticker-$i'),
-                                    enabled: i == widget.selectedTab,
-                                    child: _TabTransitionPane(
-                                      active: i == widget.selectedTab,
-                                      child: i == 0
-                                          ? bodies[i]
-                                          : Center(
-                                              child: ConstrainedBox(
-                                                constraints: BoxConstraints(
-                                                  maxWidth:
-                                                      Responsive.contentMaxWidth(
-                                                        context,
-                                                      ),
+                                for (int i = 0; i < 5; i++)
+                                  // Mount each tab lazily on first visit, then
+                                  // keep it alive in IndexedStack so scroll
+                                  // state stays preserved without paying the
+                                  // startup cost of mounting all 5 tabs at
+                                  // once (e.g. Gallery asset precaching).
+                                  if (!_visitedTabs.contains(i))
+                                    SizedBox.shrink(
+                                      key: ValueKey('tab-placeholder-$i'),
+                                    )
+                                  else
+                                    TickerMode(
+                                      key: ValueKey('tab-ticker-$i'),
+                                      enabled: i == widget.selectedTab,
+                                      child: _TabTransitionPane(
+                                        active: i == widget.selectedTab,
+                                        child: i == 0
+                                            ? _buildTabBody(i)
+                                            : Center(
+                                                child: ConstrainedBox(
+                                                  constraints: BoxConstraints(
+                                                    maxWidth:
+                                                        Responsive.contentMaxWidth(
+                                                          context,
+                                                        ),
+                                                  ),
+                                                  child: _buildTabBody(i),
                                                 ),
-                                                child: bodies[i],
                                               ),
-                                            ),
+                                      ),
                                     ),
-                                  ),
                               ],
                             ),
                           ),

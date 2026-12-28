@@ -34,7 +34,8 @@ flutter:
   assets:
     - assets/images/
     - assets/images/best_pictures/
-    - assets/images/editing_images/
+    - assets/images/editing_images/Flower_design.png
+    - assets/images/editing_images/main_border.png
     - assets/images/family_dp/
     - assets/images/gallery/after_death/
     - assets/images/gallery/bahay/

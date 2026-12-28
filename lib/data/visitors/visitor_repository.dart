@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nita/core/constants/supabase_config.dart';
 
 /// Local-only visitor log for the splash gate: name + address, stored on
 /// this device via [SharedPreferences] so the visitor is greeted by name
@@ -71,7 +72,31 @@ class VisitorRepository {
     String lang = 'tl',
   }) async {
     await saveVisitorLocal(name: name, address: address);
-    return true;
+    return SupabaseConfig.isConfigured && SupabaseConfig.isInitialized;
+  }
+
+  Future<bool> syncVisitor({
+    required String name,
+    required String address,
+  }) async {
+    if (!SupabaseConfig.isConfigured || !SupabaseConfig.isInitialized) {
+      return false;
+    }
+    return false;
+  }
+
+  Future<int?> fetchVisitorCount() async {
+    if (!SupabaseConfig.isConfigured || !SupabaseConfig.isInitialized) {
+      return null;
+    }
+    return null;
+  }
+
+  Future<List<String>?> fetchVisitorNames() async {
+    if (!SupabaseConfig.isConfigured || !SupabaseConfig.isInitialized) {
+      return null;
+    }
+    return null;
   }
 
   /// Address rule for the gate: full address, required, 3–200 chars.

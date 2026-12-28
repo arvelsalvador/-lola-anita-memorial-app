@@ -15,18 +15,35 @@ class FamilySearchBar extends StatefulWidget {
 class _FamilySearchBarState extends State<FamilySearchBar> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focus = FocusNode();
+  Timer? _debounce;
   String _query = '';
+
+  /// Cached flat roster of every searchable person (root + groups + spouses).
+  late final List<FamilyMember> _people = _buildAllPeople(FamilyController.data);
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _controller.dispose();
     _focus.dispose();
     super.dispose();
   }
 
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    if (value.isEmpty) {
+      if (_query.isNotEmpty) setState(() => _query = '');
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 150), () {
+      if (!mounted || _query == value) return;
+      setState(() => _query = value);
+    });
+  }
+
   /// Every person reachable from the family data: each group's members,
   /// plus spouses (shown as "+ Name" on tree cards) and the root.
-  List<FamilyMember> _allPeople(FamilyModel data) {
+  List<FamilyMember> _buildAllPeople(FamilyModel data) {
     final people = <FamilyMember>[data.rootMember];
     final seen = <String>{data.rootMember.name};
     for (final group in data.groups) {
@@ -53,23 +70,22 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
     return people;
   }
 
-  List<FamilyMember> _matches(String query, FamilyModel data) {
+  List<FamilyMember> _matches(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return const [];
-    return _allPeople(data)
+    return _people
         .where(
           (m) =>
               m.name.toLowerCase().contains(q) ||
               (m.spouseOf ?? '').toLowerCase().contains(q),
         )
-        .toList();
+        .toList(growable: false);
   }
 
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    const data = FamilyController.data;
-    final results = _matches(_query, data);
+    final results = _matches(_query);
 
     return Column(
       children: [
@@ -103,7 +119,7 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                 child: TextField(
                   controller: _controller,
                   focusNode: _focus,
-                  onChanged: (value) => setState(() => _query = value),
+                  onChanged: _onSearchChanged,
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 14.5,
@@ -119,10 +135,11 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                   ),
                 ),
               ),
-              if (_query.isNotEmpty) ...[
+              if (_controller.text.isNotEmpty || _query.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 InkWell(
                   onTap: () {
+                    _debounce?.cancel();
                     _controller.clear();
                     _focus.unfocus();
                     setState(() => _query = '');
