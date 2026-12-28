@@ -453,7 +453,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
     if (_viewportSize.isEmpty) return;
     final isWide = _viewportSize.width >= Responsive.desktopBreakpoint;
     final padH = isWide ? 36.0 : 6.0;
-    final padTop = 14.0;
+    final padTop = isWide ? 68.0 : 62.0;
     final padBottom = isWide ? 48.0 : 96.0;
     final availW = (_viewportSize.width - padH * 2).clamp(120.0, 2000.0);
     final availH = (_viewportSize.height - padTop - padBottom).clamp(
@@ -600,9 +600,8 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
         label: lang.isEnglish ? 'Siblings' : 'Kapatid',
         active: _activeFocus == _TreeFocus.kapatid,
         onTap: () => _selectFocus(_TreeFocus.kapatid),
-        leading: Icon(
-          Icons.diversity_3_outlined,
-          size: isDesktop ? 19 : 15.5,
+        leading: AppKapatidIcon(
+          size: isDesktop ? 19 : 16,
           color: _activeFocus == _TreeFocus.kapatid
               ? AppColors.sage
               : AppColors.muted,
@@ -610,238 +609,227 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
       ),
     ];
 
-    return Column(
-      key: widget.viewportKey,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          width: double.infinity,
-          color: AppColors.cream,
-          padding: EdgeInsets.fromLTRB(hPad, 2, hPad, 8),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: isDesktop ? 680 : double.infinity,
-              ),
-              child: Container(
-                width: isDesktop ? double.infinity : null,
-                padding: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? 12 : 6,
-                  vertical: isDesktop ? 4 : 3,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.parchment.withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border, width: 1),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.warmDark.withValues(alpha: 0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
+    final filterPill = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: isDesktop ? 560 : double.infinity,
+      ),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: isDesktop ? 12 : 6,
+          vertical: isDesktop ? 4 : 3,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.parchment.withValues(alpha: 0.96),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppColors.border, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.08),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: isDesktop
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < focusFilters.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    focusFilters[i],
+                  ],
+                ],
+              )
+            : SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < focusFilters.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 4),
+                      focusFilters[i],
+                    ],
                   ],
                 ),
-                child: isDesktop
-                    ? Row(
-                        children: [
-                          for (final filter in focusFilters)
-                            Expanded(child: Center(child: filter)),
-                        ],
-                      )
-                    : SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+              ),
+      ),
+    );
+
+    return Padding(
+      key: widget.viewportKey,
+      padding: isDesktop
+          ? EdgeInsets.fromLTRB(
+              hPad,
+              6,
+              hPad,
+              Responsive.bottomNavClearance(context) * 0.5,
+            )
+          : EdgeInsets.zero,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: isDesktop
+              ? BorderRadius.circular(20)
+              : BorderRadius.zero,
+          border: isDesktop
+              ? Border.all(color: AppColors.border, width: 1)
+              : const Border(
+                  top: BorderSide(color: AppColors.border, width: 1),
+                ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final nextSize = constraints.biggest;
+            if (nextSize != _viewportSize && !nextSize.isEmpty) {
+              _viewportSize = nextSize;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                if (!_didInitialFrame) {
+                  _didInitialFrame = true;
+                  _fitRect(_lineageBounds, animate: false, maxScale: 1.2);
+                } else {
+                  _selectFocus(_activeFocus);
+                }
+              });
+            }
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                // Full-viewport infinite dotted grid synced to the
+                // transform matrix: 1 batched drawPoints call, zero
+                // widget rebuilds while panning/zooming.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _FamilyCanvasGridPainter(
+                          transform: _transform,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Listener(
+                  onPointerSignal: (event) {
+                    if (event is PointerScrollEvent &&
+                        HardwareKeyboard.instance.isControlPressed) {
+                      final zoomIn = event.scrollDelta.dy < 0;
+                      _zoomBy(
+                        zoomIn ? 1.12 : 0.89,
+                        focalPoint: event.localPosition,
+                      );
+                    }
+                  },
+                  child: InteractiveViewer(
+                    transformationController: _transform,
+                    panEnabled: !widget.locked,
+                    scaleEnabled: !widget.locked,
+                    onInteractionStart: (_) => _onCanvasInteractionStart(),
+                    onInteractionEnd: (_) => _scheduleIdleHint(),
+                    minScale: 0.42,
+                    maxScale: 2.2,
+                    constrained: false,
+                    boundaryMargin: const EdgeInsets.all(220),
+                    child: RepaintBoundary(
+                      child: SizedBox(
+                        width: _canvasSize.width,
+                        height: _canvasSize.height,
+                        child: Stack(
+                          clipBehavior: Clip.none,
                           children: [
-                            for (var i = 0; i < focusFilters.length; i++) ...[
-                              if (i > 0) const SizedBox(width: 4),
-                              focusFilters[i],
-                            ],
+                            CustomPaint(
+                              size: _canvasSize,
+                              painter: _OrganicTreePainter(
+                                branches: _branches,
+                                peerEdges: _siblingEdges,
+                              ),
+                            ),
+                            for (final node in _nodes)
+                              Positioned(
+                                left: node.rect.left,
+                                top: node.rect.top,
+                                width: node.rect.width,
+                                height: node.rect.height,
+                                child: node.kind == _TreeNodeKind.root
+                                    ? _EditorialRootNode(member: node.member)
+                                    : _EditorialPortraitNode(
+                                        key: node.isFirstMember
+                                            ? widget.firstMemberKey
+                                            : null,
+                                        member: node.member,
+                                        avatarSize: switch (node.kind) {
+                                          _TreeNodeKind.child =>
+                                            _EditorialTreeMetrics.childAvatar,
+                                          _TreeNodeKind.sibling =>
+                                            _EditorialTreeMetrics.siblingAvatar,
+                                          _ => _EditorialTreeMetrics.apoAvatar,
+                                        },
+                                        nameSize: node.kind == _TreeNodeKind.apo
+                                            ? 14.0
+                                            : 16.5,
+                                        nameWeight:
+                                            node.kind == _TreeNodeKind.apo
+                                            ? FontWeight.w400
+                                            : FontWeight.w500,
+                                      ),
+                              ),
                           ],
                         ),
                       ),
-              ),
-            ),
-          ),
+                    ),
+                  ),
+                ),
+
+                // Idle pan hint: appears after 10 seconds of no canvas movement
+                // with a soft translucent grey veil over the canvas, and closes
+                // as soon as the visitor pans, zooms, or switches focus.
+                if (_showIdleHandHint && !widget.suppressIdleHint) ...[
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: ColoredBox(
+                        color: AppColors.warmDark.withValues(alpha: 0.24),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: _viewportSize.height > 0
+                        ? (_viewportSize.height * 0.28).clamp(96.0, 200.0)
+                        : 130.0,
+                    child: const IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: Center(child: PanHandHint()),
+                      ),
+                    ),
+                  ),
+                ],
+
+                // Floating top-center focus filter pill inside the canvas.
+                Positioned(
+                  top: 12,
+                  left: 16,
+                  right: 16,
+                  child: Center(child: filterPill),
+                ),
+
+                // Top-right floating vertical + / - zoom pill.
+                Positioned(
+                  right: 16,
+                  top: isDesktop ? 14 : 62,
+                  child: _VerticalZoomPill(
+                    key: widget.zoomPillKey,
+                    onZoomIn: () => _zoomBy(1.22),
+                    onZoomOut: () => _zoomBy(0.82),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
-        Expanded(
-          child: Padding(
-            padding: isDesktop
-                ? EdgeInsets.fromLTRB(
-                    hPad,
-                    4,
-                    hPad,
-                    Responsive.bottomNavClearance(context) * 0.5,
-                  )
-                : EdgeInsets.zero,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: isDesktop
-                    ? BorderRadius.circular(20)
-                    : BorderRadius.zero,
-                border: isDesktop
-                    ? Border.all(color: AppColors.border, width: 1)
-                    : const Border(
-                        top: BorderSide(color: AppColors.border, width: 1),
-                      ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final nextSize = constraints.biggest;
-                  if (nextSize != _viewportSize && !nextSize.isEmpty) {
-                    _viewportSize = nextSize;
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (!mounted) return;
-                      if (!_didInitialFrame) {
-                        _didInitialFrame = true;
-                        _fitRect(_lineageBounds, animate: false, maxScale: 1.2);
-                      } else {
-                        _selectFocus(_activeFocus);
-                      }
-                    });
-                  }
-
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // Full-viewport infinite dotted grid synced to the
-                      // transform matrix: 1 batched drawPoints call, zero
-                      // widget rebuilds while panning/zooming.
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              painter: _FamilyCanvasGridPainter(
-                                transform: _transform,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Listener(
-                        onPointerSignal: (event) {
-                          if (event is PointerScrollEvent &&
-                              HardwareKeyboard.instance.isControlPressed) {
-                            final zoomIn = event.scrollDelta.dy < 0;
-                            _zoomBy(
-                              zoomIn ? 1.12 : 0.89,
-                              focalPoint: event.localPosition,
-                            );
-                          }
-                        },
-                        child: InteractiveViewer(
-                          transformationController: _transform,
-                          panEnabled: !widget.locked,
-                          scaleEnabled: !widget.locked,
-                          onInteractionStart: (_) =>
-                              _onCanvasInteractionStart(),
-                          onInteractionEnd: (_) => _scheduleIdleHint(),
-                          minScale: 0.42,
-                          maxScale: 2.2,
-                          constrained: false,
-                          boundaryMargin: const EdgeInsets.all(220),
-                          child: RepaintBoundary(
-                            child: SizedBox(
-                              width: _canvasSize.width,
-                              height: _canvasSize.height,
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  CustomPaint(
-                                    size: _canvasSize,
-                                    painter: _OrganicTreePainter(
-                                      branches: _branches,
-                                      peerEdges: _siblingEdges,
-                                    ),
-                                  ),
-                                  for (final node in _nodes)
-                                    Positioned(
-                                      left: node.rect.left,
-                                      top: node.rect.top,
-                                      width: node.rect.width,
-                                      height: node.rect.height,
-                                      child: node.kind == _TreeNodeKind.root
-                                          ? _EditorialRootNode(
-                                              member: node.member,
-                                            )
-                                          : _EditorialPortraitNode(
-                                              key: node.isFirstMember
-                                                  ? widget.firstMemberKey
-                                                  : null,
-                                              member: node.member,
-                                              avatarSize: switch (node.kind) {
-                                                _TreeNodeKind.child =>
-                                                  _EditorialTreeMetrics
-                                                      .childAvatar,
-                                                _TreeNodeKind.sibling =>
-                                                  _EditorialTreeMetrics
-                                                      .siblingAvatar,
-                                                _ =>
-                                                  _EditorialTreeMetrics
-                                                      .apoAvatar,
-                                              },
-                                              nameSize:
-                                                  node.kind == _TreeNodeKind.apo
-                                                  ? 14.0
-                                                  : 16.5,
-                                              nameWeight:
-                                                  node.kind == _TreeNodeKind.apo
-                                                  ? FontWeight.w400
-                                                  : FontWeight.w500,
-                                            ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Idle pan hint: appears after 10 seconds of no canvas movement
-                      // with a soft translucent grey veil over the canvas, and closes
-                      // as soon as the visitor pans, zooms, or switches focus.
-                      if (_showIdleHandHint && !widget.suppressIdleHint) ...[
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: ColoredBox(
-                              color: AppColors.warmDark.withValues(alpha: 0.24),
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: _viewportSize.height > 0
-                              ? (_viewportSize.height * 0.28).clamp(96.0, 200.0)
-                              : 130.0,
-                          child: const IgnorePointer(
-                            child: ExcludeSemantics(
-                              child: Center(child: PanHandHint()),
-                            ),
-                          ),
-                        ),
-                      ],
-
-                      // Top-right floating vertical + / - zoom pill.
-                      Positioned(
-                        right: 16,
-                        top: 14,
-                        child: _VerticalZoomPill(
-                          key: widget.zoomPillKey,
-                          onZoomIn: () => _zoomBy(1.22),
-                          onZoomOut: () => _zoomBy(0.82),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

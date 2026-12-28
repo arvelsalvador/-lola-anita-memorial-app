@@ -40,6 +40,7 @@ import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/models/family_model.dart';
 import 'package:nita/views/guide/guide_page.dart';
+import 'package:nita/widgets/app_vector_icons.dart';
 import 'package:nita/widgets/framed_memorial_portrait.dart';
 import 'package:nita/widgets/gradient_avatar.dart';
 import 'package:nita/widgets/ornament_divider.dart';
@@ -480,7 +481,7 @@ class _FamilyPageState extends State<FamilyPage> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 4),
+              padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 10),
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(

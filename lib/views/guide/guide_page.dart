@@ -15,6 +15,7 @@ import 'package:nita/views/guide/guide_content.dart';
 import 'package:nita/widgets/abuloy_touch.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
 import 'package:nita/widgets/app_brand_bar.dart';
+import 'package:nita/widgets/app_vector_icons.dart';
 import 'package:nita/widgets/top_bar_icons.dart';
 
 /// Which tour a [GuidePage] runs.
@@ -1365,21 +1366,10 @@ class _PanHandHintState extends State<PanHandHint>
                 opacity: opacity.clamp(0.0, 1.0),
                 child: Transform.scale(
                   scale: scale,
-                  child: Icon(
-                    Icons.touch_app_rounded,
+                  child: const AppPointingHandIcon(
+                    size: 48,
                     color: AppColors.sage,
-                    size: 44,
-                    shadows: [
-                      Shadow(
-                        color: AppColors.white.withValues(alpha: 0.92),
-                        blurRadius: 6,
-                      ),
-                      Shadow(
-                        color: AppColors.warmDark.withValues(alpha: 0.25),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
+                    fillColor: AppColors.paper,
                   ),
                 ),
               ),
@@ -1582,72 +1572,72 @@ List<_TopBarGuideItem> _guideItemsForSpotlight(
   if (spotlight == GuideSpotlight.topBar) {
     return _topBarGuideItems(lang);
   }
-  final (IconData icon, String label) = switch (spotlight) {
+  final (AppGuideGlyph glyph, String label) = switch (spotlight) {
     GuideSpotlight.bottomNav => (
-      Icons.explore_outlined,
+      AppGuideGlyph.pages,
       lang.isEnglish
           ? 'Pages'
           : (lang.isBicol ? 'Mga Pahina' : 'Mga Pahina'),
     ),
     GuideSpotlight.abuloy => (
-      Icons.volunteer_activism_outlined,
+      AppGuideGlyph.abuloy,
       lang.isEnglish ? 'Abuloy' : 'Abuloy',
     ),
     GuideSpotlight.gallerySearchBar => (
-      Icons.search_rounded,
+      AppGuideGlyph.search,
       lang.isEnglish
           ? 'Search'
           : (lang.isBicol ? 'Maghanap' : 'Maghanap'),
     ),
     GuideSpotlight.galleryFilterPills => (
-      Icons.filter_list_rounded,
+      AppGuideGlyph.filter,
       lang.isEnglish
           ? 'Categories'
           : (lang.isBicol ? 'Mga Kategorya' : 'Mga Kategorya'),
     ),
     GuideSpotlight.galleryFeaturedCard => (
-      Icons.play_circle_outline_rounded,
+      AppGuideGlyph.play,
       lang.isEnglish ? 'Slideshow' : 'Mga Tampok',
     ),
     GuideSpotlight.familyPan => (
-      Icons.open_with_rounded,
+      AppGuideGlyph.drag,
       lang.isEnglish
           ? 'Drag & Explore'
           : (lang.isBicol ? 'Guyodon an Screen' : 'I-drag ang Screen'),
     ),
     GuideSpotlight.familyMember => (
-      Icons.account_tree_outlined,
+      AppGuideGlyph.tree,
       lang.isEnglish
           ? 'Family Tree'
           : (lang.isBicol ? 'Puon kan Pamilya' : 'Puno ng Pamilya'),
     ),
     GuideSpotlight.familyZoom => (
-      Icons.zoom_in_rounded,
+      AppGuideGlyph.zoom,
       lang.isEnglish
           ? 'Zoom In & Out'
           : (lang.isBicol ? 'Zoom In asin Out' : 'Zoom In at Out'),
     ),
     GuideSpotlight.wordsFilterPills => (
-      Icons.format_quote_rounded,
+      AppGuideGlyph.quote,
       lang.isEnglish ? 'Filter Quotes' : 'Piliin ang Nagsabi',
     ),
     GuideSpotlight.condolencesPrivateMessage => (
-      Icons.mail_outline_rounded,
+      AppGuideGlyph.mail,
       lang.isEnglish ? 'Private Note' : 'Pribadong Mensahe',
     ),
     GuideSpotlight.condolencesCommunityForum => (
-      Icons.forum_outlined,
+      AppGuideGlyph.forum,
       lang.isEnglish ? 'Condolence Wall' : 'Pakikiramay',
     ),
     GuideSpotlight.condolencesReplyReact => (
-      Icons.favorite_border_rounded,
+      AppGuideGlyph.heart,
       lang.isEnglish ? 'React & Reply' : 'Mag-react at Sumagot',
     ),
-    GuideSpotlight.topBar => (Icons.help_outline_rounded, 'Gabay'),
+    GuideSpotlight.topBar => (AppGuideGlyph.help, 'Gabay'),
   };
   return [
     _TopBarGuideItem(
-      icon: Icon(icon, size: 19, color: iconColor),
+      icon: AppGuideVectorIcon(glyph: glyph, size: 19, color: iconColor),
       title: label,
       subtitle: body,
     ),
@@ -1659,7 +1649,11 @@ List<_TopBarGuideItem> _topBarGuideItems(LanguageProvider lang) {
   if (lang.isEnglish) {
     return const [
       _TopBarGuideItem(
-        icon: Icon(Icons.help_outline_rounded, size: 19, color: iconColor),
+        icon: AppGuideVectorIcon(
+          glyph: AppGuideGlyph.help,
+          size: 19,
+          color: iconColor,
+        ),
         title: 'Guide',
         subtitle: 'Learn how to use the app.',
       ),
@@ -1678,7 +1672,11 @@ List<_TopBarGuideItem> _topBarGuideItems(LanguageProvider lang) {
   if (lang.isBicol) {
     return const [
       _TopBarGuideItem(
-        icon: Icon(Icons.help_outline_rounded, size: 19, color: iconColor),
+        icon: AppGuideVectorIcon(
+          glyph: AppGuideGlyph.help,
+          size: 19,
+          color: iconColor,
+        ),
         title: 'Giya',
         subtitle: 'Basahon kun paano gamiton an app.',
       ),
@@ -1696,7 +1694,11 @@ List<_TopBarGuideItem> _topBarGuideItems(LanguageProvider lang) {
   }
   return const [
     _TopBarGuideItem(
-      icon: Icon(Icons.help_outline_rounded, size: 19, color: iconColor),
+      icon: AppGuideVectorIcon(
+        glyph: AppGuideGlyph.help,
+        size: 19,
+        color: iconColor,
+      ),
       title: 'Gabay',
       subtitle: 'Basahin kung paano gamitin ang app.',
     ),

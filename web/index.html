@@ -48,10 +48,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Nanay Anita">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=2">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="favicon.png?v=2"/>
 
   <title>In Loving Memory — Anita Daiz Lumbao</title>
   <link rel="manifest" href="manifest.json">
@@ -71,8 +71,6 @@
     });
   </script>
 
-  <!-- First-paint loading screen: shown until Flutter inserts its view.
-       Keeps a slow connection from looking like a blank/broken page. -->
   <style>
     html, body {
       height: 100%;
@@ -80,7 +78,6 @@
       background-color: #FAF6F1;
     }
 
-    #app-loader,
     .app-noscript {
       position: fixed;
       inset: 0;
@@ -98,24 +95,7 @@
       background: #FAF6F1;
     }
 
-    #app-loader {
-      display: none;
-    }
-
-    #app-loader.is-hidden {
-      display: none;
-      pointer-events: none;
-    }
-
-    .app-loader-ring {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 2px solid rgba(201, 169, 110, 0.24);
-      border-top-color: #C9A96E;
-    }
-
-    .app-loader-title {
+    .app-message-title {
       margin: 0;
       font-family: Georgia, 'Times New Roman', serif;
       font-size: 23px;
@@ -123,21 +103,11 @@
       letter-spacing: 0.02em;
     }
 
-    .app-loader-sub {
+    .app-message-sub {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
                    Arial, sans-serif;
       font-size: 14px;
-      color: #6B4C3B;
-    }
-
-    .app-loader-hint {
-      max-width: 320px;
-      margin: 4px 0 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-                   Arial, sans-serif;
-      font-size: 12px;
-      line-height: 1.55;
       color: #6B4C3B;
     }
 
@@ -156,22 +126,13 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
 
-  <div id="app-loader" role="status" aria-live="polite">
-    <div class="app-loader-ring" aria-hidden="true"></div>
-    <p class="app-loader-title">In Loving Memory</p>
-    <p class="app-loader-sub">Loading the memorial…</p>
-    <p class="app-loader-hint" id="app-loader-hint">
-      This can take a little longer on a slow connection.
-    </p>
-  </div>
-
   <noscript>
     <div class="app-noscript">
-      <p class="app-loader-title">In Loving Memory</p>
-      <p class="app-loader-sub">
+      <p class="app-message-title">In Loving Memory</p>
+      <p class="app-message-sub">
         Please enable JavaScript to view this memorial.
       </p>
-      <p class="app-loader-sub">
+      <p class="app-message-sub">
         Paki-enable ang JavaScript para makita ang memorial.
       </p>
     </div>
@@ -179,78 +140,6 @@
 
   <script>
     (function () {
-      var loader = document.getElementById('app-loader');
-      if (!loader) return;
-      // Only show the spinner when JavaScript is running; the <noscript>
-      // message above covers the opposite case.
-      loader.style.display = 'flex';
-
-      var hint = document.getElementById('app-loader-hint');
-      var hidden = false;
-
-      function hideLoader() {
-        if (hidden) return;
-        hidden = true;
-        window.requestAnimationFrame(function () {
-          if (loader.parentNode) loader.parentNode.removeChild(loader);
-        });
-      }
-
-      // Wait for Flutter to actually render its first frame (not just insert
-      // an empty <flutter-view> container before Dart main() finishes).
-      window.addEventListener('flutter-first-frame', hideLoader, { once: true });
-
-      // If the app never appears, explain and offer a clean cache reset.
-      window.setTimeout(function () {
-        if (!hidden && hint) {
-          hint.textContent =
-            'Still loading. A slow connection can take up to a minute. ' +
-            'Tap here to refresh if this takes too long.';
-          hint.style.cursor = 'pointer';
-          hint.style.textDecoration = 'underline';
-          hint.onclick = function () {
-            if (window.__hardReloadMemorial) {
-              window.__hardReloadMemorial();
-            } else {
-              window.location.reload();
-            }
-          };
-        }
-      }, 10000);
-    })();
-  </script>
-
-  <script>
-    (function () {
-      window.__hardReloadMemorial = function () {
-        var tasks = [];
-        if ('serviceWorker' in navigator) {
-          tasks.push(
-            navigator.serviceWorker.getRegistrations().then(function (regs) {
-              return Promise.all(
-                regs.map(function (r) {
-                  return r.unregister();
-                })
-              );
-            }).catch(function () {})
-          );
-        }
-        if ('caches' in window) {
-          tasks.push(
-            caches.keys().then(function (keys) {
-              return Promise.all(
-                keys.map(function (k) {
-                  return caches.delete(k);
-                })
-              );
-            }).catch(function () {})
-          );
-        }
-        Promise.all(tasks).finally(function () {
-          window.location.reload();
-        });
-      };
-
       function bootFlutter() {
         if (window.__flutterBooted) return;
         window.__flutterBooted = true;

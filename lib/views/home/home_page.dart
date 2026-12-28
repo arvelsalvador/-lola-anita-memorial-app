@@ -20,7 +20,6 @@ import 'package:nita/controllers/install_prompt_controller.dart';
 
 import 'package:nita/controllers/words_controller.dart';
 import 'package:nita/controllers/condolences_controller.dart';
-import 'package:nita/controllers/forum_controller.dart';
 import 'package:nita/models/home_model.dart';
 import 'package:nita/views/family/family_page.dart';
 import 'package:nita/views/condolences/condolences_page.dart';
@@ -28,6 +27,7 @@ import 'package:nita/views/gallery/gallery_page.dart';
 import 'package:nita/views/settings/settings_page.dart';
 import 'package:nita/views/words/words_page.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
+import 'package:nita/widgets/app_vector_icons.dart';
 import 'package:nita/widgets/balanced_justify_text.dart';
 
 import 'package:nita/widgets/app_brand_bar.dart';
@@ -70,7 +70,6 @@ class _HomePageState extends State<HomePage> {
   final GalleryController _galleryController = GalleryController();
   final WordsController _wordsController = WordsController();
   final CondolencesController _condolencesController = CondolencesController();
-  final ForumController _forumController = ForumController();
 
   // Deep-link gate guard: on the web a link/bookmark/refresh containing
   // #/home lands directly on this route and never passes the splash
@@ -154,7 +153,6 @@ class _HomePageState extends State<HomePage> {
     _galleryController.dispose();
     _wordsController.dispose();
     _condolencesController.dispose();
-    _forumController.dispose();
     super.dispose();
   }
 
@@ -172,7 +170,6 @@ class _HomePageState extends State<HomePage> {
       galleryController: _galleryController,
       wordsController: _wordsController,
       condolencesController: _condolencesController,
-      forumController: _forumController,
     );
   }
 }
@@ -184,7 +181,6 @@ class HomeShell extends StatefulWidget {
   final GalleryController galleryController;
   final WordsController wordsController;
   final CondolencesController condolencesController;
-  final ForumController? forumController;
 
   const HomeShell({
     super.key,
@@ -194,7 +190,6 @@ class HomeShell extends StatefulWidget {
     required this.galleryController,
     required this.wordsController,
     required this.condolencesController,
-    this.forumController,
   });
 
   @override
@@ -280,7 +275,6 @@ class _HomeShellState extends State<HomeShell> {
         activeTab: _activeTab,
         guideRequests: _condolencesGuideRequest,
         condolencesController: widget.condolencesController,
-        forumController: widget.forumController,
       ),
     ];
   }

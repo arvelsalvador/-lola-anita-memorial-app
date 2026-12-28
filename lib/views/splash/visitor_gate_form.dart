@@ -12,8 +12,7 @@ import 'package:nita/widgets/pressable_scale.dart';
 
 /// Required visitor gate shown over the splash: name + full address.
 ///
-/// Saves locally first (remember-me), calls [onEntered], then syncs to
-/// Supabase in the background. Never blocks on network — offline still enters.
+/// Saves locally on this device (remember-me) and calls [onEntered].
 class VisitorGateForm extends StatefulWidget {
   final VoidCallback onEntered;
   final VisitorRepository repository;
@@ -88,12 +87,8 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
     final address = _addressController.text;
     final langCode = _langCode(context.read<LanguageProvider>().language);
     // Remember the language choice on-device (fire-and-forget, never
-    // throws — see LanguageProvider.saveLanguageCode). The remote
-    // visitors row only feeds reports; restore must work offline too.
+    // throws — see LanguageProvider.saveLanguageCode).
     unawaited(LanguageProvider.saveLanguageCode(langCode));
-    // Only the on-device write gates entry. It is a local storage call,
-    // so the guide dialog appears immediately instead of waiting up to
-    // 8 seconds for the Supabase insert.
     try {
       await widget.repository.saveVisitorLocal(name: name, address: address);
     } catch (e) {
@@ -104,15 +99,6 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
     if (!mounted) return;
     setState(() => _sending = false);
     widget.onEntered();
-    // Upload the visitor row in the background. Never throws, never
-    // blocks the UI; it waits for the shared Supabase initialization.
-    unawaited(
-      widget.repository.syncVisitor(
-        name: name,
-        address: address,
-        lang: langCode,
-      ),
-    );
   }
 
   @override
@@ -259,11 +245,6 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
             ),
           ),
           const SizedBox(height: 14),
-          _PrivacyNote(
-            icon: Icons.visibility_outlined,
-            text: lang.t('visitor_privacy_candle'),
-          ),
-          const SizedBox(height: 4),
           _PrivacyNote(
             icon: Icons.lock_outline,
             text: lang.t('visitor_privacy_private'),

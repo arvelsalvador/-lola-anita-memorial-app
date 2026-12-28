@@ -264,8 +264,7 @@ class _HomepageDownloadAppButton extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.download_rounded,
+                          const AppDownloadIcon(
                             size: 18,
                             color: AppColors.linen,
                           ),
@@ -546,8 +545,7 @@ class _ExpandBadge extends StatelessWidget {
         ],
       ),
       child: const Center(
-        child: Icon(
-          Icons.open_in_full_rounded,
+        child: AppExpandIcon(
           size: 15,
           color: AppColors.warmDeep,
         ),

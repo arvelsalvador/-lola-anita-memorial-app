@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fvp/fvp.dart' as fvp;
-import 'package:nita/core/constants/supabase_config.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/app.dart';
@@ -26,12 +23,6 @@ void main() async {
   if (kDebugMode) {
     LanguageProvider.debugCheckTranslationKeysMatch();
   }
-  // Start Supabase before the first frame so the forum's startup can wait
-  // for this same shared attempt. runApp is still immediate: the first
-  // frame never waits for the backend, but the client is usually ready by
-  // the time the forum mounts. Failures degrade to local-only mode and can
-  // be retried later.
-  unawaited(SupabaseConfig.initializeInBackground());
   final guideController = await GuideController.create();
   runApp(LolaApp(guideController: guideController));
 }

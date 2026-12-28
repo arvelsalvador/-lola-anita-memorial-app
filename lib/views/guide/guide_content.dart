@@ -184,9 +184,7 @@ const GuideStep condolencesReplyReactStep = GuideStep(
   spotlight: GuideSpotlight.condolencesReplyReact,
 );
 
-/// The Pakikiramay tour: private message, community stories, then reply & react.
+/// The Pakikiramay tour: private message stop.
 const List<GuideStep> condolencesGuideSteps = [
   condolencesPrivateMessageStep,
-  condolencesCommunityForumStep,
-  condolencesReplyReactStep,
 ];

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:nita/controllers/condolences_controller.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/constants/pakikiramay_config.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/data/condolences/condolence_repository.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
@@ -98,7 +99,7 @@ class _CandleSectionState extends State<CandleSection> {
   final VisitorRepository _visitorRepo = const VisitorRepository();
   final CondolenceRepository _condolenceRepo = const CondolenceRepository();
 
-  /// Full name from the splash gate (saved to DB).
+  /// Full name from the local splash gate (sent with the message).
   /// Empty = anonymous / unreadable.
   String _visitorFull = '';
 
@@ -108,53 +109,6 @@ class _CandleSectionState extends State<CandleSection> {
     widget.condolencesController.addListener(_onChanged);
     _messageController.addListener(_onMessageChanged);
     _loadVisitor();
-    _loadRemote();
-  }
-
-  /// Shared count + names-only list from the `visitors` table
-  /// (who entered the app). Selects names only â€” addresses stay private.
-  /// A null snapshot means offline: the list hides and an offline note
-  /// shows instead. Never throws. [afterSave] clears the pending
-  /// own-candle overlay because the server snapshot now includes us.
-  ///
-  /// One fetch at a time: a retry tap landing mid-refresh used to race
-  /// the post-save refresh and let a slower older response overwrite
-  /// newer data. Concurrent calls queue a single trailing pass that
-  /// still carries the [afterSave] flag, so the pending overlay is
-  /// never left uncleared.
-  bool _remoteLoadInFlight = false;
-  bool _reloadQueuedAfterSave = false;
-
-  Future<void> _loadRemote({bool afterSave = false}) async {
-    if (_remoteLoadInFlight) {
-      _reloadQueuedAfterSave = _reloadQueuedAfterSave || afterSave;
-      return;
-    }
-    _remoteLoadInFlight = true;
-    try {
-      var markSynced = afterSave;
-      while (true) {
-        final controller = widget.condolencesController;
-        controller.setListLoading(true);
-        final results = await Future.wait([
-          _visitorRepo.fetchVisitorCount(),
-          _visitorRepo.fetchVisitorNames(),
-        ]);
-        if (!mounted) return;
-        controller.applyRemote(
-          count: results[0] as int?,
-          names: (results[1] as List<String>?),
-          markSynced: markSynced,
-        );
-        if (!_reloadQueuedAfterSave) return;
-        // A call arrived while fetching â€” one trailing pass, and it
-        // inherits the sync flag so the pending overlay still clears.
-        _reloadQueuedAfterSave = false;
-        markSynced = true;
-      }
-    } finally {
-      _remoteLoadInFlight = false;
-    }
   }
 
   Future<void> _loadVisitor() async {
@@ -220,23 +174,15 @@ class _CandleSectionState extends State<CandleSection> {
       // Haptics unavailable on desktop â€” the gesture still counts.
     }
     FocusManager.instance.primaryFocus?.unfocus();
-    // Local-first: light immediately so offline web visitors are never
-    // blocked, then save name + mensahe in the background (never throws).
+    // Local-first: light immediately so offline visitors are never
+    // blocked, then send name + mensahe to Google Sheets in the background.
     controller.lightCandle();
     final name = _visitorFull.trim().isEmpty ? 'Anonymous' : _visitorFull;
-    controller.noteOwnLight(name);
-    // ignore: discarded_futures â€” background sync, UI already lit.
+    // ignore: discarded_futures — background sync, UI already lit.
     _condolenceRepo.saveMessage(name: name, message: draft).then((ok) {
       if (!mounted) return;
-      if (ok) {
-        // Refresh the shared list once our candle is stored.
-        _loadRemote(afterSave: true);
-      } else {
-        // The server never got this candle â€” drop the fake pending
-        // overlay (count +1 and pinned name) and say so, in the same
-        // tone as the forum's failure snacks.
+      if (!ok && PakikiramayConfig.isConfigured) {
         debugPrint('CandleSection: candle save failed for "$name"');
-        controller.clearPendingLight();
         final lang = context.read<LanguageProvider>();
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -355,24 +301,8 @@ class _CandleSectionState extends State<CandleSection> {
             ],
           ),
         ),
-        const SizedBox(height: 6),
-        // Shared count: "{count} na ang nagsindi ng kandila
-        // para kay Nanay Nita". Text-only, no leading icon.
-        Text(
-          lang.t(
-            'candle_lit_times',
-            {'count': '${controller.displayCount}'},
-          ),
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 13.5,
-            color: AppColors.muted,
-            height: 1.4,
-          ),
-          textAlign: TextAlign.center,
-        ),
         const SizedBox(height: 16),
-        _FlameProgressRow(count: controller.displayCount),
+        _FlameProgressRow(count: lit ? 6 : 0),
         // Mensahe first (mandatory), then the single light action.
         // Hidden once lit â€” the video then rests on its final frame.
         // No second message box after lighting: thanks only.
@@ -476,16 +406,12 @@ class _CandleSectionState extends State<CandleSection> {
             ),
           ],
         ],
-        // After lighting: thanks only, no second message box, then the
-        // names-only remembering list (offline hides it).
+        // After lighting: show a warm thank-you card (no remote visitor list).
         if (lit) ...[
           const SizedBox(height: 20),
           KeyedSubtree(
             key: widget.privateMessageKey,
-            child: _RememberingList(
-              controller: controller,
-              onRetry: _loadRemote,
-            ),
+            child: const _ThankYouCard(),
           ),
         ],
       ],
@@ -493,312 +419,67 @@ class _CandleSectionState extends State<CandleSection> {
   }
 }
 
-/// Names-only guestbook of who lit a candle, shown after Sindihan as a
-/// fixed-size spiral notebook page with the binding on the left (like
-/// loose-leaf). The page never grows: names scroll inside it.
-/// Messages are never rendered here â€” too personal.
-/// Offline (`recentNames == null`): the notebook stays but shows the
-/// "go online" note with a retry button instead of lines.
-class _RememberingList extends StatelessWidget {
-  final CondolencesController controller;
-  final Future<void> Function() onRetry;
-
-  const _RememberingList({required this.controller, required this.onRetry});
+/// Simple, warm thank-you card displayed after the visitor lights a candle
+/// and submits their Pakikiramay message. Does not fetch any remote data.
+class _ThankYouCard extends StatelessWidget {
+  const _ThankYouCard();
 
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final names = controller.recentNames;
-    final loading = controller.listLoading;
-    final hasList = names != null && names.isNotEmpty;
-    final moreCount = (controller.remoteCount != null &&
-            names != null &&
-            controller.remoteCount! > names.length)
-        ? controller.remoteCount! - names.length
-        : 0;
-
-    return _NotebookPaper(
-      title: lang.t('candle_list_title'),
-      child: loading && names == null
-          ? const Center(
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.gold,
-                ),
-              ),
-            )
-          : names == null
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      lang.t('candle_list_offline'),
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12.5,
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.warmMid,
-                        height: 1.5,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    TextButton(
-                      onPressed: onRetry,
-                      child: Text(lang.t('candle_list_retry')),
-                    ),
-                  ],
-                )
-              : names.isEmpty
-                  ? Center(
-                      child: Text(
-                        lang.t('candle_list_empty'),
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12.5,
-                          fontStyle: FontStyle.italic,
-                          color: AppColors.warmMid,
-                          height: 1.5,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    )
-                  : Column(
-                      children: [
-                        Expanded(
-                          child: _ScrollableNames(names: names),
-                        ),
-                        if (moreCount > 0)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Text(
-                              lang.t(
-                                'candle_list_more',
-                                {'count': '$moreCount'},
-                              ),
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 12,
-                                fontStyle: FontStyle.italic,
-                                color: AppColors.warmMid,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        if (!hasList) const SizedBox.shrink(),
-                      ],
-                    ),
-    );
-  }
-}
-
-/// Fixed-size spiral notebook page with the binding rail on the left.
-/// [child] gets a fixed-height slot (page body) so long lists scroll
-/// inside instead of growing the page.
-class _NotebookPaper extends StatelessWidget {
-  final String title;
-  final Widget child;
-
-  const _NotebookPaper({required this.title, required this.child});
-
-  static const int _ringCount = 8;
-  static const double _pageHeight = 340;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: _pageHeight,
-      child: Stack(
-        children: [
-          // Paper, inset so the rings can overhang the left edge.
-          Container(
-            margin: const EdgeInsets.only(left: 8),
-            decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.sandBorder),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Padding(
-              // Left inset clears the rings and doubles as the page's
-              // binding margin; the right side stays tighter.
-              padding: const EdgeInsets.fromLTRB(26, 14, 14, 14),
-              child: Column(
-                children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      fontStyle: FontStyle.italic,
-                      color: AppColors.textDark,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Expanded(child: child),
-                ],
-              ),
-            ),
-          ),
-          // Left spiral binding: rings overhanging the paper edge.
-          Positioned(
-            left: 0,
-            top: 32,
-            bottom: 32,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                for (var i = 0; i < _ringCount; i++)
-                  Container(
-                    width: 20,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
-                      color: AppColors.stoneBorder,
-                      border: Border.all(
-                        color: AppColors.warmBorder,
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.warmDark.withValues(alpha: 0.18),
-                          blurRadius: 2,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: 10,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(2),
-                          color: AppColors.white.withValues(alpha: 0.55),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.sandBorder),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Scrollable names inside the fixed notebook page: one dot + name per
-/// ruled line. Own [ScrollController] so the bar only scrolls this list
-/// and the page itself never expands, even with 100+ visitors.
-class _ScrollableNames extends StatefulWidget {
-  final List<String> names;
-
-  const _ScrollableNames({required this.names});
-
-  @override
-  State<_ScrollableNames> createState() => _ScrollableNamesState();
-}
-
-class _ScrollableNamesState extends State<_ScrollableNames> {
-  late final ScrollController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = ScrollController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scrollbar(
-      controller: _controller,
-      thumbVisibility: true,
-      thickness: 4,
-      radius: const Radius.circular(2),
-      child: ListView.builder(
-        controller: _controller,
-        physics: const ClampingScrollPhysics(),
-        itemCount: widget.names.length,
-        itemBuilder: (context, i) {
-          return _NotebookLine(
-            name: widget.names[i],
-            isLast: i == widget.names.length - 1,
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// One ruled line in the notebook: dot bullet + handwritten-feel name,
-/// underlined with a warm-grey rule like the reference photo.
-class _NotebookLine extends StatelessWidget {
-  final String name;
-  final bool isLast;
-
-  const _NotebookLine({
-    required this.name,
-    required this.isLast,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      decoration: BoxDecoration(
-        border: isLast
-            ? null
-            : const Border(
-                bottom: BorderSide(
-                  color: AppColors.border,
-                  width: 1,
-                ),
-              ),
-      ),
-      // Left-aligned on the rule so the names sit against the binding
-      // margin like handwriting on a ruled page (no dead gutter on the
-      // left from a centered run).
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.sage.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              color: AppColors.stoneBorder,
+            ),
+            child: const Icon(
+              Icons.favorite_rounded,
+              size: 24,
+              color: AppColors.sage,
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14.5,
-                height: 1.3,
-                color: AppColors.warmMid,
-              ),
+          const SizedBox(height: 14),
+          Text(
+            lang.t('candle_message_thanks'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'PlayfairDisplay',
+              fontFamilyFallback: ['Times New Roman', 'serif'],
+              fontSize: 19,
+              fontWeight: FontWeight.w600,
+              color: AppColors.warmDark,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            lang.t('candle_virtual'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13.5,
+              color: AppColors.muted,
+              height: 1.5,
             ),
           ),
         ],

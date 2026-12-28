@@ -7,10 +7,10 @@ import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
+import 'package:nita/widgets/app_vector_icons.dart';
 import 'package:nita/widgets/install_app_dialog.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/pressable_scale.dart';
-import 'package:nita/views/admin/admin_page.dart';
 
 part 'settings_about.dart';
 part 'settings_developer.dart';
@@ -81,28 +81,12 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   String _query = '';
   final TextEditingController _searchController = TextEditingController();
-  int _footerTaps = 0;
-  DateTime? _lastFooterTap;
   int _desktopSelectedIndex = 0;
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  void _onFooterTap() {
-    final now = DateTime.now();
-    if (_lastFooterTap != null &&
-        now.difference(_lastFooterTap!) > const Duration(seconds: 2)) {
-      _footerTaps = 0;
-    }
-    _lastFooterTap = now;
-    _footerTaps++;
-    if (_footerTaps >= 4) {
-      _footerTaps = 0;
-      showAdminPinDialog(context);
-    }
   }
 
   @override
@@ -257,10 +241,11 @@ class _SettingsPageState extends State<SettingsPage> {
                     color: AppColors.sage.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: const Icon(
-                    Icons.download_for_offline_outlined,
-                    size: 20,
-                    color: AppColors.sage,
+                  child: const Center(
+                    child: AppDownloadIcon(
+                      size: 20,
+                      color: AppColors.sage,
+                    ),
                   ),
                 ),
                 title: Text(
@@ -313,19 +298,15 @@ class _SettingsPageState extends State<SettingsPage> {
       );
     }
 
-    final footer = GestureDetector(
-      onTap: _onFooterTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          'Nanay Anita · ${lang.t('settings_about_app_version')}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 11.5,
-            color: AppColors.muted,
-          ),
+    final footer = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        'Nanay Anita · ${lang.t('settings_about_app_version')}',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 11.5,
+          color: AppColors.muted,
         ),
       ),
     );

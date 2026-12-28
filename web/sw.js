@@ -1,14 +1,14 @@
 // Nanay Anita Memorial PWA Service Worker
 // Caches core shell & static assets for fast, reliable loading on mobile.
-const CACHE_NAME = 'nanay-anita-pwa-v1';
+const CACHE_NAME = 'nanay-anita-pwa-v2';
 
 const CORE_ASSETS = [
   './',
   'index.html',
   'manifest.json',
-  'favicon.png',
-  'icons/Icon-192.png',
-  'icons/Icon-512.png',
+  'favicon.png?v=2',
+  'icons/Icon-192.png?v=2',
+  'icons/Icon-512.png?v=2',
 ];
 
 self.addEventListener('install', (event) => {
