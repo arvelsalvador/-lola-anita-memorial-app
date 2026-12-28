@@ -32,6 +32,15 @@ class InstallPromptController extends ChangeNotifier {
   bool _shownThisSession = false;
   bool _disposed = false;
 
+  /// True when the page is already running as an installed standalone PWA.
+  bool get isStandalone => _platform.isStandalone;
+
+  /// True when the visitor is on a mobile browser.
+  bool get isMobileBrowser => _platform.isMobileBrowser;
+
+  /// True when a native browser install prompt is currently ready to trigger.
+  bool get hasDeferredPrompt => _platform.hasDeferredPrompt;
+
   /// True when iPhone/iPad Safari needs the Share-sheet instructions.
   bool get needsIosInstructions => _platform.isIosSafari;
 
@@ -55,6 +64,9 @@ class InstallPromptController extends ChangeNotifier {
     try {
       // Already installed and running on its own? Never ask again.
       if (_platform.isStandalone) return false;
+
+      // Only auto-prompt mobile browser visitors.
+      if (!_platform.isMobileBrowser) return false;
 
       await _loadSnoozeState();
       if (_disposed || _snoozed || _shownThisSession) return false;

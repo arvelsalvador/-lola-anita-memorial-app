@@ -55,10 +55,7 @@ class _OrganicBranch {
   final Offset parentBottom;
   final List<List<Offset>> childRows;
 
-  const _OrganicBranch({
-    required this.parentBottom,
-    required this.childRows,
-  });
+  const _OrganicBranch({required this.parentBottom, required this.childRows});
 }
 
 class _PeerEdge {
@@ -210,27 +207,18 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
     const data = FamilyController.data;
     final childrenGroup = data.groups.firstWhere(
       (g) => g.labelKey == 'family_group_children',
-      orElse: () => const FamilyGroup(
-        labelKey: '',
-        subtitleKey: '',
-        members: [],
-      ),
+      orElse: () =>
+          const FamilyGroup(labelKey: '', subtitleKey: '', members: []),
     );
     final siblingsGroup = data.groups.firstWhere(
       (g) => g.labelKey == 'family_group_siblings',
-      orElse: () => const FamilyGroup(
-        labelKey: '',
-        subtitleKey: '',
-        members: [],
-      ),
+      orElse: () =>
+          const FamilyGroup(labelKey: '', subtitleKey: '', members: []),
     );
     final apoGroup = data.groups.firstWhere(
       (g) => g.labelKey == 'family_group_grandchildren',
-      orElse: () => const FamilyGroup(
-        labelKey: '',
-        subtitleKey: '',
-        members: [],
-      ),
+      orElse: () =>
+          const FamilyGroup(labelKey: '', subtitleKey: '', members: []),
     );
 
     final children = childrenGroup.members;
@@ -274,8 +262,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
     );
 
     // Row 2: 3 Children evenly centered above their own branch columns.
-    final row2Y =
-        rootRect.bottom + _EditorialTreeMetrics.row1ToRow2Gap;
+    final row2Y = rootRect.bottom + _EditorialTreeMetrics.row1ToRow2Gap;
     final row3BaseY =
         row2Y +
         _EditorialTreeMetrics.childHeight +
@@ -293,7 +280,9 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
       final child = children[i];
       final branchLeft =
           lineageLeft +
-          i * (_EditorialTreeMetrics.branchWidth + _EditorialTreeMetrics.branchGap);
+          i *
+              (_EditorialTreeMetrics.branchWidth +
+                  _EditorialTreeMetrics.branchGap);
       final branchCenterX = branchLeft + _EditorialTreeMetrics.branchWidth / 2;
 
       final childRect = Rect.fromLTWH(
@@ -338,7 +327,9 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
           for (var j = 0; j < rowMembers.length; j++) {
             final apoRect = Rect.fromLTWH(
               rowStartX +
-                  j * (_EditorialTreeMetrics.apoWidth + _EditorialTreeMetrics.apoGap),
+                  j *
+                      (_EditorialTreeMetrics.apoWidth +
+                          _EditorialTreeMetrics.apoGap),
               rowY,
               _EditorialTreeMetrics.apoWidth,
               _EditorialTreeMetrics.apoHeight,
@@ -413,7 +404,9 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
           _PeerEdge(prevAnchor, Offset(avatarLeft - 6, avatarCenterY)),
         );
         prevAnchor = Offset(avatarRight + 6, avatarCenterY);
-        sx += _EditorialTreeMetrics.siblingWidth + _EditorialTreeMetrics.siblingGap;
+        sx +=
+            _EditorialTreeMetrics.siblingWidth +
+            _EditorialTreeMetrics.siblingGap;
         if (sRect.right > maxX) maxX = sRect.right;
         if (sRect.right > kapatidRight) kapatidRight = sRect.right;
       }
@@ -452,7 +445,11 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
     );
   }
 
-  void _fitRect(Rect targetRect, {bool animate = true, double maxScale = 1.25}) {
+  void _fitRect(
+    Rect targetRect, {
+    bool animate = true,
+    double maxScale = 1.25,
+  }) {
     if (_viewportSize.isEmpty) return;
     final isWide = _viewportSize.width >= Responsive.desktopBreakpoint;
     final padH = isWide ? 36.0 : 6.0;
@@ -486,12 +483,10 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
       return;
     }
 
-    _matrixAnim = Matrix4Tween(
-      begin: _transform.value.clone(),
-      end: target,
-    ).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
-    );
+    _matrixAnim = Matrix4Tween(begin: _transform.value.clone(), end: target)
+        .animate(
+          CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+        );
     _animController.forward(from: 0);
   }
 
@@ -543,6 +538,77 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
     final lang = context.watch<LanguageProvider>();
     final isDesktop = Responsive.isDesktop(context);
     final hPad = isDesktop ? 32.0 : 16.0;
+    final focusFilters = <Widget>[
+      _LegendItem(
+        label: 'Lola',
+        active: _activeFocus == _TreeFocus.lola,
+        onTap: () => _selectFocus(_TreeFocus.lola),
+        leading: Container(
+          width: isDesktop ? 26 : 22,
+          height: isDesktop ? 26 : 22,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: _activeFocus == _TreeFocus.lola
+                  ? AppColors.sage
+                  : AppColors.parchment,
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.12),
+                blurRadius: 4,
+                offset: const Offset(0, 1.5),
+              ),
+            ],
+          ),
+          child: ClipOval(
+            child: Image.asset(
+              FamilyController.data.rootMember.photoPath!,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+              cacheWidth: ImageDecode.width(isDesktop ? 52 : 44, context),
+            ),
+          ),
+        ),
+      ),
+      _LegendItem(
+        label: lang.isEnglish ? 'Children' : 'Anak',
+        active: _activeFocus == _TreeFocus.anak,
+        onTap: () => _selectFocus(_TreeFocus.anak),
+        leading: Icon(
+          Icons.person_outline_rounded,
+          size: isDesktop ? 19 : 15.5,
+          color: _activeFocus == _TreeFocus.anak
+              ? AppColors.sage
+              : AppColors.muted,
+        ),
+      ),
+      _LegendItem(
+        label: lang.isEnglish ? 'Grandchildren' : 'Apo',
+        active: _activeFocus == _TreeFocus.apo,
+        onTap: () => _selectFocus(_TreeFocus.apo),
+        leading: Icon(
+          Icons.people_outline_rounded,
+          size: isDesktop ? 19 : 15.5,
+          color: _activeFocus == _TreeFocus.apo
+              ? AppColors.sage
+              : AppColors.muted,
+        ),
+      ),
+      _LegendItem(
+        label: lang.isEnglish ? 'Siblings' : 'Kapatid',
+        active: _activeFocus == _TreeFocus.kapatid,
+        onTap: () => _selectFocus(_TreeFocus.kapatid),
+        leading: Icon(
+          Icons.diversity_3_outlined,
+          size: isDesktop ? 19 : 15.5,
+          color: _activeFocus == _TreeFocus.kapatid
+              ? AppColors.sage
+              : AppColors.muted,
+        ),
+      ),
+    ];
 
     return Column(
       key: widget.viewportKey,
@@ -553,233 +619,227 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
           color: AppColors.cream,
           padding: EdgeInsets.fromLTRB(hPad, 2, hPad, 8),
           child: Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 6,
-                vertical: 3,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: isDesktop ? 680 : double.infinity,
               ),
-              decoration: BoxDecoration(
-                color: AppColors.parchment.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.border,
-                  width: 1,
+              child: Container(
+                width: isDesktop ? double.infinity : null,
+                padding: EdgeInsets.symmetric(
+                  horizontal: isDesktop ? 12 : 6,
+                  vertical: isDesktop ? 4 : 3,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.warmDark.withValues(alpha: 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _LegendItem(
-                      label: lang.isEnglish ? 'Lola' : 'Lola',
-                      active: _activeFocus == _TreeFocus.lola,
-                      onTap: () => _selectFocus(_TreeFocus.lola),
-                      leading: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: _activeFocus == _TreeFocus.lola
-                                ? AppColors.sage
-                                : AppColors.parchment,
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.warmDark.withValues(
-                                alpha: 0.12,
-                              ),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1.5),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            FamilyController.data.rootMember.photoPath!,
-                            fit: BoxFit.cover,
-                            filterQuality: FilterQuality.high,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    _LegendItem(
-                      label: lang.isEnglish ? 'Children' : 'Anak',
-                      active: _activeFocus == _TreeFocus.anak,
-                      onTap: () => _selectFocus(_TreeFocus.anak),
-                      leading: Icon(
-                        Icons.person_outline_rounded,
-                        size: 15.5,
-                        color: _activeFocus == _TreeFocus.anak
-                            ? AppColors.sage
-                            : AppColors.muted,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    _LegendItem(
-                      label: lang.isEnglish ? 'Grandchildren' : 'Apo',
-                      active: _activeFocus == _TreeFocus.apo,
-                      onTap: () => _selectFocus(_TreeFocus.apo),
-                      leading: Icon(
-                        Icons.people_outline_rounded,
-                        size: 15.5,
-                        color: _activeFocus == _TreeFocus.apo
-                            ? AppColors.sage
-                            : AppColors.muted,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    _LegendItem(
-                      label: lang.isEnglish ? 'Siblings' : 'Kapatid',
-                      active: _activeFocus == _TreeFocus.kapatid,
-                      onTap: () => _selectFocus(_TreeFocus.kapatid),
-                      leading: Icon(
-                        Icons.diversity_3_outlined,
-                        size: 15.5,
-                        color: _activeFocus == _TreeFocus.kapatid
-                            ? AppColors.sage
-                            : AppColors.muted,
-                      ),
+                decoration: BoxDecoration(
+                  color: AppColors.parchment.withValues(alpha: 0.95),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border, width: 1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.08),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
+                child: isDesktop
+                    ? Row(
+                        children: [
+                          for (final filter in focusFilters)
+                            Expanded(child: Center(child: filter)),
+                        ],
+                      )
+                    : SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < focusFilters.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 4),
+                              focusFilters[i],
+                            ],
+                          ],
+                        ),
+                      ),
               ),
             ),
           ),
         ),
         Expanded(
-          child: LayoutBuilder(
-      builder: (context, constraints) {
-        final nextSize = constraints.biggest;
-        if (nextSize != _viewportSize && !nextSize.isEmpty) {
-          _viewportSize = nextSize;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            if (!_didInitialFrame) {
-              _didInitialFrame = true;
-              _fitRect(_lineageBounds, animate: false, maxScale: 1.2);
-            } else {
-              _selectFocus(_activeFocus);
-            }
-          });
-        }
+          child: Padding(
+            padding: isDesktop
+                ? EdgeInsets.fromLTRB(
+                    hPad,
+                    4,
+                    hPad,
+                    Responsive.bottomNavClearance(context) * 0.5,
+                  )
+                : EdgeInsets.zero,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: isDesktop
+                    ? BorderRadius.circular(20)
+                    : BorderRadius.zero,
+                border: isDesktop
+                    ? Border.all(color: AppColors.border, width: 1)
+                    : const Border(
+                        top: BorderSide(color: AppColors.border, width: 1),
+                      ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final nextSize = constraints.biggest;
+                  if (nextSize != _viewportSize && !nextSize.isEmpty) {
+                    _viewportSize = nextSize;
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      if (!_didInitialFrame) {
+                        _didInitialFrame = true;
+                        _fitRect(_lineageBounds, animate: false, maxScale: 1.2);
+                      } else {
+                        _selectFocus(_activeFocus);
+                      }
+                    });
+                  }
 
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Listener(
-              onPointerSignal: (event) {
-                if (event is PointerScrollEvent &&
-                    HardwareKeyboard.instance.isControlPressed) {
-                  final zoomIn = event.scrollDelta.dy < 0;
-                  _zoomBy(zoomIn ? 1.12 : 0.89, focalPoint: event.localPosition);
-                }
-              },
-              child: InteractiveViewer(
-                transformationController: _transform,
-                panEnabled: !widget.locked,
-                scaleEnabled: !widget.locked,
-                onInteractionStart: (_) => _onCanvasInteractionStart(),
-                onInteractionEnd: (_) => _scheduleIdleHint(),
-                minScale: 0.42,
-                maxScale: 2.2,
-                constrained: false,
-                boundaryMargin: const EdgeInsets.all(220),
-                child: SizedBox(
-                  width: _canvasSize.width,
-                  height: _canvasSize.height,
-                  child: Stack(
-                    clipBehavior: Clip.none,
+                  return Stack(
+                    fit: StackFit.expand,
                     children: [
-                      CustomPaint(
-                        size: _canvasSize,
-                        painter: _OrganicTreePainter(
-                          branches: _branches,
-                          peerEdges: _siblingEdges,
+                      // Full-viewport infinite dotted grid synced to the
+                      // transform matrix: 1 batched drawPoints call, zero
+                      // widget rebuilds while panning/zooming.
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _FamilyCanvasGridPainter(
+                                transform: _transform,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      for (final node in _nodes)
-                        Positioned(
-                          left: node.rect.left,
-                          top: node.rect.top,
-                          width: node.rect.width,
-                          height: node.rect.height,
-                          child: node.kind == _TreeNodeKind.root
-                              ? _EditorialRootNode(member: node.member)
-                              : _EditorialPortraitNode(
-                                  key: node.isFirstMember
-                                      ? widget.firstMemberKey
-                                      : null,
-                                  member: node.member,
-                                  avatarSize: switch (node.kind) {
-                                    _TreeNodeKind.child =>
-                                      _EditorialTreeMetrics.childAvatar,
-                                    _TreeNodeKind.sibling =>
-                                      _EditorialTreeMetrics.siblingAvatar,
-                                    _ => _EditorialTreeMetrics.apoAvatar,
-                                  },
-                                  nameSize:
-                                      node.kind == _TreeNodeKind.apo ? 14.0 : 16.5,
-                                  nameWeight: node.kind == _TreeNodeKind.apo
-                                      ? FontWeight.w400
-                                      : FontWeight.w500,
-                                ),
+                      Listener(
+                        onPointerSignal: (event) {
+                          if (event is PointerScrollEvent &&
+                              HardwareKeyboard.instance.isControlPressed) {
+                            final zoomIn = event.scrollDelta.dy < 0;
+                            _zoomBy(
+                              zoomIn ? 1.12 : 0.89,
+                              focalPoint: event.localPosition,
+                            );
+                          }
+                        },
+                        child: InteractiveViewer(
+                          transformationController: _transform,
+                          panEnabled: !widget.locked,
+                          scaleEnabled: !widget.locked,
+                          onInteractionStart: (_) =>
+                              _onCanvasInteractionStart(),
+                          onInteractionEnd: (_) => _scheduleIdleHint(),
+                          minScale: 0.42,
+                          maxScale: 2.2,
+                          constrained: false,
+                          boundaryMargin: const EdgeInsets.all(220),
+                          child: RepaintBoundary(
+                            child: SizedBox(
+                              width: _canvasSize.width,
+                              height: _canvasSize.height,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  CustomPaint(
+                                    size: _canvasSize,
+                                    painter: _OrganicTreePainter(
+                                      branches: _branches,
+                                      peerEdges: _siblingEdges,
+                                    ),
+                                  ),
+                                  for (final node in _nodes)
+                                    Positioned(
+                                      left: node.rect.left,
+                                      top: node.rect.top,
+                                      width: node.rect.width,
+                                      height: node.rect.height,
+                                      child: node.kind == _TreeNodeKind.root
+                                          ? _EditorialRootNode(
+                                              member: node.member,
+                                            )
+                                          : _EditorialPortraitNode(
+                                              key: node.isFirstMember
+                                                  ? widget.firstMemberKey
+                                                  : null,
+                                              member: node.member,
+                                              avatarSize: switch (node.kind) {
+                                                _TreeNodeKind.child =>
+                                                  _EditorialTreeMetrics
+                                                      .childAvatar,
+                                                _TreeNodeKind.sibling =>
+                                                  _EditorialTreeMetrics
+                                                      .siblingAvatar,
+                                                _ =>
+                                                  _EditorialTreeMetrics
+                                                      .apoAvatar,
+                                              },
+                                              nameSize:
+                                                  node.kind == _TreeNodeKind.apo
+                                                  ? 14.0
+                                                  : 16.5,
+                                              nameWeight:
+                                                  node.kind == _TreeNodeKind.apo
+                                                  ? FontWeight.w400
+                                                  : FontWeight.w500,
+                                            ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
+                      ),
+
+                      // Idle pan hint: appears after 10 seconds of no canvas movement
+                      // with a soft translucent grey veil over the canvas, and closes
+                      // as soon as the visitor pans, zooms, or switches focus.
+                      if (_showIdleHandHint && !widget.suppressIdleHint) ...[
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: ColoredBox(
+                              color: AppColors.warmDark.withValues(alpha: 0.24),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: _viewportSize.height > 0
+                              ? (_viewportSize.height * 0.28).clamp(96.0, 200.0)
+                              : 130.0,
+                          child: const IgnorePointer(
+                            child: ExcludeSemantics(
+                              child: Center(child: PanHandHint()),
+                            ),
+                          ),
+                        ),
+                      ],
+
+                      // Top-right floating vertical + / - zoom pill.
+                      Positioned(
+                        right: 16,
+                        top: 14,
+                        child: _VerticalZoomPill(
+                          key: widget.zoomPillKey,
+                          onZoomIn: () => _zoomBy(1.22),
+                          onZoomOut: () => _zoomBy(0.82),
+                        ),
+                      ),
                     ],
-                  ),
-                ),
+                  );
+                },
               ),
             ),
-
-            // Idle pan hint: appears after 10 seconds of no canvas movement
-            // with a soft translucent grey veil over the canvas, and closes
-            // as soon as the visitor pans, zooms, or switches focus.
-            if (_showIdleHandHint && !widget.suppressIdleHint) ...[
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: ColoredBox(
-                    color: AppColors.warmDark.withValues(alpha: 0.24),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top: _viewportSize.height > 0
-                    ? (_viewportSize.height * 0.28).clamp(96.0, 200.0)
-                    : 130.0,
-                child: const IgnorePointer(
-                  child: ExcludeSemantics(
-                    child: Center(child: PanHandHint()),
-                  ),
-                ),
-              ),
-            ],
-
-            // Top-right floating vertical + / - zoom pill.
-            Positioned(
-              right: isDesktop ? 32 : 16,
-              top: 14,
-              child: _VerticalZoomPill(
-                key: widget.zoomPillKey,
-                onZoomIn: () => _zoomBy(1.22),
-                onZoomOut: () => _zoomBy(0.82),
-              ),
-            ),
-          ],
-        );
-      },
-    ),
+          ),
         ),
       ],
     );
@@ -837,7 +897,8 @@ class _EditorialRootNode extends StatelessWidget {
                         ? Image.asset(
                             member.photoPath!,
                             fit: BoxFit.cover,
-                            filterQuality: FilterQuality.high,
+                            filterQuality: FilterQuality.medium,
+                            cacheWidth: ImageDecode.width(188, context),
                           )
                         : Container(
                             color: AppColors.blushPaper,
@@ -969,7 +1030,11 @@ class _EditorialPortraitNode extends StatelessWidget {
                       ? Image.asset(
                           member.photoPath!,
                           fit: BoxFit.cover,
-                          filterQuality: FilterQuality.high,
+                          filterQuality: FilterQuality.medium,
+                          cacheWidth: ImageDecode.width(
+                            avatarSize * 2,
+                            context,
+                          ),
                           errorBuilder: (_, _, _) => _initialsFill(initials),
                         )
                       : _initialsFill(initials),
@@ -1013,16 +1078,53 @@ class _EditorialPortraitNode extends StatelessWidget {
   }
 }
 
-/// Draws graceful rounded-elbow branch lines between parent and child rows,
-/// plus subtle dashed horizontal peer lines for siblings.
+/// Paints an infinite full-viewport dotted canvas grid that tracks the
+/// [InteractiveViewer] transform in a single batched `drawPoints` call
+/// (zero per-dot shaders and zero widget rebuilds while panning/zooming).
+class _FamilyCanvasGridPainter extends CustomPainter {
+  final TransformationController transform;
+
+  _FamilyCanvasGridPainter({required this.transform})
+    : super(repaint: transform);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final matrix = transform.value;
+    final scale = matrix.getMaxScaleOnAxis().clamp(0.42, 2.2);
+    final tx = matrix.storage[12];
+    final ty = matrix.storage[13];
+
+    final step = 28.0 * scale;
+    final startX = (tx + 14.0 * scale) % step;
+    final startY = (ty + 14.0 * scale) % step;
+
+    final points = <Offset>[];
+    for (var y = startY; y < size.height; y += step) {
+      for (var x = startX; x < size.width; x += step) {
+        points.add(Offset(x, y));
+      }
+    }
+
+    if (points.isEmpty) return;
+
+    final dotPaint = Paint()
+      ..color = const Color(0x8CD1D5DB)
+      ..strokeWidth = (2.6 * scale).clamp(1.6, 4.0)
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawPoints(PointMode.points, points, dotPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FamilyCanvasGridPainter oldDelegate) =>
+      oldDelegate.transform != transform;
+}
+
 class _OrganicTreePainter extends CustomPainter {
   final List<_OrganicBranch> branches;
   final List<_PeerEdge> peerEdges;
 
-  const _OrganicTreePainter({
-    required this.branches,
-    required this.peerEdges,
-  });
+  const _OrganicTreePainter({required this.branches, required this.peerEdges});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1043,9 +1145,7 @@ class _OrganicTreePainter extends CustomPainter {
         final row = branch.childRows[r];
         if (row.isEmpty) continue;
         final childY = row.first.dy;
-        final busY = r == 0
-            ? py + (childY - py) * 0.50
-            : childY - 26.0;
+        final busY = r == 0 ? py + (childY - py) * 0.50 : childY - 26.0;
 
         // Vertical trunk down to this row's horizontal bus.
         canvas.drawLine(Offset(px, trunkTopY), Offset(px, busY), linePaint);
@@ -1129,26 +1229,30 @@ class _LegendItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = Responsive.isDesktop(context);
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(isDesktop ? 20 : 18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(isDesktop ? 20 : 18),
         mouseCursor: SystemMouseCursors.click,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+          padding: EdgeInsets.symmetric(
+            horizontal: isDesktop ? 10 : 5,
+            vertical: isDesktop ? 6 : 4,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               leading,
-              const SizedBox(width: 4.5),
+              SizedBox(width: isDesktop ? 7 : 4.5),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: 12,
+                  fontSize: isDesktop ? 14 : 12,
                   fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                   color: active ? AppColors.sage : AppColors.textDark,
                 ),
@@ -1178,10 +1282,7 @@ class _VerticalZoomPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.parchment.withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.border,
-          width: 1,
-        ),
+        border: Border.all(color: AppColors.border, width: 1),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.08),
@@ -1210,11 +1311,7 @@ class _VerticalZoomPill extends StatelessWidget {
               ),
             ),
           ),
-          Container(
-            height: 1,
-            width: 24,
-            color: AppColors.border,
-          ),
+          Container(height: 1, width: 24, color: AppColors.border),
           Material(
             color: Colors.transparent,
             child: InkWell(

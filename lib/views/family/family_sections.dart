@@ -150,8 +150,9 @@ class FamilyGroupSection extends StatelessWidget {
               // past it on wide screens; Center keeps the block centered.
               // Desktop steps the per-card cap up slightly (240px vs 220px
               // on tablet/mobile) so cards fill wider viewports harmoniously.
-              final maxCardWidth =
-                  Responsive.isDesktop(context) ? 240.0 : 220.0;
+              final maxCardWidth = Responsive.isDesktop(context)
+                  ? 240.0
+                  : 220.0;
               final gridMaxWidth =
                   plotCols * maxCardWidth + (plotCols - 1) * 12;
 
@@ -234,14 +235,12 @@ class FamilyGroupSection extends StatelessWidget {
                                             c++
                                           )
                                             Expanded(
-                                              child:
-                                                  branches[c].length > r
-                                                      ? const _SpineLines(
-                                                          columns: 1,
-                                                          beadTop: true,
-                                                        )
-                                                      : const SizedBox
-                                                          .shrink(),
+                                              child: branches[c].length > r
+                                                  ? const _SpineLines(
+                                                      columns: 1,
+                                                      beadTop: true,
+                                                    )
+                                                  : const SizedBox.shrink(),
                                             ),
                                         ],
                                       ),
@@ -261,22 +260,19 @@ class FamilyGroupSection extends StatelessWidget {
                                           c++
                                         )
                                           Expanded(
-                                            child:
-                                                r < branches[c].length
-                                                    ? Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                              horizontal: 6,
-                                                            ),
-                                                        child:
-                                                            memberCard(
-                                                              branches[c][r],
-                                                              r,
-                                                              c,
-                                                            ),
-                                                      )
-                                                    : const SizedBox(),
+                                            child: r < branches[c].length
+                                                ? Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 6,
+                                                        ),
+                                                    child: memberCard(
+                                                      branches[c][r],
+                                                      r,
+                                                      c,
+                                                    ),
+                                                  )
+                                                : const SizedBox(),
                                           ),
                                       ],
                                     ),
@@ -301,17 +297,27 @@ class FamilyGroupSection extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 for (var c = 0; c < plotCols; c++) ...[
-                                  if (c < rows[r].length)
+                                  if (Responsive.isDesktop(context) &&
+                                      rows[r].length == 1 &&
+                                      c == plotCols ~/ 2)
                                     Expanded(
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 6,
                                         ),
-                                        child: memberCard(
-                                          rows[r][c],
-                                          r,
-                                          c,
+                                        child: memberCard(rows[r][0], r, 0),
+                                      ),
+                                    )
+                                  else if (Responsive.isDesktop(context) &&
+                                      rows[r].length == 1)
+                                    const Expanded(child: SizedBox())
+                                  else if (c < rows[r].length)
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
                                         ),
+                                        child: memberCard(rows[r][c], r, c),
                                       ),
                                     )
                                   else
@@ -463,6 +469,8 @@ class _FamilyApoSectionState extends State<FamilyApoSection> {
         final spineCount = columns < group.members.length
             ? columns
             : group.members.length;
+        final spineStartColumn =
+            Responsive.isDesktop(context) && spineCount == 1 ? columns ~/ 2 : 0;
         if (columns != _cardsPerRow) {
           // The page layout changed with the window size; jump back to
           // the first page so the old page position never lingers.
@@ -496,6 +504,7 @@ class _FamilyApoSectionState extends State<FamilyApoSection> {
                   child: _SpineLines(
                     columns: columns,
                     count: spineCount,
+                    startColumn: spineStartColumn,
                   ),
                 ),
                 // ── Section header ──────────────────────────────────────────
@@ -504,6 +513,7 @@ class _FamilyApoSectionState extends State<FamilyApoSection> {
                 _SpineBehind(
                   columns: columns,
                   count: spineCount,
+                  startColumn: spineStartColumn,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -702,6 +712,11 @@ class _ApoPageGrid extends StatelessWidget {
         // Room for the card's horizontal padding (5 each side) plus a
         // little breathing space between the avatar and the card edge.
         final avatarSize = (cardWidth - 24).clamp(0.0, 72.0).toDouble();
+        final firstRowCount = members.length < cardsPerRow
+            ? members.length
+            : cardsPerRow;
+        final centerFirstRow =
+            Responsive.isDesktop(context) && firstRowCount == 1;
         return Column(
           children: [
             // Straight per-column descent onto this page's top card row;
@@ -713,9 +728,8 @@ class _ApoPageGrid extends StatelessWidget {
               height: 28,
               child: _SpineLines(
                 columns: cardsPerRow,
-                count: cardsPerRow < members.length
-                    ? cardsPerRow
-                    : members.length,
+                count: firstRowCount,
+                startColumn: centerFirstRow ? cardsPerRow ~/ 2 : 0,
                 beadBottom: true,
               ),
             ),
@@ -730,9 +744,16 @@ class _ApoPageGrid extends StatelessWidget {
                   height: rowGap,
                   child: _SpineLines(
                     columns: cardsPerRow,
-                    count: members.length - r * cardsPerRow < cardsPerRow
-                        ? members.length - r * cardsPerRow
-                        : cardsPerRow,
+                    count: members.length - r * cardsPerRow <= 0
+                        ? 0
+                        : (members.length - r * cardsPerRow < cardsPerRow
+                              ? members.length - r * cardsPerRow
+                              : cardsPerRow),
+                    startColumn:
+                        Responsive.isDesktop(context) &&
+                            members.length - r * cardsPerRow == 1
+                        ? cardsPerRow ~/ 2
+                        : 0,
                     beadBottom: true,
                   ),
                 ),
@@ -741,7 +762,33 @@ class _ApoPageGrid extends StatelessWidget {
                 children: [
                   for (var c = 0; c < cardsPerRow; c++) ...[
                     if (c > 0 && cardGap > 0) SizedBox(width: cardGap),
-                    if (r * cardsPerRow + c < members.length)
+                    if (Responsive.isDesktop(context) &&
+                        members.length - r * cardsPerRow == 1 &&
+                        c == cardsPerRow ~/ 2)
+                      Expanded(
+                        child: OrnamentalCard(
+                          radius: 14,
+                          borderColor: AppColors.muted,
+                          borderAlpha: 0.16,
+                          borderWidth: 0.8,
+                          shadowOpacity: 0.03,
+                          shadowBlur: 10,
+                          shadowOffset: const Offset(0, 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 8,
+                          ),
+                          child: _ApoCard(
+                            member: members[r * cardsPerRow],
+                            colorIndex: pageOffset + r * cardsPerRow,
+                            avatarSize: avatarSize,
+                          ),
+                        ),
+                      )
+                    else if (Responsive.isDesktop(context) &&
+                        members.length - r * cardsPerRow == 1)
+                      const Expanded(child: SizedBox())
+                    else if (r * cardsPerRow + c < members.length)
                       Expanded(
                         child: OrnamentalCard(
                           radius: 14,
@@ -862,99 +909,98 @@ class _ApoCard extends StatelessWidget {
       child: GestureDetector(
         onTap: () => showMemberDetailSheet(context, member),
         child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // ── Circular portrait or pastel initials ─────────────────
-          Container(
-            width: avatarSize,
-            height: avatarSize,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: member.photoPath == null ? bg : AppColors.paper,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.05),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: member.photoPath == null
-                ? Center(
-                    child: Text(
-                      initials,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: initialsFontSize,
-                        fontWeight: FontWeight.w700,
-                        color: fg,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // ── Circular portrait or pastel initials ─────────────────
+            Container(
+              width: avatarSize,
+              height: avatarSize,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: member.photoPath == null ? bg : AppColors.paper,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.warmDark.withValues(alpha: 0.05),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: member.photoPath == null
+                  ? Center(
+                      child: Text(
+                        initials,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: initialsFontSize,
+                          fontWeight: FontWeight.w700,
+                          color: fg,
+                        ),
                       ),
-                    ),
-                  )
-                : ClipOval(
-                    child: Image.asset(
-                      member.photoPath!,
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high,
-                      cacheWidth: ImageDecode.width(avatarSize, context),
-                      errorBuilder: (context, error, stackTrace) => Center(
-                        child: Text(
-                          initials,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: initialsFontSize,
-                            fontWeight: FontWeight.w700,
-                            color: fg,
+                    )
+                  : ClipOval(
+                      child: Image.asset(
+                        member.photoPath!,
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.high,
+                        cacheWidth: ImageDecode.width(avatarSize, context),
+                        errorBuilder: (context, error, stackTrace) => Center(
+                          child: Text(
+                            initials,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: initialsFontSize,
+                              fontWeight: FontWeight.w700,
+                              color: fg,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-          ),
-          const SizedBox(height: 8),
-          // ── Name ─────────────────────────────────────────────────
-          Text(
-            member.name.split(' ').first,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textDark,
             ),
-          ),
-          const SizedBox(height: 2),
-          // ── Age label ────────────────────────────────────────────
-          if (member.ageYears != null)
+            const SizedBox(height: 8),
+            // ── Name ─────────────────────────────────────────────────
             Text(
-              lang.t('family_age_years', {'count': '${member.ageYears}'}),
+              member.name.split(' ').first,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 10,
-                color: AppColors.muted,
-              ),
-            )
-          else if (member.ageMonths != null)
-            Text(
-              lang.t('family_age_months', {'count': '${member.ageMonths}'}),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 10,
-                color: AppColors.muted,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textDark,
               ),
             ),
-        ],
+            const SizedBox(height: 2),
+            // ── Age label ────────────────────────────────────────────
+            if (member.ageYears != null)
+              Text(
+                lang.t('family_age_years', {'count': '${member.ageYears}'}),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 10,
+                  color: AppColors.muted,
+                ),
+              )
+            else if (member.ageMonths != null)
+              Text(
+                lang.t('family_age_months', {'count': '${member.ageMonths}'}),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 10,
+                  color: AppColors.muted,
+                ),
+              ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }
-

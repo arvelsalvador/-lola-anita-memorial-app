@@ -292,17 +292,17 @@ class AppBrandBar extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: isDesktop ? 1320 : double.infinity,
+                maxWidth: isDesktop
+                    ? Responsive.contentMaxWidth(context)
+                    : double.infinity,
               ),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   isDesktop
-                      ? (onHomeTap != null ? 18 : 24)
+                      ? (onHomeTap != null ? 26 : 32)
                       : (onHomeTap != null ? 14 : 20),
                   0,
-                  isDesktop
-                      ? (onSettingsTap != null ? 16 : 24)
-                      : (onSettingsTap != null ? 12 : 20),
+                  isDesktop ? 32 : (onSettingsTap != null ? 12 : 20),
                   0,
                 ),
                 child: rowContent,

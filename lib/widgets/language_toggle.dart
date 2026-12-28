@@ -184,14 +184,14 @@ class _LangOption extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: selected
-                  ? AppColors.roseLight
+                  ? AppColors.sage.withValues(alpha: 0.12)
                   : (hovered
                         ? AppColors.goldLight.withValues(alpha: 0.25)
                         : AppColors.cream),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: selected
-                    ? AppColors.rose
+                    ? AppColors.sage
                     : (hovered
                           ? AppColors.gold.withValues(alpha: 0.6)
                           : AppColors.stoneBorder.withValues(alpha: 0.7)),
@@ -222,7 +222,7 @@ class _LangOption extends StatelessWidget {
                 if (selected)
                   const Icon(
                     Icons.check_circle,
-                    color: AppColors.rose,
+                    color: AppColors.sage,
                     size: 20,
                   ),
               ],

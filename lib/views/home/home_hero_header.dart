@@ -11,7 +11,7 @@ class LolaHeroHeader extends StatelessWidget {
     super.key,
     required this.model,
     this.onTap,
-    this.showBackdrop = true,
+    this.showBackdrop = false,
   });
 
   final HomeModel model;
@@ -63,12 +63,12 @@ class LolaHeroHeader extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Warm ivory parchment ground, sweeping silk ribbons,
-                  // and layered bottom waves.
                   if (showBackdrop)
                     CustomPaint(
                       size: Size(w, h),
-                      painter: const MemorialParchmentBackdropPainter(),
+                      painter: MemorialParchmentBackdropPainter(
+                        fadeSides: Responsive.isDesktop(context),
+                      ),
                     ),
 
                   Center(
@@ -85,10 +85,10 @@ class LolaHeroHeader extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                // ── Curved arc header + arched lily portrait ──
+                                // ── Curved arc header + double-rimmed lily arch ──
                                 SizedBox(
-                                  width: 340,
-                                  height: 252,
+                                  width: 344,
+                                  height: 256,
                                   child: Stack(
                                     clipBehavior: Clip.none,
                                     alignment: Alignment.topCenter,
@@ -115,9 +115,9 @@ class LolaHeroHeader extends StatelessWidget {
                                   ),
                                 ),
 
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 12),
 
-                                // ── Italic serif full name ─────────────────────
+                                // ── Bold serif full name ───────────────────────
                                 Semantics(
                                   header: true,
                                   child: FittedBox(
@@ -129,7 +129,7 @@ class LolaHeroHeader extends StatelessWidget {
                                       style: const TextStyle(
                                         fontFamily: 'PlayfairDisplay',
                                         fontFamilyFallback: _serifFallback,
-                                        fontSize: 38,
+                                        fontSize: 40,
                                         fontWeight: FontWeight.w700,
                                         height: 1.1,
                                         letterSpacing: 0.1,
@@ -139,7 +139,7 @@ class LolaHeroHeader extends StatelessWidget {
                                   ),
                                 ),
 
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 14),
 
                                 // ── Olive-outlined years pill (1940 • 2025) ───
                                 Semantics(
@@ -149,17 +149,17 @@ class LolaHeroHeader extends StatelessWidget {
                                   }),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 28,
-                                      vertical: 5,
+                                      horizontal: 30,
+                                      vertical: 7,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.paper.withValues(
-                                        alpha: 0.45,
+                                      color: AppColors.sage.withValues(
+                                        alpha: 0.08,
                                       ),
                                       borderRadius: BorderRadius.circular(999),
                                       border: Border.all(
                                         color: AppColors.sage,
-                                        width: 1.25,
+                                        width: 1.3,
                                       ),
                                     ),
                                     child: Row(
@@ -171,7 +171,7 @@ class LolaHeroHeader extends StatelessWidget {
                                             fontFamily: 'Inter',
                                             fontSize: 21,
                                             fontWeight: FontWeight.w500,
-                                            letterSpacing: 1.4,
+                                            letterSpacing: 1.6,
                                             height: 1.15,
                                             color: AppColors.warmDeep,
                                           ),
@@ -195,7 +195,7 @@ class LolaHeroHeader extends StatelessWidget {
                                             fontFamily: 'Inter',
                                             fontSize: 21,
                                             fontWeight: FontWeight.w500,
-                                            letterSpacing: 1.4,
+                                            letterSpacing: 1.6,
                                             height: 1.15,
                                             color: AppColors.warmDeep,
                                           ),
@@ -205,7 +205,7 @@ class LolaHeroHeader extends StatelessWidget {
                                   ),
                                 ),
 
-                                const SizedBox(height: 14),
+                                const SizedBox(height: 18),
 
                                 // ── Olive line ♥ olive line divider ───────────
                                 const _HeroOrnamentRule(
@@ -217,12 +217,12 @@ class LolaHeroHeader extends StatelessWidget {
                                   totalWidth: 274,
                                 ),
 
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 14),
 
                                 // ── Two-line italic memorial quote ────────────
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
+                                    horizontal: 16,
                                   ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
@@ -235,14 +235,14 @@ class LolaHeroHeader extends StatelessWidget {
                                             fontFamily: 'PlayfairDisplay',
                                             fontFamilyFallback: _serifFallback,
                                             fontStyle: FontStyle.italic,
-                                            fontSize: 17.5,
+                                            fontSize: 18,
                                             fontWeight: FontWeight.w600,
                                             height: 1.35,
-                                            color: AppColors.warmDark,
+                                            color: AppColors.warmDeep,
                                           ),
                                         ),
                                       if (quote.line2.isNotEmpty) ...[
-                                        const SizedBox(height: 6),
+                                        const SizedBox(height: 7),
                                         Text(
                                           quote.line2,
                                           textAlign: TextAlign.center,
@@ -252,7 +252,7 @@ class LolaHeroHeader extends StatelessWidget {
                                             fontSize: 16.5,
                                             fontWeight: FontWeight.w400,
                                             height: 1.35,
-                                            color: AppColors.warmDark,
+                                            color: AppColors.warmMid,
                                           ),
                                         ),
                                       ],
@@ -269,7 +269,9 @@ class LolaHeroHeader extends StatelessWidget {
                                     child: Container(
                                       width: 7.5,
                                       height: 7.5,
-                                      color: AppColors.sage,
+                                      color: AppColors.sage.withValues(
+                                        alpha: 0.82,
+                                      ),
                                     ),
                                   ),
                                   totalWidth: 214,
@@ -291,7 +293,7 @@ class LolaHeroHeader extends StatelessWidget {
   }
 }
 
-/// Thin horizontal sage rule interrupted by a centered emblem (heart or diamond).
+/// Thin horizontal rule interrupted by a centered emblem (heart or diamond).
 class _HeroOrnamentRule extends StatelessWidget {
   const _HeroOrnamentRule({
     required this.centerWidget,
@@ -303,7 +305,7 @@ class _HeroOrnamentRule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lineColor = AppColors.sage.withValues(alpha: 0.72);
+    final lineColor = AppColors.warmBorder.withValues(alpha: 0.72);
     return SizedBox(
       width: totalWidth,
       child: Row(
@@ -324,10 +326,7 @@ class _HeroOrnamentRule extends StatelessWidget {
 /// Curved uppercase serif header (`• SA MAHAL NA ALAALA •`) hugging the top
 /// of the circular portrait medallion.
 class _CurvedHeroArcText extends StatefulWidget {
-  const _CurvedHeroArcText({
-    required this.text,
-    required this.color,
-  });
+  const _CurvedHeroArcText({required this.text, required this.color});
 
   final String text;
   final Color color;
@@ -509,16 +508,17 @@ class _CurvedHeroArcPainter extends CustomPainter {
   }
 }
 
-/// Arched champagne portrait niche of Nanay Anita with a soft bottom fade and
-/// symmetrical white lilies and olive leaf sprigs flanking both lower sides.
+/// Double-rimmed arched champagne portrait frame of Nanay Anita with crisp
+/// base trim and symmetrical white lilies and olive leaf sprigs flanking both
+/// lower corners.
 class _ArchedPortraitWithLilies extends StatelessWidget {
   const _ArchedPortraitWithLilies();
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 332,
-      height: 220,
+      width: 336,
+      height: 224,
       child: FittedBox(
         fit: BoxFit.contain,
         child: SizedBox(
@@ -528,7 +528,7 @@ class _ArchedPortraitWithLilies extends StatelessWidget {
             clipBehavior: Clip.none,
             alignment: Alignment.topCenter,
             children: [
-              // 1. Warm champagne arch niche with luminous glow and side lines.
+              // 1. Complete double-rimmed champagne arch frame with closed base.
               const Positioned(
                 top: 4,
                 child: CustomPaint(
@@ -537,35 +537,28 @@ class _ArchedPortraitWithLilies extends StatelessWidget {
                 ),
               ),
 
-              // 2. Nanay Anita's transparent cutout fading smoothly at the base.
+              // 2. Nanay Anita's portrait clipped cleanly inside the inner arch.
               Positioned(
-                top: 14,
-                child: SizedBox(
-                  width: 214,
-                  height: 228,
-                  child: ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (bounds) => const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        AppColors.white,
-                        AppColors.white,
-                        Colors.transparent,
-                      ],
-                      stops: [0.0, 0.88, 1.0],
-                    ).createShader(bounds),
-                    child: Image.asset(
-                      AppAssets.nanayHeroCutout,
-                      fit: BoxFit.contain,
-                      alignment: Alignment.topCenter,
-                      filterQuality: FilterQuality.high,
-                      errorBuilder: (_, _, _) => Image.asset(
-                        AppAssets.nanayPortrait,
-                        fit: BoxFit.cover,
-                        alignment: const Alignment(0, -0.22),
+                top: 13,
+                child: ClipPath(
+                  clipper: const _HeroInnerArchClipper(),
+                  child: SizedBox(
+                    width: 206,
+                    height: 206,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Image.asset(
+                        AppAssets.nanayHeroCutout,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.bottomCenter,
                         filterQuality: FilterQuality.high,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        errorBuilder: (_, _, _) => Image.asset(
+                          AppAssets.nanayPortrait,
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(0, -0.22),
+                          filterQuality: FilterQuality.high,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                   ),
@@ -575,9 +568,7 @@ class _ArchedPortraitWithLilies extends StatelessWidget {
               // 3. Symmetrical white lilies, buds, and rising olive leaf sprigs.
               const Positioned.fill(
                 child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: SymmetricalArchLiliesPainter(),
-                  ),
+                  child: CustomPaint(painter: SymmetricalArchLiliesPainter()),
                 ),
               ),
             ],
@@ -588,8 +579,32 @@ class _ArchedPortraitWithLilies extends StatelessWidget {
   }
 }
 
-/// Paints the warm champagne arch niche, soft luminous halo behind the
-/// portrait, and delicate flanking side accent lines.
+class _HeroInnerArchClipper extends CustomClipper<Path> {
+  const _HeroInnerArchClipper();
+
+  @override
+  Path getClip(Size size) {
+    final radius = size.width / 2;
+    return Path()
+      ..moveTo(0, size.height)
+      ..lineTo(0, radius)
+      ..arcTo(
+        Rect.fromLTWH(0, 0, size.width, size.width),
+        math.pi,
+        math.pi,
+        false,
+      )
+      ..lineTo(size.width, size.height)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant _HeroInnerArchClipper oldClipper) => false;
+}
+
+/// Paints the complete closed double-rimmed arch frame: outer warm hairline
+/// border, crisp ivory gap, and warm champagne inner arch niche with soft
+/// luminous glow.
 class _HeroArchNichePainter extends CustomPainter {
   const _HeroArchNichePainter();
 
@@ -610,27 +625,31 @@ class _HeroArchNichePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final outerRect = Rect.fromLTWH(2, 2, size.width - 4, size.height - 2);
-    final innerRect = Rect.fromLTWH(7, 7, size.width - 14, size.height - 7);
+    final outerRect = Rect.fromLTWH(2, 2, size.width - 4, size.height - 4);
+    final innerRect = Rect.fromLTWH(9, 9, size.width - 18, size.height - 18);
 
-    // 1. Warm champagne-to-cream arch fill fading softly into the backdrop.
+    // 1. Clean ivory outer arch mat so the double-rim gap reads crisply.
+    final outerPath = _archPath(outerRect);
+    canvas.drawPath(outerPath, Paint()..color = AppColors.paper);
+
+    // 2. Warm champagne-to-ivory inner arch fill.
     final innerPath = _archPath(innerRect);
     canvas.drawPath(
       innerPath,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
             AppColors.archChampagne,
             AppColors.goldLight,
-            AppColors.cream.withValues(alpha: 0.0),
+            AppColors.parchment,
           ],
-          stops: const [0.0, 0.58, 1.0],
+          stops: [0.0, 0.56, 1.0],
         ).createShader(innerRect),
     );
 
-    // 2. Soft luminous paper glow behind Nanay Anita inside the arch.
+    // 3. Soft luminous glow behind Nanay Anita inside the arch.
     final glowRadius = size.width * 0.44;
     canvas.save();
     canvas.clipPath(innerPath);
@@ -640,7 +659,7 @@ class _HeroArchNichePainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            AppColors.paper.withValues(alpha: 0.68),
+            AppColors.paper.withValues(alpha: 0.72),
             AppColors.paper.withValues(alpha: 0.0),
           ],
         ).createShader(
@@ -652,40 +671,14 @@ class _HeroArchNichePainter extends CustomPainter {
     );
     canvas.restore();
 
-    // 3. Delicate vertical accent lines flanking the lower arch sides.
-    final sideTopY = outerRect.top + outerRect.width / 2;
-    final sideBottomY = outerRect.bottom - 24;
-    final sidePaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          AppColors.warmBorder.withValues(alpha: 0.72),
-          AppColors.warmBorder.withValues(alpha: 0.48),
-          AppColors.warmBorder.withValues(alpha: 0.0),
-        ],
-        stops: const [0.0, 0.65, 1.0],
-      ).createShader(
-        Rect.fromLTRB(
-          outerRect.left,
-          sideTopY,
-          outerRect.right,
-          sideBottomY,
-        ),
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.25
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawLine(
-      Offset(outerRect.left, sideTopY),
-      Offset(outerRect.left, sideBottomY),
-      sidePaint,
-    );
-    canvas.drawLine(
-      Offset(outerRect.right, sideTopY),
-      Offset(outerRect.right, sideBottomY),
-      sidePaint,
+    // 4. Complete closed outer arch hairline border (top, sides, and flat base).
+    canvas.drawPath(
+      outerPath,
+      Paint()
+        ..color = AppColors.warmBorder.withValues(alpha: 0.85)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeJoin = StrokeJoin.miter,
     );
   }
 
@@ -696,7 +689,9 @@ class _HeroArchNichePainter extends CustomPainter {
 /// Paints the warm ivory parchment backdrop, soft diagonal silk ribbons,
 /// and layered bottom champagne waves.
 class MemorialParchmentBackdropPainter extends CustomPainter {
-  const MemorialParchmentBackdropPainter();
+  final bool fadeSides;
+
+  const MemorialParchmentBackdropPainter({this.fadeSides = false});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -710,10 +705,7 @@ class MemorialParchmentBackdropPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: const Alignment(0, -0.18),
           radius: 0.95,
-          colors: const [
-            AppColors.parchment,
-            AppColors.cream,
-          ],
+          colors: const [AppColors.parchment, AppColors.cream],
         ).createShader(Offset.zero & size),
     );
 
@@ -789,11 +781,30 @@ class MemorialParchmentBackdropPainter extends CustomPainter {
           stops: const [0.0, 0.55, 1.0],
         ).createShader(fadeRect),
     );
+
+    if (fadeSides) {
+      final clearCream = AppColors.cream.withValues(alpha: 0.0);
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [
+              AppColors.cream,
+              AppColors.cream,
+              clearCream,
+              clearCream,
+              AppColors.cream,
+              AppColors.cream,
+            ],
+            stops: const [0.0, 0.04, 0.12, 0.88, 0.96, 1.0],
+          ).createShader(Offset.zero & size),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant MemorialParchmentBackdropPainter oldDelegate) =>
-      false;
+      oldDelegate.fadeSides != fadeSides;
 }
 
 /// Paints symmetrical botanical clusters of white lilies, buds, and olive-green
@@ -981,15 +992,16 @@ class SymmetricalArchLiliesPainter extends CustomPainter {
       Offset.zero,
       radius * 0.25,
       Paint()
-        ..shader = RadialGradient(
-          colors: [
-            AppColors.flowerHeart.withValues(alpha: 0.78),
-            AppColors.paleGold.withValues(alpha: 0.35),
-            Colors.transparent,
-          ],
-        ).createShader(
-          Rect.fromCircle(center: Offset.zero, radius: radius * 0.25),
-        ),
+        ..shader =
+            RadialGradient(
+              colors: [
+                AppColors.flowerHeart.withValues(alpha: 0.78),
+                AppColors.paleGold.withValues(alpha: 0.35),
+                Colors.transparent,
+              ],
+            ).createShader(
+              Rect.fromCircle(center: Offset.zero, radius: radius * 0.25),
+            ),
     );
 
     // 5 curved stamens with warm amber anthers.
@@ -1070,11 +1082,7 @@ class SymmetricalArchLiliesPainter extends CustomPainter {
                   AppColors.parchment,
                   AppColors.petalWhite,
                 ]
-              : const [
-                  AppColors.paleGold,
-                  AppColors.waxDrip,
-                  AppColors.paper,
-                ],
+              : const [AppColors.paleGold, AppColors.waxDrip, AppColors.paper],
           stops: const [0.0, 0.34, 1.0],
         ).createShader(Rect.fromLTWH(-width, -length, width * 2, length)),
     );

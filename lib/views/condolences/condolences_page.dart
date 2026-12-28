@@ -352,7 +352,12 @@ class _CondolencesPageState extends State<CondolencesPage> {
         slivers: isDesktop
             ? [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(32, 28, 32, 48),
+                  padding: EdgeInsets.fromLTRB(
+                    32,
+                    24,
+                    32,
+                    Responsive.bottomNavClearance(context),
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,7 +399,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 32),
+                        const SizedBox(width: 24),
                         Expanded(
                           child: CommunityForumSection(
                             forumController: _forumController,

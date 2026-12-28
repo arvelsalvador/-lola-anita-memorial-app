@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -15,6 +16,7 @@ import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/controllers/gallery_controller.dart';
 import 'package:nita/controllers/home_controller.dart';
+import 'package:nita/controllers/install_prompt_controller.dart';
 
 import 'package:nita/controllers/words_controller.dart';
 import 'package:nita/controllers/condolences_controller.dart';
@@ -421,32 +423,40 @@ class _HomeShellState extends State<HomeShell> {
                           child: Container(
                             width: double.infinity,
                             color: AppColors.cream,
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: Responsive.contentMaxWidth(
-                                    context,
+                            child: IndexedStack(
+                              index: widget.selectedTab,
+                              children: [
+                                for (int i = 0; i < bodies.length; i++)
+                                  // IndexedStack keeps every tab mounted, so
+                                  // keep TickerMode around each tab so the
+                                  // condolence candle's flame flicker pauses
+                                  // when another tab is active.
+                                  // Tab 0 (StoryPage) spans full width so its
+                                  // hero backdrop flows edge-to-edge on
+                                  // desktop while its body sections center
+                                  // inside contentMaxWidth; other tabs stay
+                                  // centered at contentMaxWidth here.
+                                  TickerMode(
+                                    key: ValueKey('tab-ticker-$i'),
+                                    enabled: i == widget.selectedTab,
+                                    child: _TabTransitionPane(
+                                      active: i == widget.selectedTab,
+                                      child: i == 0
+                                          ? bodies[i]
+                                          : Center(
+                                              child: ConstrainedBox(
+                                                constraints: BoxConstraints(
+                                                  maxWidth:
+                                                      Responsive.contentMaxWidth(
+                                                        context,
+                                                      ),
+                                                ),
+                                                child: bodies[i],
+                                              ),
+                                            ),
+                                    ),
                                   ),
-                                ),
-                                child: IndexedStack(
-                                  index: widget.selectedTab,
-                                  children: [
-                                    for (int i = 0; i < bodies.length; i++)
-                                      // IndexedStack keeps every tab mounted, so
-                                      // keep TickerMode around each tab so the
-                                      // condolence candle's flame flicker pauses
-                                      // when another tab is active.
-                                      TickerMode(
-                                        key: ValueKey('tab-ticker-$i'),
-                                        enabled: i == widget.selectedTab,
-                                        child: _TabTransitionPane(
-                                          active: i == widget.selectedTab,
-                                          child: bodies[i],
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
+                              ],
                             ),
                           ),
                         ),

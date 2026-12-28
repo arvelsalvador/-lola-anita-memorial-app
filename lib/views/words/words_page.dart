@@ -75,9 +75,7 @@ class _WordsPageState extends State<WordsPage> {
     super.initState();
     widget.activeTab?.addListener(_onActiveTabChanged);
     widget.guideRequests?.addListener(_onGuideRequested);
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) {},
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
   }
 
   @override
@@ -196,7 +194,8 @@ class _WordsPageState extends State<WordsPage> {
   }
 
   Rect? _pillsRectOnScreen() {
-    final box = _filterPillsKey.currentContext?.findRenderObject() as RenderBox?;
+    final box =
+        _filterPillsKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return null;
     final topLeft = box.localToGlobal(Offset.zero);
     final rect = topLeft & box.size;
@@ -224,6 +223,15 @@ class _WordsPageState extends State<WordsPage> {
 
     final isDesktop = Responsive.isDesktop(context);
     final hPad = isDesktop ? 32.0 : 18.0;
+
+    Widget quoteCard(int index) => RevealOnAppear(
+      key: ValueKey(quotes[index].quoteKey),
+      id: 'words-quote-${quotes[index].quoteKey}',
+      index: 3 + index,
+      floatUp: true,
+      animate: index < 6,
+      child: FamilyQuoteCard(quote: quotes[index]),
+    );
 
     return CustomScrollView(
       controller: widget.controller,
@@ -341,19 +349,38 @@ class _WordsPageState extends State<WordsPage> {
               hPad,
               Responsive.bottomNavClearance(context),
             ),
-            sliver: SliverMasonryGrid.count(
-              crossAxisCount: 2,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childCount: quotes.length,
-              itemBuilder: (context, i) => RevealOnAppear(
-                key: ValueKey(quotes[i].quoteKey),
-                id: 'words-quote-${quotes[i].quoteKey}',
-                index: 3 + i,
-                floatUp: true,
-                animate: i < 6,
-                child: FamilyQuoteCard(quote: quotes[i]),
-              ),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((context, rowIndex) {
+                final firstIndex = rowIndex * 2;
+                final secondIndex = firstIndex + 1;
+                final rowCount = (quotes.length + 1) ~/ 2;
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: rowIndex + 1 < rowCount ? 24 : 0,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cardWidth = (constraints.maxWidth - 24) / 2;
+                      if (secondIndex >= quotes.length) {
+                        return Center(
+                          child: SizedBox(
+                            width: cardWidth,
+                            child: quoteCard(firstIndex),
+                          ),
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: quoteCard(firstIndex)),
+                          const SizedBox(width: 24),
+                          Expanded(child: quoteCard(secondIndex)),
+                        ],
+                      );
+                    },
+                  ),
+                );
+              }, childCount: (quotes.length + 1) ~/ 2),
             ),
           )
         else
@@ -448,11 +475,7 @@ class _FilterChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    this.onTap,
-  });
+  const _FilterChip({required this.label, required this.selected, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -529,10 +552,7 @@ class _FeaturedQuoteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.border,
-          width: 1.0,
-        ),
+        border: Border.all(color: AppColors.border, width: 1.0),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.07),
@@ -605,10 +625,7 @@ class FamilyQuoteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.parchment,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.border,
-          width: 1.0,
-        ),
+        border: Border.all(color: AppColors.border, width: 1.0),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.04),
@@ -663,7 +680,7 @@ class FamilyQuoteCard extends StatelessWidget {
                               fontFamily: 'Inter',
                               fontSize: 13,
                               fontWeight: FontWeight.w400,
-                              color: AppColors.sienna,
+                              color: AppColors.sage,
                             ),
                           ),
                         ],

@@ -27,8 +27,7 @@ class Responsive {
       MediaQuery.sizeOf(context).width >= wideDesktopBreakpoint;
 
   static double contentMaxWidth(BuildContext context) {
-    if (isWideDesktop(context)) return 1200;
-    if (isDesktop(context)) return 1120;
+    if (isDesktop(context)) return 1200;
     if (isTablet(context)) return 750;
     return double.infinity;
   }
@@ -71,7 +70,9 @@ class Responsive {
       return showGeneralDialog<T>(
         context: context,
         barrierDismissible: true,
-        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierLabel: MaterialLocalizations.of(
+          context,
+        ).modalBarrierDismissLabel,
         barrierColor: AppColors.viewerBackground.withValues(alpha: 0.54),
         transitionDuration: AppMotion.modalEnter,
         transitionBuilder: AppMotion.modalTransitionBuilder,

@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:nita/controllers/install_prompt_controller.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
+import 'package:nita/widgets/install_app_dialog.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/views/admin/admin_page.dart';
@@ -238,6 +241,72 @@ class _SettingsPageState extends State<SettingsPage> {
                 );
               },
             ),
+            if (kIsWeb && !InstallPromptController.shared.isStandalone) ...[
+              const Divider(
+                height: 1,
+                thickness: 1,
+                indent: 72,
+                endIndent: 16,
+                color: AppColors.border,
+              ),
+              ListTile(
+                leading: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.sage.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.download_for_offline_outlined,
+                    size: 20,
+                    color: AppColors.sage,
+                  ),
+                ),
+                title: Text(
+                  lang.isEnglish
+                      ? 'Install App'
+                      : (lang.isBicol
+                            ? 'I-download an App'
+                            : 'I-download ang App'),
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.warmDark,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    lang.isEnglish
+                        ? 'Save Nanay Anita to your home screen'
+                        : (lang.isBicol
+                              ? 'I-save an Nanay Anita sa home screen'
+                              : 'I-save ang Nanay Anita sa iyong home screen'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12.5,
+                      color: AppColors.muted,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+                trailing: const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 22,
+                  color: AppColors.muted,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 6,
+                ),
+                horizontalTitleGap: 14,
+                onTap: () => showInstallPromptManually(context),
+              ),
+            ],
             const SizedBox(height: 6),
           ],
         ),

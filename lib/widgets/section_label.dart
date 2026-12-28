@@ -15,27 +15,31 @@ class SectionLabel extends StatelessWidget {
         Flexible(
           child: Text(
             text.toUpperCase(),
-            style: AppTextStyles.homeContent.copyWith(
-              color: AppColors.rose,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.0,
+              color: AppColors.muted,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
           child: Container(
             height: 1,
-            color: AppColors.rose.withValues(alpha: 0.2),
+            color: AppColors.warmBorder.withValues(alpha: 0.55),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Transform.rotate(
           angle: 0.785398, // 45deg — reads as a small diamond
           child: Container(
-            width: 6,
-            height: 6,
-            color: AppColors.gold.withValues(alpha: 0.6),
+            width: 5.5,
+            height: 5.5,
+            color: AppColors.warmBorder,
           ),
         ),
       ],

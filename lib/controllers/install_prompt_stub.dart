@@ -8,6 +8,9 @@ class InstallPromptPlatform {
   /// Native apps are never running inside a browser.
   bool get isStandalone => false;
 
+  /// Non-web builds are not mobile web browsers.
+  bool get isMobileBrowser => false;
+
   /// The iPhone/iPad Safari instructions only make sense on the web.
   bool get isIosSafari => false;
 

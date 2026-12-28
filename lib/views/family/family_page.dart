@@ -22,6 +22,7 @@
 library;
 
 import 'dart:async';
+import 'dart:ui' show PointMode;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -480,7 +481,14 @@ class _FamilyPageState extends State<FamilyPage> {
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 4),
-              child: const FamilySearchBar(),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 680 : double.infinity,
+                  ),
+                  child: const FamilySearchBar(),
+                ),
+              ),
             ),
             Expanded(
               child: _InteractiveFamilyTreeView(

@@ -84,6 +84,7 @@ class _SpineLines extends StatelessWidget {
 
   /// Columns that actually draw a line; defaults to all of them.
   final int count;
+  final int startColumn;
 
   /// Hollow junction bead tangent to the segment's top edge.
   final bool beadTop;
@@ -94,6 +95,7 @@ class _SpineLines extends StatelessWidget {
   const _SpineLines({
     required this.columns,
     int? count,
+    this.startColumn = 0,
     this.beadTop = false,
     this.beadBottom = false,
   }) : count = count ?? columns;
@@ -106,6 +108,7 @@ class _SpineLines extends StatelessWidget {
         painter: _StraightSpinePainter(
           columns: columns,
           count: count,
+          startColumn: startColumn,
           beadTop: beadTop,
           beadBottom: beadBottom,
         ),
@@ -115,7 +118,7 @@ class _SpineLines extends StatelessWidget {
       children: [
         for (var c = 0; c < columns; c++)
           Expanded(
-            child: c < count
+            child: c >= startColumn && c < startColumn + count
                 ? Center(
                     child: Container(
                       width: 1.5,
@@ -138,12 +141,14 @@ class _SpineLines extends StatelessWidget {
 class _StraightSpinePainter extends CustomPainter {
   final int columns;
   final int count;
+  final int startColumn;
   final bool beadTop;
   final bool beadBottom;
 
   _StraightSpinePainter({
     required this.columns,
     required this.count,
+    required this.startColumn,
     required this.beadTop,
     required this.beadBottom,
   });
@@ -160,7 +165,7 @@ class _StraightSpinePainter extends CustomPainter {
       ..strokeWidth = _strokeWidth;
 
     final cellWidth = size.width / columns;
-    for (var c = 0; c < count; c++) {
+    for (var c = startColumn; c < startColumn + count && c < columns; c++) {
       final cx = (c + 0.5) * cellWidth;
       canvas.drawLine(Offset(cx, 0), Offset(cx, size.height), paint);
       if (beadTop) {
@@ -191,6 +196,7 @@ class _StraightSpinePainter extends CustomPainter {
   bool shouldRepaint(covariant _StraightSpinePainter oldDelegate) =>
       oldDelegate.columns != columns ||
       oldDelegate.count != count ||
+      oldDelegate.startColumn != startColumn ||
       oldDelegate.beadTop != beadTop ||
       oldDelegate.beadBottom != beadBottom;
 }
@@ -208,9 +214,14 @@ class _SpineBehind extends StatelessWidget {
 
   /// Lines actually drawn; defaults to all [columns].
   final int count;
+  final int startColumn;
 
-  const _SpineBehind({required this.child, this.columns = 1, int? count})
-    : count = count ?? columns;
+  const _SpineBehind({
+    required this.child,
+    this.columns = 1,
+    int? count,
+    this.startColumn = 0,
+  }) : count = count ?? columns;
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +230,11 @@ class _SpineBehind extends StatelessWidget {
         // Painted first so the header content sits on top; the spines
         // stretch to the full stack height, which [child] defines.
         Positioned.fill(
-          child: _SpineLines(columns: columns, count: count),
+          child: _SpineLines(
+            columns: columns,
+            count: count,
+            startColumn: startColumn,
+          ),
         ),
         child,
       ],
@@ -436,9 +451,7 @@ class _TreeBranchGatherPainter extends CustomPainter {
 
     final cx = size.width / 2;
     final cellWidth = size.width / cardCount;
-    final centers = [
-      for (var i = 0; i < cardCount; i++) (i + 0.5) * cellWidth,
-    ];
+    final centers = [for (var i = 0; i < cardCount; i++) (i + 0.5) * cellWidth];
 
     final path = Path();
 

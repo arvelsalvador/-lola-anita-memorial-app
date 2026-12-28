@@ -45,10 +45,13 @@ extension type _BeforeInstallPromptEvent._(JSObject _) implements JSObject {
 class InstallPromptPlatform {
   _BeforeInstallPromptEvent? _deferredPrompt;
   JSFunction? _listener;
+  JSFunction? _installedListener;
   void Function()? _onAvailable;
+  bool _installedInSession = false;
 
   /// True when the page is already running as an installed app.
   bool get isStandalone {
+    if (_installedInSession) return true;
     try {
       // Chrome, Edge, and Android report installed mode through matchMedia.
       if (_window.matchMedia('(display-mode: standalone)').matches) {
@@ -61,6 +64,27 @@ class InstallPromptPlatform {
     } catch (error) {
       // A browser that lacks one of these APIs is simply not standalone.
       debugPrint('InstallPrompt: standalone check failed ($error)');
+      return false;
+    }
+  }
+
+  /// True when running in a mobile/tablet browser (phones & touch tablets)
+  /// so desktop visitors are not interrupted by the mobile install sheet.
+  bool get isMobileBrowser {
+    try {
+      final ua = _navigator.userAgent;
+      if (ua.contains('Android') ||
+          ua.contains('iPhone') ||
+          ua.contains('iPad') ||
+          ua.contains('iPod') ||
+          ua.contains('Mobile') ||
+          (_navigator.maxTouchPoints > 1 && ua.contains('Macintosh'))) {
+        return true;
+      }
+      return _window.matchMedia('(pointer: coarse)').matches &&
+          _window.matchMedia('(max-width: 900px)').matches;
+    } catch (error) {
+      debugPrint('InstallPrompt: mobile check failed ($error)');
       return false;
     }
   }
@@ -120,6 +144,15 @@ class InstallPromptPlatform {
 
     _listener = listener;
     _window.addEventListener('beforeinstallprompt', listener);
+
+    final installedListener = ((JSAny _) {
+      _installedInSession = true;
+      _deferredPrompt = null;
+      _window['__lolaInstallPrompt'] = null;
+      _onAvailable?.call();
+    }).toJS;
+    _installedListener = installedListener;
+    _window.addEventListener('appinstalled', installedListener);
   }
 
   /// Opens the browser's native install prompt, if it is still available.
@@ -147,6 +180,11 @@ class InstallPromptPlatform {
     if (listener != null) {
       _window.removeEventListener('beforeinstallprompt', listener);
       _listener = null;
+    }
+    final installedListener = _installedListener;
+    if (installedListener != null) {
+      _window.removeEventListener('appinstalled', installedListener);
+      _installedListener = null;
     }
     _onAvailable = null;
     _deferredPrompt = null;

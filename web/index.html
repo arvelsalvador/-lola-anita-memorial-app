@@ -20,7 +20,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="In Loving Memory of Anita Daiz Lumbao. Beloved grandmother, keeper of stories.">
-  <meta name="theme-color" content="#FAF6F1">
+  <meta name="theme-color" content="#556B4E">
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:title" content="In Loving Memory — Anita Daiz Lumbao">
@@ -45,8 +45,9 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Anita Memorial">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nanay Anita">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
@@ -64,6 +65,9 @@
     window.addEventListener('beforeinstallprompt', function (event) {
       event.preventDefault();
       window.__lolaInstallPrompt = event;
+    });
+    window.addEventListener('appinstalled', function () {
+      window.__lolaInstallPrompt = null;
     });
   </script>
 
@@ -256,54 +260,13 @@
         document.body.appendChild(s);
       }
 
-      var cleanup = [];
       if ('serviceWorker' in navigator) {
-        cleanup.push(
-          navigator.serviceWorker
-            .getRegistrations()
-            .then(function (registrations) {
-              return Promise.all(
-                registrations.map(function (r) {
-                  return r.unregister();
-                })
-              );
-            })
-            .catch(function () {})
-        );
-        // Prevent flutter_bootstrap.js from seeing an existing registration and
-        // attempting to re-register/wait for flutter_service_worker.js on
-        // repeat visits in the same browser profile.
-        try {
-          navigator.serviceWorker.getRegistration = function () {
-            return Promise.resolve(undefined);
-          };
-        } catch (_) {}
-      }
-
-      if ('caches' in window) {
-        cleanup.push(
-          caches
-            .keys()
-            .then(function (keys) {
-              return Promise.all(
-                keys.map(function (k) {
-                  return caches.delete(k);
-                })
-              );
-            })
-            .catch(function () {})
-        );
-      }
-
-      if (cleanup.length === 0) {
-        bootFlutter();
-      } else {
-        var fallback = window.setTimeout(bootFlutter, 600);
-        Promise.all(cleanup).finally(function () {
-          window.clearTimeout(fallback);
-          bootFlutter();
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
         });
       }
+
+      bootFlutter();
     })();
   </script>
 </body>

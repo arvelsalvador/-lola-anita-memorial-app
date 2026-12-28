@@ -73,7 +73,7 @@ class StoryPage extends StatelessWidget {
     final screenSize = MediaQuery.sizeOf(context);
     final heroHeight = isDesktop
         ? math.min(
-            (screenSize.height * 0.68).clamp(500.0, 590.0),
+            (screenSize.height * 0.68).clamp(500.0, 580.0),
             math.max(0.0, screenSize.height - _heroReservedExtent),
           )
         : (screenSize.width * 1.24).clamp(470.0, 560.0);
@@ -94,96 +94,202 @@ class StoryPage extends StatelessWidget {
             ),
           ),
         ),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            hPad,
-            isDesktop ? 28 : 20,
-            hPad,
-            Responsive.bottomNavClearance(context),
-          ),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              if (isDesktop)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        const SliverToBoxAdapter(
+          child: _HomepageDownloadAppButton(),
+        ),
+        SliverToBoxAdapter(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: Responsive.contentMaxWidth(context),
+              ),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  hPad,
+                  isDesktop ? 28 : 20,
+                  hPad,
+                  Responsive.bottomNavClearance(context),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      flex: 5,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: wordsAndAbout,
+                    if (isDesktop)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: wordsAndAbout,
+                            ),
+                          ),
+                          const SizedBox(width: 24),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: journeyColumn,
+                            ),
+                          ),
+                        ],
+                      )
+                    else ...[
+                      _ScrollReveal(
+                        id: 'label-her-words',
+                        index: 0,
+                        child: SectionLabel(lang.t('section_her_words')),
                       ),
+                      const SizedBox(height: 12),
+                      _ScrollReveal(
+                        id: 'quote-card',
+                        index: 1,
+                        child: QuoteCard(
+                          quote: lang.t(data.quoteKey),
+                          attribution: lang.t(data.quoteAttributionKey),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      _ScrollReveal(
+                        id: 'label-her-journey',
+                        index: 2,
+                        child: SectionLabel(lang.t('section_her_journey')),
+                      ),
+                      const SizedBox(height: 12),
+                      _ScrollReveal(
+                        id: 'timeline',
+                        index: 3,
+                        child: TimelineWidget(events: data.timeline),
+                      ),
+                      const SizedBox(height: 28),
+                      _ScrollReveal(
+                        id: 'label-about-her',
+                        index: 4,
+                        child: SectionLabel(lang.t('section_about_her')),
+                      ),
+                      const SizedBox(height: 12),
+                      _ScrollReveal(
+                        id: 'about-card',
+                        index: 5,
+                        child: AboutCard(
+                          text: lang.t(data.aboutKey),
+                          onTap: onOpenGallery,
+                        ),
+                      ),
+                    ],
+                    SizedBox(height: isDesktop ? 44 : 32),
+                    _ScrollReveal(
+                      id: 'label-cherished-memories',
+                      index: 6,
+                      child: SectionLabel(lang.t('section_cherished_memories')),
                     ),
-                    const SizedBox(width: 36),
-                    Expanded(
-                      flex: 6,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: journeyColumn,
-                      ),
+                    const SizedBox(height: 14),
+                    _ScrollReveal(
+                      id: 'memories-section',
+                      index: 7,
+                      floatUp: true,
+                      child: MemoriesSection(homeController: homeController),
                     ),
                   ],
-                )
-              else ...[
-                _ScrollReveal(
-                  id: 'label-her-words',
-                  index: 0,
-                  child: SectionLabel(lang.t('section_her_words')),
                 ),
-                const SizedBox(height: 12),
-                _ScrollReveal(
-                  id: 'quote-card',
-                  index: 1,
-                  child: QuoteCard(
-                    quote: lang.t(data.quoteKey),
-                    attribution: lang.t(data.quoteAttributionKey),
-                  ),
-                ),
-                const SizedBox(height: 28),
-                _ScrollReveal(
-                  id: 'label-her-journey',
-                  index: 2,
-                  child: SectionLabel(lang.t('section_her_journey')),
-                ),
-                const SizedBox(height: 12),
-                _ScrollReveal(
-                  id: 'timeline',
-                  index: 3,
-                  child: TimelineWidget(events: data.timeline),
-                ),
-                const SizedBox(height: 28),
-                _ScrollReveal(
-                  id: 'label-about-her',
-                  index: 4,
-                  child: SectionLabel(lang.t('section_about_her')),
-                ),
-                const SizedBox(height: 12),
-                _ScrollReveal(
-                  id: 'about-card',
-                  index: 5,
-                  child: AboutCard(
-                    text: lang.t(data.aboutKey),
-                    onTap: onOpenGallery,
-                  ),
-                ),
-              ],
-              SizedBox(height: isDesktop ? 44 : 32),
-              _ScrollReveal(
-                id: 'label-cherished-memories',
-                index: 6,
-                child: SectionLabel(lang.t('section_cherished_memories')),
               ),
-              const SizedBox(height: 14),
-              _ScrollReveal(
-                id: 'memories-section',
-                index: 7,
-                floatUp: true,
-                child: MemoriesSection(homeController: homeController),
-              ),
-            ]),
+            ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Clean olive-and-beige pill button placed neatly below the hero on the
+/// homepage so web visitors can install the PWA anytime without waiting for
+/// the automatic pop-up. Automatically hides on native builds and when
+/// already running in standalone installed mode.
+class _HomepageDownloadAppButton extends StatelessWidget {
+  const _HomepageDownloadAppButton();
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kIsWeb) return const SizedBox.shrink();
+
+    final controller = InstallPromptController.shared;
+    controller.start();
+
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        if (controller.isStandalone) return const SizedBox.shrink();
+
+        final lang = context.watch<LanguageProvider>();
+        final label = lang.isEnglish
+            ? 'Download App'
+            : (lang.isBicol ? 'I-download an App' : 'I-download ang App');
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+          child: Center(
+            child: HoverBuilder(
+              builder: (context, hovered) => PressableScale(
+                child: Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    mouseCursor: SystemMouseCursors.click,
+                    onTap: () => handleManualInstallTap(context),
+                    child: AnimatedContainer(
+                      duration: AppMotion.fast,
+                      curve: AppMotion.easeOut,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 11,
+                      ),
+                      decoration: BoxDecoration(
+                        color: hovered
+                            ? AppColors.sageDeep
+                            : AppColors.sage,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.sage.withValues(alpha: 0.25),
+                          width: 1,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.warmDark.withValues(
+                              alpha: hovered ? 0.14 : 0.08,
+                            ),
+                            blurRadius: hovered ? 14 : 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.download_rounded,
+                            size: 18,
+                            color: AppColors.linen,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            label,
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
+                              color: AppColors.linen,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -262,12 +368,12 @@ class _MemoriesSectionState extends State<MemoriesSection> {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width - 40;
         final useTwoColumns = isDesktop && totalWidth >= 820;
-        const columnGap = 20.0;
+        const columnGap = 24.0;
         final cardWidth = useTwoColumns
             ? (totalWidth - columnGap) / 2
             : totalWidth;
         final photoWidth = (cardWidth * 0.38).roundToDouble();
-        final textColumnWidth = cardWidth - photoWidth - 32;
+        final textColumnWidth = cardWidth - photoWidth - 40;
 
         final textScaler = MediaQuery.textScalerOf(
           context,
@@ -295,11 +401,44 @@ class _MemoriesSectionState extends State<MemoriesSection> {
           final rows = <Widget>[];
           for (var i = 0; i < memories.length; i += 2) {
             final hasSecond = i + 1 < memories.length;
-            rows.add(
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
+            if (hasSecond) {
+              rows.add(
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _StaggeredEntry(
+                        key: ValueKey(memories[i].id),
+                        index: i,
+                        child: MemoryCard(
+                          memory: memories[i],
+                          index: i,
+                          cardHeight: cardHeight,
+                          photoWidth: photoWidth,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: columnGap),
+                    Expanded(
+                      child: _StaggeredEntry(
+                        key: ValueKey(memories[i + 1].id),
+                        index: i + 1,
+                        child: MemoryCard(
+                          memory: memories[i + 1],
+                          index: i + 1,
+                          cardHeight: cardHeight,
+                          photoWidth: photoWidth,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            } else {
+              rows.add(
+                Center(
+                  child: SizedBox(
+                    width: cardWidth,
                     child: _StaggeredEntry(
                       key: ValueKey(memories[i].id),
                       index: i,
@@ -311,26 +450,11 @@ class _MemoriesSectionState extends State<MemoriesSection> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: columnGap),
-                  Expanded(
-                    child: hasSecond
-                        ? _StaggeredEntry(
-                            key: ValueKey(memories[i + 1].id),
-                            index: i + 1,
-                            child: MemoryCard(
-                              memory: memories[i + 1],
-                              index: i + 1,
-                              cardHeight: cardHeight,
-                              photoWidth: photoWidth,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            );
+                ),
+              );
+            }
             if (i + 2 < memories.length) {
-              rows.add(const SizedBox(height: 20));
+              rows.add(const SizedBox(height: columnGap));
             }
           }
           return Column(
@@ -372,7 +496,7 @@ class _TitleAccent extends StatelessWidget {
 
   /// Trimmed artwork ratio (3908x958).
   static const double _aspectRatio = 3908 / 958;
-  static const double width = 165.0;
+  static const double width = 185.0;
   static const double height = width / _aspectRatio;
 
   @override
@@ -384,6 +508,8 @@ class _TitleAccent extends StatelessWidget {
       cacheWidth: ImageDecode.width(width * 2, context),
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
+      color: AppColors.warmDark.withValues(alpha: 0.72),
+      colorBlendMode: BlendMode.srcIn,
       errorBuilder: (_, _, _) => const SizedBox.shrink(),
     );
 
@@ -391,39 +517,30 @@ class _TitleAccent extends StatelessWidget {
       image = Transform.flip(flipX: true, child: image);
     }
 
-    return Opacity(
-      opacity: 0.9,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: SizedBox(width: width, height: height, child: image),
-      ),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(width: width, height: height, child: image),
     );
   }
 }
 
-/// Expand badge overlaid on a memory card's photo: a soft warm-ivory
-/// circular pill with a clean expand-arrows glyph that tells visitors
-/// the photo is tappable. Decorative only (the photo's own tap handles
-/// the press), so it lives inside an [IgnorePointer] at the call site.
+/// Expand badge overlaid on a memory card's photo: a crisp circular white pill
+/// with dark expand arrows that tells visitors the photo is tappable.
 class _ExpandBadge extends StatelessWidget {
   const _ExpandBadge();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 28,
-      height: 28,
+      width: 32,
+      height: 32,
       decoration: BoxDecoration(
-        color: AppColors.parchment.withValues(alpha: 0.90),
+        color: AppColors.paper.withValues(alpha: 0.94),
         shape: BoxShape.circle,
-        border: Border.all(
-          color: AppColors.paper.withValues(alpha: 0.75),
-          width: 0.8,
-        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.18),
-            blurRadius: 8,
+            blurRadius: 10,
             offset: const Offset(0, 2),
           ),
         ],
@@ -431,8 +548,8 @@ class _ExpandBadge extends StatelessWidget {
       child: const Center(
         child: Icon(
           Icons.open_in_full_rounded,
-          size: 13.5,
-          color: AppColors.warmDark,
+          size: 15,
+          color: AppColors.warmDeep,
         ),
       ),
     );
@@ -459,7 +576,24 @@ class MemoryCard extends StatelessWidget {
     this.photoWidth,
   });
 
-  static const _radius = 12.0;
+  static const _radius = 18.0;
+
+  static const TextStyle _titleStyle = TextStyle(
+    fontFamily: 'PlayfairDisplay',
+    fontFamilyFallback: ['Times New Roman', 'serif'],
+    fontSize: 19.5,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+    color: AppColors.warmDeep,
+  );
+
+  static TextStyle get _bodyStyle => TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 13,
+    height: 1.55,
+    fontWeight: FontWeight.w400,
+    color: AppColors.warmDark.withValues(alpha: 0.88),
+  );
 
   static double measureContentHeight({
     required String title,
@@ -470,22 +604,14 @@ class MemoryCard extends StatelessWidget {
     if (textWidth <= 0) return 0;
 
     final titlePainter = TextPainter(
-      text: TextSpan(text: title, style: AppTextStyles.memoryCardTitle),
+      text: TextSpan(text: title, style: _titleStyle),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
     )..layout(maxWidth: textWidth);
 
     final bodyPainter = TextPainter(
-      text: TextSpan(
-        text: body,
-        style: AppTextStyles.homeContent.copyWith(
-          color: AppColors.muted,
-          fontSize: 12,
-          height: 1.5,
-          fontWeight: FontWeight.w400,
-        ),
-      ),
+      text: TextSpan(text: body, style: _bodyStyle),
       textAlign: TextAlign.left,
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
@@ -493,11 +619,11 @@ class MemoryCard extends StatelessWidget {
 
     final bodyHeight = bodyPainter.size.height + 18.0;
     return _TitleAccent.height +
-        6 +
+        8 +
         titlePainter.size.height +
-        6 +
-        3 +
-        10 +
+        8 +
+        5 +
+        14 +
         bodyHeight;
   }
 
@@ -518,7 +644,7 @@ class MemoryCard extends StatelessWidget {
               : MediaQuery.sizeOf(context).width - 40;
           final effectivePhotoWidth =
               photoWidth ?? (cardWidth * 0.38).roundToDouble();
-          final textColumnWidth = cardWidth - effectivePhotoWidth - 32;
+          final textColumnWidth = cardWidth - effectivePhotoWidth - 40;
 
           final textScaler = MediaQuery.textScalerOf(
             context,
@@ -562,9 +688,9 @@ class MemoryCard extends StatelessWidget {
                     borderRadius: photoRadius,
                   ),
                   Positioned(
-                    bottom: 8,
-                    left: photoOnLeft ? 8 : null,
-                    right: photoOnLeft ? null : 8,
+                    bottom: 10,
+                    left: photoOnLeft ? 10 : null,
+                    right: photoOnLeft ? null : 10,
                     child: const IgnorePointer(child: _ExpandBadge()),
                   ),
                 ],
@@ -584,43 +710,55 @@ class MemoryCard extends StatelessWidget {
               // start even with textAlign.center).
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Centered botanical spray above the title.
+                // Centered monochrome botanical spray above the title.
                 Center(
                   child: IgnorePointer(
                     child: _TitleAccent(mirrored: !photoOnLeft),
                   ),
                 ),
-                const SizedBox(height: 6),
-                // Carved serif heading: dark, centred.
+                const SizedBox(height: 8),
+                // Bold serif heading: dark, centred.
                 Text(
                   lang.t(memory.titleKey),
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.memoryCardTitle,
+                  style: _titleStyle,
                 ),
-                const SizedBox(height: 6),
-                // Short gold rule beneath the title (~6px above, ~10px below).
+                const SizedBox(height: 8),
+                // Delicate hairline – dot – hairline divider beneath the title.
                 Center(
-                  child: Container(
+                  child: Row(
                     key: const ValueKey('memory-title-rule'),
-                    width: 34,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: AppColors.gold.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(1.5),
-                    ),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 22,
+                        height: 1,
+                        color: AppColors.warmBorder,
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        width: 4,
+                        height: 4,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.warmMid,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        width: 22,
+                        height: 1,
+                        color: AppColors.warmBorder,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 10),
-                // Body text at 12sp with 1.5 line height.
+                const SizedBox(height: 14),
+                // Crisp dark body copy.
                 BalancedJustifyText(
                   lang.t(memory.bodyKey),
                   textAlign: TextAlign.left,
-                  style: AppTextStyles.homeContent.copyWith(
-                    color: AppColors.muted,
-                    fontSize: 12,
-                    height: 1.5,
-                    fontWeight: FontWeight.w400,
-                  ),
+                  style: _bodyStyle,
                 ),
               ],
             ),
@@ -632,13 +770,13 @@ class MemoryCard extends StatelessWidget {
               color: AppColors.paper,
               borderRadius: BorderRadius.circular(_radius),
               border: Border.all(
-                color: AppColors.rose.withValues(alpha: 0.14),
-                width: 0.7,
+                color: AppColors.border,
+                width: 0.8,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.05),
-                  blurRadius: 14,
+                  color: AppColors.warmDark.withValues(alpha: 0.06),
+                  blurRadius: 16,
                   offset: const Offset(0, 5),
                 ),
               ],
@@ -659,8 +797,8 @@ class MemoryCard extends StatelessWidget {
                 Positioned(
                   top: 0,
                   bottom: 0,
-                  left: photoOnLeft ? (effectivePhotoWidth + 16) : 16,
-                  right: photoOnLeft ? 16 : (effectivePhotoWidth + 16),
+                  left: photoOnLeft ? (effectivePhotoWidth + 20) : 20,
+                  right: photoOnLeft ? 20 : (effectivePhotoWidth + 20),
                   child: Center(child: content),
                 ),
               ],
@@ -886,48 +1024,59 @@ class QuoteCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 1.0),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border, width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.07),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: AppColors.warmDark.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
       child: Column(
         children: [
           const Text(
             '\u201C',
             style: TextStyle(
               fontFamily: 'Inter',
-              fontSize: 40,
+              fontSize: 34,
+              fontWeight: FontWeight.w700,
               color: AppColors.sage,
-              height: 0.6,
+              height: 0.75,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Text(
             quote,
             textAlign: TextAlign.center,
-            style: AppTextStyles.homeContent.copyWith(
-              color: AppColors.textDark,
-              height: 1.7,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              height: 1.5,
+              color: AppColors.warmDeep,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           const OrnamentDivider(
             lineLength: 24,
-            lineAlpha: 0.4,
+            lineAlpha: 0.35,
             gap: 8,
             center: OrnamentCenter.dot,
           ),
           const SizedBox(height: 10),
           Text(
             attribution,
-            style: AppTextStyles.homeContent.copyWith(color: AppColors.muted),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13,
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.w400,
+              color: AppColors.muted,
+            ),
           ),
         ],
       ),
@@ -948,39 +1097,46 @@ class TimelineWidget extends StatelessWidget {
     return Column(
       children: List.generate(events.length, (i) {
         final e = events[i];
-        final isFirst = i == 0;
         final isLast = i == events.length - 1;
-        final markerColor = e.isLast ? AppColors.gold : AppColors.rose;
 
         return IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: 52,
+                width: 48,
                 child: Column(
                   children: [
                     Text(
                       e.year,
-                      style: AppTextStyles.homeContent.copyWith(
-                        color: markerColor,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.warmDark,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    // Every event uses the same small dot marker.
+                    // Crisp bullseye ring marker (outer hairline ring + dark sage core).
                     Container(
-                      width: 10,
-                      height: 10,
+                      width: 14,
+                      height: 14,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: markerColor,
-                        border: Border.all(color: AppColors.cream, width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: markerColor.withValues(alpha: 0.4),
-                            blurRadius: 6,
-                          ),
-                        ],
+                        color: AppColors.cream,
+                        border: Border.all(
+                          color: AppColors.warmBorder,
+                          width: 1.2,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 5.5,
+                        height: 5.5,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.sage,
+                        ),
                       ),
                     ),
                     if (!isLast)
@@ -988,34 +1144,37 @@ class TimelineWidget extends StatelessWidget {
                         child: Container(
                           width: 1,
                           margin: const EdgeInsets.symmetric(vertical: 4),
-                          color: AppColors.rose.withValues(alpha: 0.25),
+                          color: AppColors.warmBorder.withValues(alpha: 0.65),
                         ),
                       ),
                   ],
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.only(
-                    bottom: isLast ? 0 : 20,
-                    top: isFirst ? 6 : 2,
-                  ),
+                  padding: EdgeInsets.only(bottom: isLast ? 0 : 24, top: 2),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         lang.t(e.titleKey),
-                        style: AppTextStyles.homeContent.copyWith(
-                          color: AppColors.textDark,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.warmDeep,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         lang.t(e.descriptionKey),
                         textAlign: TextAlign.left,
-                        style: AppTextStyles.homeContent.copyWith(
-                          color: AppColors.muted,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.warmDark.withValues(alpha: 0.82),
                           height: 1.5,
                         ),
                       ),
