@@ -556,10 +556,7 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16),
-                              child: _KenBurnsPhoto(
-                                item: item,
-                                index: safeIndex,
-                              ),
+                              child: _KenBurnsPhoto(item: item),
                             ),
                           ),
                         ),
@@ -718,9 +715,8 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
 
 class _KenBurnsPhoto extends StatelessWidget {
   final GalleryImageItem item;
-  final int index;
 
-  const _KenBurnsPhoto({required this.item, required this.index});
+  const _KenBurnsPhoto({required this.item});
 
   @override
   Widget build(BuildContext context) {

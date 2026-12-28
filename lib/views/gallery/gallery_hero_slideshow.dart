@@ -296,14 +296,11 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
     );
   }
 
-  /// A single rounded, white-bordered photo tile used inside the fan
-  /// stack. [showPlay] overlays a small play badge, used only on the
-  /// front-most (active) card.
+  /// A single rounded, white-bordered photo tile used inside the fan stack.
   Widget _stackPhoto(
     GalleryImageItem item, {
     required double size,
     double opacity = 1,
-    bool showPlay = false,
     Key? key,
   }) {
     return Opacity(
@@ -325,41 +322,20 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(9),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                item.path,
-                fit: BoxFit.cover,
-                cacheWidth: ImageDecode.width(size, context),
-                gaplessPlayback: true,
-                filterQuality: FilterQuality.medium,
-                errorBuilder: (c, e, s) => Container(
-                  color: AppColors.cream,
-                  child: const Icon(
-                    Icons.photo_outlined,
-                    size: 18,
-                    color: AppColors.muted,
-                  ),
-                ),
+          child: Image.asset(
+            item.path,
+            fit: BoxFit.cover,
+            cacheWidth: ImageDecode.width(size, context),
+            gaplessPlayback: true,
+            filterQuality: FilterQuality.medium,
+            errorBuilder: (c, e, s) => Container(
+              color: AppColors.cream,
+              child: const Icon(
+                Icons.photo_outlined,
+                size: 18,
+                color: AppColors.muted,
               ),
-              if (showPlay)
-                Center(
-                  child: Container(
-                    width: 34,
-                    height: 34,
-                    decoration: const BoxDecoration(
-                      color: AppColors.sage,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.play_arrow_rounded,
-                      color: AppColors.paper,
-                      size: 20,
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       ),

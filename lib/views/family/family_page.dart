@@ -44,13 +44,10 @@ import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/models/family_model.dart';
 import 'package:nita/views/guide/guide_page.dart';
 import 'package:nita/widgets/app_vector_icons.dart';
-import 'package:nita/widgets/framed_memorial_portrait.dart';
 import 'package:nita/widgets/gradient_avatar.dart';
-import 'package:nita/widgets/ornament_divider.dart';
 import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
-import 'package:nita/widgets/tag_chip.dart';
 import 'package:nita/views/family/family_tree_canvas_page.dart';
 
 part 'family_spines.dart';
@@ -161,24 +158,14 @@ class _FamilyPageState extends State<FamilyPage> {
   @override
   void initState() {
     super.initState();
-    widget.activeTab?.addListener(_onActiveTabChanged);
     widget.guideRequests?.addListener(_onGuideRequested);
     _ownedController = widget.controller == null ? ScrollController() : null;
     _pageController?.addListener(_onPageScrolled);
-    // The page mounts with the shell before the Family tab is ever opened, so
-    // this only matters if the tab was already active at mount.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) {},
-    );
   }
 
   @override
   void didUpdateWidget(covariant FamilyPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.activeTab, widget.activeTab)) {
-      oldWidget.activeTab?.removeListener(_onActiveTabChanged);
-      widget.activeTab?.addListener(_onActiveTabChanged);
-    }
     if (!identical(oldWidget.guideRequests, widget.guideRequests)) {
       oldWidget.guideRequests?.removeListener(_onGuideRequested);
       widget.guideRequests?.addListener(_onGuideRequested);
@@ -193,7 +180,6 @@ class _FamilyPageState extends State<FamilyPage> {
 
   @override
   void dispose() {
-    widget.activeTab?.removeListener(_onActiveTabChanged);
     widget.guideRequests?.removeListener(_onGuideRequested);
     _pageController?.removeListener(_onPageScrolled);
     _ownedController?.dispose();
@@ -201,13 +187,6 @@ class _FamilyPageState extends State<FamilyPage> {
     _memberRect.dispose();
     _zoomRect.dispose();
     super.dispose();
-  }
-
-  /// Family lives inside the shell's IndexedStack, so it is mounted before the
-  /// visitor ever opens the tab. The tab notifier is the real "opened Family"
-  /// signal.
-  void _onActiveTabChanged() {
-    // Managed by GuideController.
   }
 
   /// The top-bar `?` asked for the guide again. Unlike the first-visit path

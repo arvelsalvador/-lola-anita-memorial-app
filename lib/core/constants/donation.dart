@@ -45,13 +45,4 @@ class DonationDetails {
       qrAssetPath: 'assets/images/donation/lorie_gcash.jpg',
     ),
   ];
-
-  /// First account — kept so older call sites keep working.
-  static String get accountName => accounts.first.accountName;
-
-  /// First account number — kept so older call sites keep working.
-  static String get gcashNumber => accounts.first.copyNumber;
-
-  /// First account QR — kept so older call sites keep working.
-  static String get qrAssetPath => accounts.first.qrAssetPath;
 }

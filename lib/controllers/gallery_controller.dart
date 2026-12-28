@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_timeouts.dart';
 import 'package:nita/data/gallery/gallery_repository.dart';
 import 'package:nita/models/gallery_model.dart';

@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 import 'package:provider/provider.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/constants/app_routes.dart';
@@ -314,7 +313,6 @@ class _HomeShellState extends State<HomeShell> {
     final guideController = context.read<GuideController>();
     final tabId = _tabIdFor(widget.selectedTab);
     guideController.startManually(tabId);
-    return;
   }
 
   @override

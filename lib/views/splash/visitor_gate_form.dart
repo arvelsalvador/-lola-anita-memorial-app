@@ -60,12 +60,6 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
     if (mounted) setState(() {});
   }
 
-  String _langCode(AppLanguage lang) => switch (lang) {
-    AppLanguage.english => 'en',
-    AppLanguage.tagalog => 'tl',
-    AppLanguage.bicol => 'bi',
-  };
-
   /// Returns the error key to display, or null when the field is still
   /// pristine. Live feedback after typing, full errors after submit.
   String? _shownKey(String text, String? errorKey) {
@@ -85,7 +79,9 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
     FocusManager.instance.primaryFocus?.unfocus();
     final name = _nameController.text;
     final address = _addressController.text;
-    final langCode = _langCode(context.read<LanguageProvider>().language);
+    final langCode = LanguageProvider.codeOf(
+      context.read<LanguageProvider>().language,
+    );
     // Remember the language choice on-device (fire-and-forget, never
     // throws — see LanguageProvider.saveLanguageCode).
     unawaited(LanguageProvider.saveLanguageCode(langCode));

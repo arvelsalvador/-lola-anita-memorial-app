@@ -379,14 +379,10 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   void initState() {
     super.initState();
     _pillsScrollController.addListener(_updatePillsFade);
-    widget.activeTab?.addListener(_onActiveTabChanged);
     widget.guideRequests?.addListener(_onGuideRequested);
     // Check once after the first frame, in case there are enough pills
     // to overflow even before the user touches the row.
     WidgetsBinding.instance.addPostFrameCallback((_) => _updatePillsFade());
-    // The grid can mount after the Gallery tab is already active (the image
-    // manifest may finish loading late), so try once on the first frame too.
-    WidgetsBinding.instance.addPostFrameCallback((_) {});
     // One fixed shuffle order per page instance: the "Lahat na Larawan"
     // grid shows the photos in a mixed-up order instead of the sorted
     // source order. Built once in initState so the grid doesn't reshuffle
@@ -397,21 +393,10 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   @override
   void didUpdateWidget(covariant GalleryGridView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.activeTab, widget.activeTab)) {
-      oldWidget.activeTab?.removeListener(_onActiveTabChanged);
-      widget.activeTab?.addListener(_onActiveTabChanged);
-    }
     if (!identical(oldWidget.guideRequests, widget.guideRequests)) {
       oldWidget.guideRequests?.removeListener(_onGuideRequested);
       widget.guideRequests?.addListener(_onGuideRequested);
     }
-  }
-
-  /// Gallery lives inside the home shell's IndexedStack, so it is mounted
-  /// before the visitor ever opens the tab. The tab notifier is the real
-  /// "opened Gallery" signal.
-  void _onActiveTabChanged() {
-    // Managed by GuideController.
   }
 
   /// The top-bar `?` asked for the tour again. Unlike the first-visit path
@@ -699,7 +684,6 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   @override
   void dispose() {
     _searchDebounce?.cancel();
-    widget.activeTab?.removeListener(_onActiveTabChanged);
     widget.guideRequests?.removeListener(_onGuideRequested);
     _hulingArawRect.dispose();
     _featuredCardRect.dispose();

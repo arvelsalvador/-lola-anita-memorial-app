@@ -44,17 +44,11 @@ class AppColors {
   /// Family-tree canvas branch chip tint.
   static const warmPaper = Color(0xFFFFF0DD);
 
-  /// Settings tech-chip fill.
-  static const mistPaper = Color(0xFFF6F1E6);
-
   /// Search / input field fill.
   static const fieldFill = Color(0xFFF0ECE5);
 
   /// Contact form field fill.
   static const fieldPaper = Color(0xFFFBF8F2);
-
-  /// Words-page quote card tint.
-  static const quotePaper = Color(0xFFFBF3E8);
 
   // ── Borders & warm accents ───────────────────────────────────────────
   static const border = Color(0xFFE7DDD2);
@@ -68,20 +62,6 @@ class AppColors {
   static const candleGlow = Color(0xFFFFF6E0);
   static const haloCream = Color(0xFFFFF6E3);
 
-  // ── Semantic accents (forum reactions & mentions) ───────────────────
-  static const likeRed = Color(0xFFD92D20);
-  static const mentionBlue = Color(0xFF2B5CE6);
-  static const tintSky = Color(0xFFD5E4F5);
-
-  /// Unified pastel background cycle for forum author avatars.
-  static const List<Color> forumAvatarPalette = [
-    goldLight,
-    tintMint,
-    tintLavender,
-    roseLight,
-    tintSky,
-  ];
-
   /// Pale gold used for the curved memorial header text and glow pulse.
   static const paleGold = Color(0xFFE6D3A3);
 
@@ -91,9 +71,6 @@ class AppColors {
   /// Near-black warm charcoal (top bar, settings header, glow ring).
   static const charcoal = Color(0xFF1C1713);
 
-  /// Hero scrim base — always consumed via `withValues(alpha: …)`.
-  static const heroScrim = Color(0xFF1A100D);
-
   // ── Grandchild avatar pastels (family page, cycled by index) ────────
   static const tintLavender = Color(0xFFF1E9FB);
   static const tintMint = Color(0xFFE6F5EA);
@@ -101,11 +78,6 @@ class AppColors {
   static const accentPurple = Color(0xFF8B5FBF);
   static const accentGreen = Color(0xFF3F9142);
   static const accentPink = Color(0xFFD1568B);
-
-  // ── Candle gate dark ramp (radial light falloff) ─────────────────────
-  static const darkAsh = Color(0xFF322217);
-  static const darkEmber = Color(0xFF1B120B);
-  static const darkSoot = Color(0xFF0D0805);
 
   // ── Huling Araw botanical sage-night ramp ────────────────────────────
   static const sageDark = Color(0xFF2C3824);
@@ -138,25 +110,10 @@ class AppColors {
 
   /// White memorial flowers at the candle base.
   static const petalWhite = Color(0xFFFFFEFB);
-  static const petalShade = Color(0xFFEDE4D6);
   static const flowerHeart = Color(0xFFD9B96A);
 
-  /// Wooden saucer under the pillar candle.
-  static const woodLight = Color(0xFFE3C193);
-  static const woodDeep = Color(0xFFB98A52);
-
-  // ── Splash screen ────────────────────────────────────────────────────
-  static const dawnRose = Color(0xFFC4956A);
-  static const duskBrown = Color(0xFF7A4E3A);
-  static const petalBlush = Color(0xFFD4BFB5);
-
-  // ── Settings icon backgrounds & developer accents ────────────────────
-  static const iconBgSand = Color(0xFFEBCFA8);
-  static const iconBgSage = Color(0xFFB3BC9F);
-  static const iconBgCream = Color(0xFFF1E7CF);
+  // ── Botanical olive accent ───────────────────────────────────────────
   static const iconBgOlive = Color(0xFF7C8B5F);
-  static const devCopper = Color(0xFFB26B45);
-  static const devCopperDeep = Color(0xFF8E4F2E);
 }
 
 class AppAssets {
@@ -164,10 +121,6 @@ class AppAssets {
   static const String nanayPortrait = 'assets/images/family_dp/Nanay_dp.png';
   static const String nanayHeroCutout =
       'assets/images/family_dp/Nanay_cutout.png';
-
-  /// Splash ground: a muted, looping clip behind the memorial content.
-  /// Lives in `assets/video/` (already registered in pubspec).
-  static const String splashVideo = 'assets/video/splash_vid.mp4';
 }
 
 class AppTextStyles {
@@ -179,13 +132,6 @@ class AppTextStyles {
     fontSize: 14,
     color: AppColors.warmMid,
     height: 1.8,
-  );
-
-  static const bodyQuote = TextStyle(
-    fontFamily: 'Inter',
-    fontSize: 16,
-    color: AppColors.textDark,
-    height: 1.7,
   );
 
   static const sectionLabel = TextStyle(

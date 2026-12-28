@@ -46,9 +46,13 @@ class ForumRepository {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_postsKey);
     if (raw == null) return [];
+    final repliesRaw = prefs.getString(_repliesKey);
+    final repliesMap = repliesRaw == null
+        ? <String, dynamic>{}
+        : jsonDecode(repliesRaw) as Map<String, dynamic>;
     final decoded = jsonDecode(raw) as List<dynamic>;
     return decoded
-        .map((item) => _postFromJson(item as Map<String, dynamic>, prefs))
+        .map((item) => _postFromJson(item as Map<String, dynamic>, repliesMap))
         .toList();
   }
 
@@ -211,11 +215,10 @@ class ForumRepository {
     }
   }
 
-  ForumPost _postFromJson(Map<String, dynamic> json, SharedPreferences prefs) {
-    final repliesRaw = prefs.getString(_repliesKey);
-    final repliesMap = repliesRaw == null
-        ? <String, dynamic>{}
-        : jsonDecode(repliesRaw) as Map<String, dynamic>;
+  ForumPost _postFromJson(
+    Map<String, dynamic> json,
+    Map<String, dynamic> repliesMap,
+  ) {
     final replies = (repliesMap[json['id']] as List<dynamic>? ?? <dynamic>[])
         .cast<Map<String, dynamic>>()
         .map(

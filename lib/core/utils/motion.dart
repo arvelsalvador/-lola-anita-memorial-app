@@ -97,14 +97,12 @@ abstract final class AppMotion {
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
   }
 
-  /// Centered modal transition: fades in while scaling gently from `0.95` to
-  /// `1.0` with [easeOut]. Under reduced motion, uses a crisp opacity fade.
-  static Widget modalTransitionBuilder(
+  static Widget _scaleFadeTransitionBuilder(
     BuildContext context,
     Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
+    Widget child, {
+    required double beginScale,
+  }) {
     final curved = CurvedAnimation(
       parent: animation,
       curve: easeOut,
@@ -113,9 +111,7 @@ abstract final class AppMotion {
     if (reduceMotion(context)) {
       return FadeTransition(opacity: curved, child: child);
     }
-    final scale = Tween<double>(begin: modalBeginScale, end: 1.0).animate(
-      curved,
-    );
+    final scale = Tween<double>(begin: beginScale, end: 1.0).animate(curved);
     return FadeTransition(
       opacity: curved,
       child: ScaleTransition(
@@ -126,6 +122,20 @@ abstract final class AppMotion {
     );
   }
 
+  /// Centered modal transition: fades in while scaling gently from `0.95` to
+  /// `1.0` with [easeOut]. Under reduced motion, uses a crisp opacity fade.
+  static Widget modalTransitionBuilder(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _scaleFadeTransitionBuilder(
+    context,
+    animation,
+    child,
+    beginScale: modalBeginScale,
+  );
+
   /// Overlay/photo-viewer transition: fades in while scaling subtly from
   /// `0.96` to `1.0` with [easeOut].
   static Widget overlayTransitionBuilder(
@@ -133,25 +143,12 @@ abstract final class AppMotion {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: easeOut,
-      reverseCurve: easeOut,
-    );
-    if (reduceMotion(context)) {
-      return FadeTransition(opacity: curved, child: child);
-    }
-    final scale = Tween<double>(begin: 0.96, end: 1.0).animate(curved);
-    return FadeTransition(
-      opacity: curved,
-      child: ScaleTransition(
-        scale: scale,
-        alignment: Alignment.center,
-        child: child,
-      ),
-    );
-  }
+  ) => _scaleFadeTransitionBuilder(
+    context,
+    animation,
+    child,
+    beginScale: 0.96,
+  );
 
   /// Standard page transition: crisp fade + subtle 14px-equivalent vertical
   /// rise (`Offset(0, 0.02)`) using [easeOut]. Under reduced motion, opacity

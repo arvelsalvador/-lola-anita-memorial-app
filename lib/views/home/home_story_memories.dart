@@ -28,13 +28,13 @@ class StoryPage extends StatelessWidget {
     final hPad = Responsive.horizontalPadding(context);
 
     final wordsAndAbout = <Widget>[
-      _ScrollReveal(
+      RevealOnAppear(
         id: 'label-her-words',
         index: 0,
         child: SectionLabel(lang.t('section_her_words')),
       ),
       const SizedBox(height: 12),
-      _ScrollReveal(
+      RevealOnAppear(
         id: 'quote-card',
         index: 1,
         child: QuoteCard(
@@ -43,13 +43,13 @@ class StoryPage extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 28),
-      _ScrollReveal(
+      RevealOnAppear(
         id: 'label-about-her',
         index: 4,
         child: SectionLabel(lang.t('section_about_her')),
       ),
       const SizedBox(height: 12),
-      _ScrollReveal(
+      RevealOnAppear(
         id: 'about-card',
         index: 5,
         child: AboutCard(text: lang.t(data.aboutKey), onTap: onOpenGallery),
@@ -57,13 +57,13 @@ class StoryPage extends StatelessWidget {
     ];
 
     final journeyColumn = <Widget>[
-      _ScrollReveal(
+      RevealOnAppear(
         id: 'label-her-journey',
         index: 2,
         child: SectionLabel(lang.t('section_her_journey')),
       ),
       const SizedBox(height: 12),
-      _ScrollReveal(
+      RevealOnAppear(
         id: 'timeline',
         index: 3,
         child: TimelineWidget(events: data.timeline),
@@ -73,10 +73,10 @@ class StoryPage extends StatelessWidget {
     final screenSize = MediaQuery.sizeOf(context);
     final heroHeight = isDesktop
         ? math.min(
-            (screenSize.height * 0.68).clamp(500.0, 580.0),
+            (screenSize.height * 0.68).clamp(550.0, 630.0),
             math.max(0.0, screenSize.height - _heroReservedExtent),
           )
-        : (screenSize.width * 1.24).clamp(470.0, 560.0);
+        : (screenSize.width * 1.24 + 50).clamp(520.0, 610.0);
 
     return CustomScrollView(
       controller: controller,
@@ -133,13 +133,13 @@ class StoryPage extends StatelessWidget {
                         ],
                       )
                     else ...[
-                      _ScrollReveal(
+                      RevealOnAppear(
                         id: 'label-her-words',
                         index: 0,
                         child: SectionLabel(lang.t('section_her_words')),
                       ),
                       const SizedBox(height: 12),
-                      _ScrollReveal(
+                      RevealOnAppear(
                         id: 'quote-card',
                         index: 1,
                         child: QuoteCard(
@@ -148,25 +148,25 @@ class StoryPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      _ScrollReveal(
+                      RevealOnAppear(
                         id: 'label-her-journey',
                         index: 2,
                         child: SectionLabel(lang.t('section_her_journey')),
                       ),
                       const SizedBox(height: 12),
-                      _ScrollReveal(
+                      RevealOnAppear(
                         id: 'timeline',
                         index: 3,
                         child: TimelineWidget(events: data.timeline),
                       ),
                       const SizedBox(height: 28),
-                      _ScrollReveal(
+                      RevealOnAppear(
                         id: 'label-about-her',
                         index: 4,
                         child: SectionLabel(lang.t('section_about_her')),
                       ),
                       const SizedBox(height: 12),
-                      _ScrollReveal(
+                      RevealOnAppear(
                         id: 'about-card',
                         index: 5,
                         child: AboutCard(
@@ -176,13 +176,13 @@ class StoryPage extends StatelessWidget {
                       ),
                     ],
                     SizedBox(height: isDesktop ? 44 : 32),
-                    _ScrollReveal(
+                    RevealOnAppear(
                       id: 'label-cherished-memories',
                       index: 6,
                       child: SectionLabel(lang.t('section_cherished_memories')),
                     ),
                     const SizedBox(height: 14),
-                    _ScrollReveal(
+                    RevealOnAppear(
                       id: 'memories-section',
                       index: 7,
                       floatUp: true,
@@ -329,31 +329,10 @@ class AboutCard extends StatelessWidget {
 /// Pagdiriwang) was removed — the categories were redundant with the
 /// gallery's own filters, and with them gone the "Lahat" pill had nothing
 /// left to filter.
-class MemoriesSection extends StatefulWidget {
+class MemoriesSection extends StatelessWidget {
   final HomeController homeController;
 
   const MemoriesSection({super.key, required this.homeController});
-
-  @override
-  State<MemoriesSection> createState() => _MemoriesSectionState();
-}
-
-class _MemoriesSectionState extends State<MemoriesSection> {
-  @override
-  void initState() {
-    super.initState();
-    widget.homeController.addListener(_onChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.homeController.removeListener(_onChanged);
-    super.dispose();
-  }
-
-  void _onChanged() {
-    if (mounted) setState(() {});
-  }
 
   @override
   Widget build(BuildContext context) {

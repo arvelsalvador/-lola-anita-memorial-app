@@ -81,7 +81,7 @@ class _Pressable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = widgetOnTap != null;
+    final active = onTap != null;
     return PressableScale(
       enabled: active,
       child: Material(
@@ -92,38 +92,12 @@ class _Pressable extends StatelessWidget {
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,
           hoverColor: AppColors.gold.withValues(alpha: 0.06),
-          onTap: widgetOnTap,
+          onTap: onTap,
           child: child,
         ),
       ),
     );
   }
-
-  VoidCallback? get widgetOnTap => onTap;
-}
-
-/// Subtle, non-blocking staggered entrance for Home story sections.
-class _ScrollReveal extends StatelessWidget {
-  final String id;
-  final int index;
-  final Widget child;
-  final bool floatUp;
-
-  const _ScrollReveal({
-    super.key,
-    required this.id,
-    required this.index,
-    required this.child,
-    this.floatUp = false,
-  });
-
-  @override
-  Widget build(BuildContext context) => RevealOnAppear(
-    id: id,
-    index: index,
-    floatUp: floatUp,
-    child: child,
-  );
 }
 
 /// Subtle staggered entrance for memory cards (capped to the first 6 items).

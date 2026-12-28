@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nita/core/constants/app_timeouts.dart';
 import 'package:nita/core/localization/translations_en.dart';
 import 'package:nita/core/localization/translations_tl.dart';
 import 'package:nita/core/localization/translations_bi.dart';
@@ -36,7 +37,7 @@ class LanguageProvider extends ChangeNotifier {
   Future<void> _restoreSavedLanguage() async {
     try {
       final prefs = await SharedPreferences.getInstance().timeout(
-        const Duration(seconds: 3),
+        AppTimeouts.local,
       );
       final restored = switch (prefs.getString(savedLanguageKey)) {
         'en' => AppLanguage.english,
@@ -59,7 +60,7 @@ class LanguageProvider extends ChangeNotifier {
     _language = lang;
     notifyListeners();
     // Persist the choice (fire-and-forget; failures never break the UI).
-    saveLanguageCode(_codeOf(lang));
+    saveLanguageCode(codeOf(lang));
   }
 
   /// Persists [code] ('en' | 'tl' | 'bi') under [savedLanguageKey].
@@ -74,7 +75,7 @@ class LanguageProvider extends ChangeNotifier {
     }
   }
 
-  String _codeOf(AppLanguage lang) => switch (lang) {
+  static String codeOf(AppLanguage lang) => switch (lang) {
         AppLanguage.english => 'en',
         AppLanguage.tagalog => 'tl',
         AppLanguage.bicol => 'bi',

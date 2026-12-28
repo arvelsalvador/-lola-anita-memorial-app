@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -34,7 +36,6 @@ class _SplashPageState extends State<SplashPage> {
 
   /// Visitor gate state: required name + address, asked once per device.
   /// Returning visitors (saved locally) skip the form entirely.
-  static const _alwaysAskInDebugForTesting = false;
   final VisitorRepository _visitorRepo = const VisitorRepository();
   bool _hasVisitor = false;
 
@@ -73,10 +74,6 @@ class _SplashPageState extends State<SplashPage> {
     } catch (_) {
       // Local prefs unreadable — treat as new visitor, still enterable
       // via the form. Never blocks.
-      hasVisitor = false;
-    }
-    // Testing: debug builds always ask, release keeps remember-me.
-    if (kDebugMode && _alwaysAskInDebugForTesting) {
       hasVisitor = false;
     }
     if (!mounted) return;
@@ -123,9 +120,10 @@ class _SplashPageState extends State<SplashPage> {
 }
 
 /// Clean editorial splash screen: full-bleed warm parchment ground, floating
-/// top-right language switcher, centered "Nanay Anita" serif wordmark, full
-/// name, soft `1940 — 2025` pill, italic memorial quote, and a bottom progress
-/// bar synced to the splash screen's [_autoAdvanceDelay] duration.
+/// top-right language switcher, botanical `NA` monogram crest with curved
+/// `• SA MAHAL NA ALAALA •` arc, centered "Nanay Anita" serif wordmark, full
+/// name, soft `1940 ♥ 2025` pill, and a "Loading..." label above a progress bar
+/// synced to the splash screen's [_autoAdvanceDelay] duration.
 ///
 /// Respects OS reduced-motion via [animationsDisabled].
 class _SplashTitleHero extends StatefulWidget {
@@ -146,10 +144,10 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
   static const _serifFallback = ['Times New Roman', 'serif'];
 
   late final AnimationController _controller;
+  late final Animation<double> _crestFade;
   late final Animation<double> _titleFade;
   late final Animation<double> _nameFade;
   late final Animation<double> _yearsFade;
-  late final Animation<double> _quoteFade;
   late final Animation<double> _loaderFade;
   late final Animation<double> _progressFill;
 
@@ -161,29 +159,29 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
       duration: widget.duration,
     );
 
+    _crestFade = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.00, 0.28, curve: Curves.easeOutCubic),
+    );
     _titleFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.00, 0.24, curve: Curves.easeOutCubic),
+      curve: const Interval(0.10, 0.34, curve: Curves.easeOutCubic),
     );
     _nameFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.08, 0.32, curve: Curves.easeOutCubic),
+      curve: const Interval(0.16, 0.40, curve: Curves.easeOutCubic),
     );
     _yearsFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.16, 0.40, curve: Curves.easeOutCubic),
-    );
-    _quoteFade = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.24, 0.48, curve: Curves.easeOutCubic),
+      curve: const Interval(0.22, 0.46, curve: Curves.easeOutCubic),
     );
     _loaderFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.12, 0.34, curve: Curves.easeOutCubic),
+      curve: const Interval(0.26, 0.50, curve: Curves.easeOutCubic),
     );
     _progressFill = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.04, 0.98, curve: Curves.easeInOutCubic),
+      curve: const Interval(0.06, 0.98, curve: Curves.easeInOutCubic),
     );
 
     if (animationsDisabled()) {
@@ -197,23 +195,6 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  String _firstQuoteLine(String raw) {
-    final first = raw
-        .split('\n')
-        .map((s) => s.trim())
-        .firstWhere((s) => s.isNotEmpty, orElse: () => '');
-    if (first.isEmpty) return '';
-    var cleaned = first;
-    if (cleaned.endsWith(',')) {
-      cleaned = '${cleaned.substring(0, cleaned.length - 1)}.';
-    } else if (!cleaned.endsWith('.') &&
-        !cleaned.endsWith('!') &&
-        !cleaned.endsWith('?')) {
-      cleaned = '$cleaned.';
-    }
-    return '\u201C$cleaned\u201D';
   }
 
   Widget _fadeRise({
@@ -243,22 +224,11 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
     final isDesktop = Responsive.isDesktop(context);
     final isTablet = Responsive.isTablet(context);
     final model = widget.model;
-    final quote = _firstQuoteLine(lang.t('splash_quote'));
+    final arcTitle = lang.t('splash_subtitle').toUpperCase();
 
-    final loadingLabel = lang.isEnglish
-        ? 'Preparing the memories...'
-        : (lang.isBicol
-              ? 'Inaandam an mga pagromdom...'
-              : 'Inihahanda ang mga alaala...');
-    final footerLabel = lang.isEnglish
-        ? 'The lineage of the Lumbao Family'
-        : (lang.isBicol
-              ? 'An lahi kan Pamilyang Lumbao'
-              : 'Ang lahi ng Pamilyang Lumbao');
-
-    final titleSize = isDesktop ? 58.0 : (isTablet ? 52.0 : 44.0);
-    final nameSize = isDesktop ? 19.0 : 17.0;
-    final quoteSize = isDesktop ? 18.0 : 16.5;
+    final crestSize = isDesktop ? 236.0 : (isTablet ? 224.0 : 210.0);
+    final titleSize = isDesktop ? 52.0 : (isTablet ? 46.0 : 42.0);
+    final nameSize = isDesktop ? 19.0 : 17.5;
     final barWidth = isDesktop ? 240.0 : 204.0;
 
     return Stack(
@@ -280,7 +250,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
           ),
         ),
 
-        // Main vertical layout: centered typographic block + bottom loader.
+        // Main vertical layout: top-right language switcher + centered splash block.
         SafeArea(
           child: Column(
             children: [
@@ -298,11 +268,11 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                 ),
               ),
 
-              // Centered memorial typography.
+              // Centered botanical crest, typography, and loading bar.
               Expanded(
                 child: Center(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    padding: const EdgeInsets.fromLTRB(32, 0, 32, 28),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 440),
                       child: MediaQuery.withClampedTextScaling(
@@ -311,10 +281,22 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
+                            // ── Botanical NA Monogram Crest ──────────────
+                            _fadeRise(
+                              animation: _crestFade,
+                              offsetY: 12,
+                              child: _SplashBotanicalCrest(
+                                size: crestSize,
+                                arcText: arcTitle,
+                              ),
+                            ),
+
+                            const SizedBox(height: 10),
+
                             // ── App Name ─────────────────────────────────
                             _fadeRise(
                               animation: _titleFade,
-                              offsetY: 12,
+                              offsetY: 10,
                               child: Semantics(
                                 header: true,
                                 child: FittedBox(
@@ -337,7 +319,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                               ),
                             ),
 
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 6),
 
                             // ── Full Name ────────────────────────────────
                             _fadeRise(
@@ -349,7 +331,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                                 style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: nameSize,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w400,
                                   height: 1.25,
                                   letterSpacing: 0.1,
                                   color: AppColors.warmDark,
@@ -357,9 +339,9 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                               ),
                             ),
 
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 14),
 
-                            // ── Soft Years Pill (1940 — 2025) ────────────
+                            // ── Soft Years Pill (1940 ♥ 2025) ────────────
                             _fadeRise(
                               animation: _yearsFade,
                               offsetY: 8,
@@ -370,126 +352,112 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                                 }),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
+                                    horizontal: 16,
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.warmBorder.withValues(
-                                      alpha: 0.22,
+                                    color: AppColors.sage.withValues(
+                                      alpha: 0.09,
                                     ),
                                     borderRadius: BorderRadius.circular(999),
                                     border: Border.all(
-                                      color: AppColors.border,
-                                      width: 0.9,
+                                      color: AppColors.sage.withValues(
+                                        alpha: 0.36,
+                                      ),
+                                      width: 1.0,
                                     ),
                                   ),
-                                  child: Text(
-                                    '${model.birthYear} \u2014 ${model.passingYear}',
-                                    style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: isDesktop ? 14.5 : 13.5,
-                                      fontWeight: FontWeight.w500,
-                                      letterSpacing: 0.5,
-                                      color: AppColors.warmMid,
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${model.birthYear}',
+                                        style: TextStyle(
+                                          fontFamily: 'Inter',
+                                          fontSize: isDesktop ? 14.5 : 13.5,
+                                          fontWeight: FontWeight.w500,
+                                          letterSpacing: 0.4,
+                                          color: AppColors.warmMid,
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 7,
+                                        ),
+                                        child: Icon(
+                                          Icons.favorite_rounded,
+                                          size: 12,
+                                          color: AppColors.sage.withValues(
+                                            alpha: 0.65,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        '${model.passingYear}',
+                                        style: TextStyle(
+                                          fontFamily: 'Inter',
+                                          fontSize: isDesktop ? 14.5 : 13.5,
+                                          fontWeight: FontWeight.w500,
+                                          letterSpacing: 0.4,
+                                          color: AppColors.warmMid,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
                             ),
 
-                            if (quote.isNotEmpty) ...[
-                              const SizedBox(height: 28),
-                              // ── Italic Memorial Quote ──────────────────
-                              _fadeRise(
-                                animation: _quoteFade,
-                                offsetY: 8,
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 320,
-                                  ),
-                                  child: Text(
-                                    quote,
+                            const SizedBox(height: 24),
+
+                            // ── Loading Label + Synced Progress Bar ──────
+                            _fadeRise(
+                              animation: _loaderFade,
+                              offsetY: 6,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text(
+                                    'Loading...',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      fontFamily: 'PlayfairDisplay',
-                                      fontFamilyFallback: _serifFallback,
-                                      fontStyle: FontStyle.italic,
-                                      fontSize: quoteSize,
+                                      fontFamily: 'Inter',
+                                      fontSize: 12.5,
                                       fontWeight: FontWeight.w400,
-                                      height: 1.45,
-                                      color: AppColors.warmMid,
+                                      letterSpacing: 0.1,
+                                      color: AppColors.muted,
                                     ),
                                   ),
-                                ),
+                                  const SizedBox(height: 9),
+                                  SizedBox(
+                                    width: barWidth,
+                                    height: 3.5,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(999),
+                                      child: AnimatedBuilder(
+                                        animation: _progressFill,
+                                        builder: (context, _) {
+                                          return LinearProgressIndicator(
+                                            value: _progressFill.value,
+                                            backgroundColor: AppColors
+                                                .warmBorder
+                                                .withValues(alpha: 0.42),
+                                            valueColor:
+                                                const AlwaysStoppedAnimation<
+                                                  Color
+                                                >(AppColors.sage),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ],
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ),
-
-              // Bottom synced progress bar + loading & lineage captions.
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  0,
-                  24,
-                  isDesktop ? 32 : 24,
-                ),
-                child: _fadeRise(
-                  animation: _loaderFade,
-                  offsetY: 6,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: barWidth,
-                        height: 2.5,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
-                          child: AnimatedBuilder(
-                            animation: _progressFill,
-                            builder: (context, _) {
-                              return LinearProgressIndicator(
-                                value: _progressFill.value,
-                                backgroundColor: AppColors.warmBorder
-                                    .withValues(alpha: 0.42),
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  AppColors.sage,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        loadingLabel,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: 0.1,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        footerLabel,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: 0.1,
-                          color: AppColors.muted.withValues(alpha: 0.85),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -498,5 +466,503 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
         ),
       ],
     );
+  }
+}
+
+/// Circular botanical memorial crest for the splash screen:
+/// curved `• SA MAHAL NA ALAALA •` header arc, double thin olive & champagne
+/// rings, delicate white lily on the left, olive branch on the right, and an
+/// interlocking calligraphic `NA` monogram in the center.
+class _SplashBotanicalCrest extends StatefulWidget {
+  const _SplashBotanicalCrest({
+    required this.size,
+    required this.arcText,
+  });
+
+  final double size;
+  final String arcText;
+
+  @override
+  State<_SplashBotanicalCrest> createState() => _SplashBotanicalCrestState();
+}
+
+class _SplashBotanicalCrestState extends State<_SplashBotanicalCrest> {
+  List<TextPainter>? _chars;
+  double _totalWidth = 0;
+  double _glyphHeight = 0;
+  String? _cachedText;
+
+  void _layoutArcText() {
+    if (_chars != null && _cachedText == widget.arcText) return;
+    if (_chars != null) {
+      for (final tp in _chars!) {
+        tp.dispose();
+      }
+    }
+
+    const style = TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 11.2,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 1.4,
+      color: AppColors.sage,
+      height: 1.0,
+    );
+
+    final chars = <TextPainter>[];
+    var totalWidth = 0.0;
+    var maxH = 0.0;
+    for (final rune in widget.arcText.runes) {
+      final tp = TextPainter(
+        text: TextSpan(text: String.fromCharCode(rune), style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      chars.add(tp);
+      totalWidth += tp.width;
+      if (tp.height > maxH) maxH = tp.height;
+    }
+
+    _chars = chars;
+    _totalWidth = totalWidth;
+    _glyphHeight = maxH;
+    _cachedText = widget.arcText;
+  }
+
+  @override
+  void dispose() {
+    if (_chars != null) {
+      for (final tp in _chars!) {
+        tp.dispose();
+      }
+      _chars = null;
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _layoutArcText();
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: CustomPaint(
+          size: const Size(240, 240),
+          painter: _SplashCrestPainter(
+            chars: _chars!,
+            totalWidth: _totalWidth,
+            glyphHeight: _glyphHeight,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SplashCrestPainter extends CustomPainter {
+  const _SplashCrestPainter({
+    required this.chars,
+    required this.totalWidth,
+    required this.glyphHeight,
+  });
+
+  final List<TextPainter> chars;
+  final double totalWidth;
+  final double glyphHeight;
+
+  static const _olive = Color(0xFF4F5E49);
+  static const _oliveLight = Color(0xFF8A9477);
+  static const _berryFill = Color(0xFFA9A685);
+  static const _champagne = Color(0xFFC4B89B);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cx = 120.0;
+    const cy = 132.0;
+
+    _drawCurvedArcText(canvas, cx, cy);
+    _drawWreathRings(canvas, cx, cy);
+    _drawLeftLily(canvas);
+    _drawRightOliveBranch(canvas);
+    _drawMonogramNA(canvas);
+  }
+
+  void _drawCurvedArcText(Canvas canvas, double cx, double cy) {
+    const arcRadius = 96.0;
+    const dotGap = 10.0;
+    const dotRadius = 2.1;
+
+    final dotAngle = totalWidth / arcRadius / 2 + dotGap / arcRadius;
+    final dotPaint = Paint()..color = _olive;
+
+    for (final sign in const [-1.0, 1.0]) {
+      canvas.drawCircle(
+        Offset(
+          cx + arcRadius * math.sin(sign * dotAngle),
+          cy - arcRadius * math.cos(dotAngle),
+        ),
+        dotRadius,
+        dotPaint,
+      );
+    }
+
+    var offset = -totalWidth / 2;
+    for (final tp in chars) {
+      final w = tp.width;
+      final angle = (offset + w / 2) / arcRadius;
+      final x = cx + arcRadius * math.sin(angle);
+      final y = cy - arcRadius * math.cos(angle);
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(angle);
+      tp.paint(canvas, Offset(-w / 2, -glyphHeight / 2));
+      canvas.restore();
+      offset += w;
+    }
+  }
+
+  void _drawWreathRings(Canvas canvas, double cx, double cy) {
+    final outerRect = Rect.fromCircle(center: Offset(cx, cy), radius: 74);
+    final innerRect = Rect.fromCircle(center: Offset(cx, cy), radius: 68.5);
+
+    final outerPaint = Paint()
+      ..color = _olive.withValues(alpha: 0.88)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.25
+      ..strokeCap = StrokeCap.round;
+
+    final innerPaint = Paint()
+      ..color = _champagne.withValues(alpha: 0.90)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..strokeCap = StrokeCap.round;
+
+    // Upper arc between the lily and the olive branch.
+    canvas.drawArc(outerRect, -2.30, 1.18, false, outerPaint);
+    canvas.drawArc(innerRect, -2.26, 1.12, false, innerPaint);
+
+    // Lower-right sweeping down to lower-left arc.
+    canvas.drawArc(outerRect, -0.18, 2.54, false, outerPaint);
+    canvas.drawArc(innerRect, -0.14, 2.46, false, innerPaint);
+  }
+
+  void _drawLeftLily(Canvas canvas) {
+    final stroke = Paint()
+      ..color = _olive
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.05
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final leafFill = Paint()
+      ..color = _oliveLight.withValues(alpha: 0.16)
+      ..style = PaintingStyle.fill;
+
+    final petalFill = Paint()
+      ..color = AppColors.paper
+      ..style = PaintingStyle.fill;
+
+    // Main curved stem following the lower-left circle edge.
+    final stem = Path()
+      ..moveTo(74, 188)
+      ..cubicTo(60, 174, 52, 152, 54, 122);
+    canvas.drawPath(stem, stroke);
+
+    // Slender foliage leaves branching from the stem.
+    void drawLeaf(
+      Offset base,
+      Offset tip,
+      Offset ctrl1,
+      Offset ctrl2,
+    ) {
+      final path = Path()
+        ..moveTo(base.dx, base.dy)
+        ..quadraticBezierTo(ctrl1.dx, ctrl1.dy, tip.dx, tip.dy)
+        ..quadraticBezierTo(ctrl2.dx, ctrl2.dy, base.dx, base.dy)
+        ..close();
+      canvas.drawPath(path, leafFill);
+      canvas.drawPath(path, stroke);
+    }
+
+    // Outer lower leaf
+    drawLeaf(
+      const Offset(66, 178),
+      const Offset(34, 158),
+      const Offset(47, 174),
+      const Offset(54, 161),
+    );
+    // Outer mid leaf
+    drawLeaf(
+      const Offset(58, 162),
+      const Offset(32, 140),
+      const Offset(42, 156),
+      const Offset(48, 144),
+    );
+    // Inner leaf curving up-right
+    drawLeaf(
+      const Offset(65, 176),
+      const Offset(68, 144),
+      const Offset(61, 160),
+      const Offset(72, 158),
+    );
+    // Upper inner leaf near lily base
+    drawLeaf(
+      const Offset(56, 150),
+      const Offset(66, 128),
+      const Offset(56, 138),
+      const Offset(66, 140),
+    );
+
+    // Closed lily bud branching left from the stem.
+    final budStem = Path()
+      ..moveTo(54, 146)
+      ..quadraticBezierTo(46, 141, 42, 135);
+    canvas.drawPath(budStem, stroke);
+
+    final bud = Path()
+      ..moveTo(43, 136)
+      ..cubicTo(35, 133, 29, 125, 31, 118)
+      ..cubicTo(38, 121, 44, 128, 43, 136)
+      ..close();
+    canvas.drawPath(bud, petalFill);
+    canvas.drawPath(bud, stroke);
+
+    // Open 6-petal white lily centered at (57, 108).
+    const center = Offset(57, 108);
+    void drawPetal(double angleDeg, double length, double width) {
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(angleDeg * math.pi / 180);
+      final p = Path()
+        ..moveTo(0, 0)
+        ..cubicTo(
+          width * 0.45,
+          -length * 0.30,
+          width * 0.48,
+          -length * 0.72,
+          0,
+          -length,
+        )
+        ..cubicTo(
+          -width * 0.48,
+          -length * 0.72,
+          -width * 0.45,
+          -length * 0.30,
+          0,
+          0,
+        )
+        ..close();
+      canvas.drawPath(p, petalFill);
+      canvas.drawPath(p, stroke);
+
+      // Subtle center vein
+      canvas.drawLine(
+        const Offset(0, -3),
+        Offset(0, -length * 0.62),
+        Paint()
+          ..color = _olive.withValues(alpha: 0.45)
+          ..strokeWidth = 0.7
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.restore();
+    }
+
+    // Back petals first
+    drawPetal(-58, 22, 13);
+    drawPetal(54, 21, 13);
+    drawPetal(175, 20, 12);
+    // Front petals
+    drawPetal(-4, 24, 14);
+    drawPetal(-118, 22, 13);
+    drawPetal(116, 22, 13);
+
+    // Delicate stamens in the center
+    final stamenPaint = Paint()
+      ..color = _olive
+      ..strokeWidth = 0.8
+      ..strokeCap = StrokeCap.round;
+    final antherPaint = Paint()..color = _berryFill;
+    for (final tip in const [
+      Offset(-4, -9),
+      Offset(2, -10),
+      Offset(6, -5),
+    ]) {
+      canvas.drawLine(center, center + tip, stamenPaint);
+      canvas.drawCircle(center + tip, 1.35, antherPaint);
+    }
+  }
+
+  void _drawRightOliveBranch(Canvas canvas) {
+    final stroke = Paint()
+      ..color = _olive
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.05
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final leafFill = Paint()
+      ..color = _oliveLight.withValues(alpha: 0.18)
+      ..style = PaintingStyle.fill;
+
+    final berryFill = Paint()
+      ..color = _berryFill
+      ..style = PaintingStyle.fill;
+
+    // Graceful upper-right stem hugging the outer circle.
+    final stem = Path()
+      ..moveTo(194, 124)
+      ..cubicTo(192, 98, 178, 76, 152, 64);
+    canvas.drawPath(stem, stroke);
+
+    void drawOliveLeaf(Offset base, double angleDeg, double len, double w) {
+      canvas.save();
+      canvas.translate(base.dx, base.dy);
+      canvas.rotate(angleDeg * math.pi / 180);
+      final p = Path()
+        ..moveTo(0, 0)
+        ..quadraticBezierTo(w, -len * 0.48, 0, -len)
+        ..quadraticBezierTo(-w, -len * 0.48, 0, 0)
+        ..close();
+      canvas.drawPath(p, leafFill);
+      canvas.drawPath(p, stroke);
+      canvas.drawLine(
+        Offset.zero,
+        Offset(0, -len * 0.65),
+        Paint()
+          ..color = _olive.withValues(alpha: 0.45)
+          ..strokeWidth = 0.7,
+      );
+      canvas.restore();
+    }
+
+    // Paired olive leaves along the branch
+    drawOliveLeaf(const Offset(193, 114), 10, 21, 5.2);
+    drawOliveLeaf(const Offset(190, 112), -36, 18, 4.8);
+
+    drawOliveLeaf(const Offset(185, 96), -6, 20, 5.0);
+    drawOliveLeaf(const Offset(180, 92), -68, 17, 4.6);
+
+    drawOliveLeaf(const Offset(170, 77), -34, 20, 5.0);
+    drawOliveLeaf(const Offset(166, 76), -94, 16, 4.5);
+
+    // Terminal leaf at tip
+    drawOliveLeaf(const Offset(154, 65), -62, 18, 4.8);
+
+    // Two small olive berries tucked along the inner side of the branch
+    void drawBerry(Offset pos, double angleDeg) {
+      canvas.save();
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(angleDeg * math.pi / 180);
+      final rect = Rect.fromCenter(center: Offset.zero, width: 6.4, height: 8.6);
+      canvas.drawOval(rect, berryFill);
+      canvas.drawOval(rect, stroke);
+      canvas.restore();
+    }
+
+    drawBerry(const Offset(176, 98), -22);
+    drawBerry(const Offset(170, 72), -48);
+  }
+
+  void _drawMonogramNA(Canvas canvas) {
+    final fill = Paint()
+      ..color = _olive
+      ..style = PaintingStyle.fill;
+
+    final thinStroke = Paint()
+      ..color = _olive
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // ── Calligraphic N (upper-left) ──────────────────────────────────
+    // Top-left serif cap
+    canvas.drawLine(
+      const Offset(88, 102),
+      const Offset(99, 102),
+      Paint()
+        ..color = _olive
+        ..strokeWidth = 1.9
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Left vertical stem curving gracefully into a bottom-left flourish
+    final nLeftStem = Path()
+      ..moveTo(95, 102)
+      ..lineTo(95, 134)
+      ..cubicTo(95, 148, 88, 152, 81, 148);
+    canvas.drawPath(nLeftStem, thinStroke);
+
+    // Thick calligraphic diagonal of N
+    final nDiagonal = Path()
+      ..moveTo(94, 102)
+      ..lineTo(100.5, 102)
+      ..lineTo(125.5, 139)
+      ..lineTo(123.5, 144)
+      ..lineTo(95, 106)
+      ..close();
+    canvas.drawPath(nDiagonal, fill);
+
+    // Right vertical stem rising smoothly into an arching top swash over A
+    final nRightSwash = Path()
+      ..moveTo(124.5, 142)
+      ..lineTo(124.5, 112)
+      ..cubicTo(124.5, 95, 136, 90, 145, 96);
+    canvas.drawPath(
+      nRightSwash,
+      Paint()
+        ..color = _olive
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.1
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // ── Calligraphic A (lower-right, interlocking) ───────────────────
+    // Left slender leg sweeping down into a soft calligraphic curl
+    final aLeftLeg = Path()
+      ..moveTo(138.5, 115)
+      ..lineTo(122, 154)
+      ..cubicTo(118, 163, 109, 166, 104, 162)
+      ..cubicTo(100, 159, 101, 154, 105, 153);
+    canvas.drawPath(aLeftLeg, thinStroke);
+
+    // Thick right leg of A (tapered calligraphic wedge)
+    final aRightLeg = Path()
+      ..moveTo(137.5, 115)
+      ..lineTo(141.5, 115)
+      ..lineTo(157.5, 158)
+      ..lineTo(151.0, 158)
+      ..close();
+    canvas.drawPath(aRightLeg, fill);
+
+    // Crisp horizontal serif foot on A's right leg
+    canvas.drawLine(
+      const Offset(147, 158),
+      const Offset(161, 158),
+      Paint()
+        ..color = _olive
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Graceful sweeping crossbar connecting across A's legs
+    final aCrossbar = Path()
+      ..moveTo(106, 149)
+      ..cubicTo(118, 145, 132, 145, 148, 145.5);
+    canvas.drawPath(
+      aCrossbar,
+      Paint()
+        ..color = _olive
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.9
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SplashCrestPainter oldDelegate) {
+    return oldDelegate.chars.length != chars.length ||
+        oldDelegate.totalWidth != totalWidth;
   }
 }

@@ -30,17 +30,6 @@ class DisplayUtils {
     };
   }
 
-  /// Region badge for the toggle: plain "PH" / "UK" / "BC" text.
-  /// Flag emoji (🇵🇭/🇬🇧) is deliberately avoided — it renders as
-  /// invisible tofu on Windows builds with no emoji fallback font.
-  static String languageFlag(AppLanguage language) {
-    return switch (language) {
-      AppLanguage.english => 'UK',
-      AppLanguage.tagalog => 'PH',
-      AppLanguage.bicol => 'BC',
-    };
-  }
-
   /// Whether [text] contains no emoji code points (plain letters/digits).
   /// Used to size a flag glyph differently from a plain text label.
   static bool isPlainText(String text) {

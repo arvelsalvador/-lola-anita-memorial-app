@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nita/core/constants/app_timeouts.dart';
 import 'package:nita/core/constants/supabase_config.dart';
 
 /// Local-only visitor log for the splash gate: name + address, stored on
@@ -10,7 +11,7 @@ class VisitorRepository {
   static const _kName = 'visitor_name';
   static const _kAddress = 'visitor_address';
   static const _kSavedAt = 'visitor_saved_at';
-  static const _kTimeout = Duration(seconds: 3);
+  static const _kTimeout = AppTimeouts.local;
 
   /// True when this device already completed the gate once.
   Future<bool> hasVisitor() async {

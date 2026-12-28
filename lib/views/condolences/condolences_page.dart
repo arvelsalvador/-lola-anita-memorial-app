@@ -55,7 +55,6 @@ class _CondolencesPageState extends State<CondolencesPage> {
   void initState() {
     super.initState();
     widget.controller?.addListener(_onPageScrolled);
-    widget.activeTab?.addListener(_onActiveTabChanged);
     widget.guideRequests?.addListener(_onGuideRequested);
   }
 
@@ -66,10 +65,6 @@ class _CondolencesPageState extends State<CondolencesPage> {
       oldWidget.controller?.removeListener(_onPageScrolled);
       widget.controller?.addListener(_onPageScrolled);
     }
-    if (!identical(oldWidget.activeTab, widget.activeTab)) {
-      oldWidget.activeTab?.removeListener(_onActiveTabChanged);
-      widget.activeTab?.addListener(_onActiveTabChanged);
-    }
     if (!identical(oldWidget.guideRequests, widget.guideRequests)) {
       oldWidget.guideRequests?.removeListener(_onGuideRequested);
       widget.guideRequests?.addListener(_onGuideRequested);
@@ -79,7 +74,6 @@ class _CondolencesPageState extends State<CondolencesPage> {
   @override
   void dispose() {
     widget.controller?.removeListener(_onPageScrolled);
-    widget.activeTab?.removeListener(_onActiveTabChanged);
     widget.guideRequests?.removeListener(_onGuideRequested);
     _privateMessageRect.dispose();
     super.dispose();
@@ -98,12 +92,6 @@ class _CondolencesPageState extends State<CondolencesPage> {
   void _updateActiveGuideRects() {
     final pm = _privateMessageRectOnScreen();
     if (pm != _privateMessageRect.value) _privateMessageRect.value = pm;
-  }
-
-  void _onActiveTabChanged() {
-    if (widget.activeTab?.value == _condolencesTab) {
-      // Managed by GuideController.
-    }
   }
 
   void _onGuideRequested() => _maybeShowCondolencesGuide(replay: true);

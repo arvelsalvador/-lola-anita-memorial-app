@@ -55,7 +55,7 @@ class InstallPromptController extends ChangeNotifier {
   ///
   /// Shows on any non-standalone web browser (mobile or desktop) unless the
   /// visitor already saw it this session or chose "Don't show this again".
-  Future<bool> canShowPrompt({Duration browserWait = Duration.zero}) async {
+  Future<bool> canShowPrompt() async {
     if (!kIsWeb || _disposed || _shownThisSession) return false;
 
     try {
@@ -98,11 +98,6 @@ class InstallPromptController extends ChangeNotifier {
     } catch (error) {
       debugPrint('InstallPrompt: could not save dont-show-again ($error)');
     }
-  }
-
-  /// Kept as an alias for session-only dismissal ("Not now").
-  Future<void> snooze() async {
-    markShown();
   }
 
   /// Reads the saved "Don't show this again" flag once.

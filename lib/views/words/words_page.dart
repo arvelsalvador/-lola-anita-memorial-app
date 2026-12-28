@@ -13,7 +13,6 @@ import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/models/words_model.dart';
 import 'package:nita/views/guide/guide_page.dart';
-import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/gradient_avatar.dart';
 import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
@@ -72,18 +71,12 @@ class _WordsPageState extends State<WordsPage> {
   @override
   void initState() {
     super.initState();
-    widget.activeTab?.addListener(_onActiveTabChanged);
     widget.guideRequests?.addListener(_onGuideRequested);
-    WidgetsBinding.instance.addPostFrameCallback((_) {});
   }
 
   @override
   void didUpdateWidget(covariant WordsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.activeTab, widget.activeTab)) {
-      oldWidget.activeTab?.removeListener(_onActiveTabChanged);
-      widget.activeTab?.addListener(_onActiveTabChanged);
-    }
     if (!identical(oldWidget.guideRequests, widget.guideRequests)) {
       oldWidget.guideRequests?.removeListener(_onGuideRequested);
       widget.guideRequests?.addListener(_onGuideRequested);
@@ -92,14 +85,9 @@ class _WordsPageState extends State<WordsPage> {
 
   @override
   void dispose() {
-    widget.activeTab?.removeListener(_onActiveTabChanged);
     widget.guideRequests?.removeListener(_onGuideRequested);
     _filterPillsRect.dispose();
     super.dispose();
-  }
-
-  void _onActiveTabChanged() {
-    // Managed by GuideController.
   }
 
   void _onGuideRequested() => _maybeShowWordsGuide(replay: true);

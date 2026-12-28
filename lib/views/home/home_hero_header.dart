@@ -73,7 +73,7 @@ class LolaHeroHeader extends StatelessWidget {
 
                   Center(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+                      padding: const EdgeInsets.fromLTRB(20, 64, 20, 18),
                       child: MediaQuery.withClampedTextScaling(
                         maxScaleFactor: 1.15,
                         child: FittedBox(

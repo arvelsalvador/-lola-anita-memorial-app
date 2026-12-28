@@ -9,7 +9,6 @@ import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/widgets/app_vector_icons.dart';
 import 'package:nita/widgets/install_app_dialog.dart';
-import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/pressable_scale.dart';
 
 part 'settings_about.dart';

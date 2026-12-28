@@ -18,60 +18,36 @@ class GalleryRepository {
   /// Classify a single asset path (e.g. `assets/images/gallery/Bday/Bday1.jpg`).
   static GalleryGroup classifyGroup(String path) {
     final fileName = path.split('/').last;
-    final match = _groupPrefix.firstMatch(fileName);
-    // match != null is checked first, so group(0) can't be null here.
-    final rawGroup = match != null ? match.group(0) ?? 'Other' : 'Other';
-
-    GalleryGroup group = GalleryGroup.other;
-    switch (rawGroup.toLowerCase()) {
-      case 'bday':
-        group = GalleryGroup.celebrations;
-        break;
-      case 'bahay':
-        group = GalleryGroup.bahay;
-        break;
-      case 'fam':
-        group = GalleryGroup.family;
-        break;
-      case 'hosp':
-        group = GalleryGroup.care;
-        break;
-      case 'jabi':
-        group = GalleryGroup.gatherings;
-        break;
-      case 'after':
-        // "After death ..." photos belong with the Last Day remembrances.
-        group = GalleryGroup.remembrances;
-        break;
-      case 'solo':
-      case 'nanay':
-      case 'nanay_halfbody':
-        group = GalleryGroup.portraits;
-        break;
-      case 'final_day':
-        group = GalleryGroup.remembrances;
-        break;
-    }
-
-    if (pinnedGatherings.contains(fileName)) {
-      group = GalleryGroup.gatherings;
-    }
     if (pinnedRemembrances.contains(fileName)) {
-      group = GalleryGroup.remembrances;
+      return GalleryGroup.remembrances;
     }
-    return group;
+    if (pinnedGatherings.contains(fileName)) {
+      return GalleryGroup.gatherings;
+    }
+
+    final rawGroup = _groupPrefix.firstMatch(fileName)?.group(0) ?? 'Other';
+    return switch (rawGroup.toLowerCase()) {
+      'bday' => GalleryGroup.celebrations,
+      'bahay' => GalleryGroup.bahay,
+      'fam' => GalleryGroup.family,
+      'hosp' => GalleryGroup.care,
+      'jabi' => GalleryGroup.gatherings,
+      'after' || 'final_day' => GalleryGroup.remembrances,
+      'solo' || 'nanay' || 'nanay_halfbody' => GalleryGroup.portraits,
+      _ => GalleryGroup.other,
+    };
   }
 
   /// Privacy: every group intentionally resolves to the same generic
   /// public location ("Mercedes, Camarines Norte") instead of precise
   /// photo metadata. Keep it generic until the family explicitly labels
   /// each photo/event.
-  static String locationFor(GalleryGroup group) {
-    if (group == GalleryGroup.bahay) return 'loc_bahay';
-    if (group == GalleryGroup.celebrations) return 'loc_family_residence';
-    if (group == GalleryGroup.family) return 'loc_batangas_province';
-    return 'loc_lipa';
-  }
+  static String locationFor(GalleryGroup group) => switch (group) {
+    GalleryGroup.bahay => 'loc_bahay',
+    GalleryGroup.celebrations => 'loc_family_residence',
+    GalleryGroup.family => 'loc_batangas_province',
+    _ => 'loc_lipa',
+  };
 
   /// Map raw asset paths to display items.
   static List<GalleryImageItem> toItems(List<String> imagePaths) {

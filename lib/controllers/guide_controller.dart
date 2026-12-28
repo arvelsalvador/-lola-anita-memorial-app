@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
+import 'package:nita/core/constants/app_timeouts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Global controller managing onboarding guide visibility, auto-start delays,
@@ -93,7 +94,7 @@ class GuideController extends ChangeNotifier {
   /// the UI builds.
   static Future<GuideController> create() async {
     try {
-      final prefs = await SharedPreferences.getInstance().timeout(const Duration(seconds: 3)); // in-app browsers can stall storage
+      final prefs = await SharedPreferences.getInstance().timeout(AppTimeouts.local); // in-app browsers can stall storage
       final guideEnabled = prefs.getBool(keyGuideEnabled) ?? true;
       final seenList = prefs.getStringList(keySeenGuides) ?? <String>[];
 
