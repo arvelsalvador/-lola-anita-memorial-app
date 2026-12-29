@@ -22,14 +22,6 @@ BUILD_ARGS=(
   --base-href "/"
 )
 
-if [ -n "${SUPABASE_URL:-}" ]; then
-  BUILD_ARGS+=(--dart-define="SUPABASE_URL=${SUPABASE_URL}")
-fi
-
-if [ -n "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
-  BUILD_ARGS+=(--dart-define="SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}")
-fi
-
 flutter "${BUILD_ARGS[@]}"
 
 # Resolve Open Graph / Twitter URLs to the live Vercel domain at build time.

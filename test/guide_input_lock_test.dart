@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:nita/controllers/condolences_controller.dart';
 import 'package:nita/controllers/gallery_controller.dart';
@@ -18,15 +17,9 @@ import 'package:nita/views/gallery/gallery_page.dart';
 import 'package:nita/views/guide/guide_page.dart';
 import 'package:nita/views/home/home_page.dart';
 import 'package:nita/views/words/words_page.dart';
-import 'package:nita/widgets/abuloy_touch.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
 
 void main() {
-  setUpAll(() {
-    // Keep VisibilityDetector's periodic timer out of widget tests.
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  });
-
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
@@ -188,7 +181,7 @@ void main() {
       (widget) => widget is AbsorbPointer && widget.absorbing,
     );
 
-    testWidgets('blocks taps, nav, Abuloy, wheel and touch during the delay', (
+    testWidgets('blocks taps, nav, wheel and touch during the delay', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -226,11 +219,6 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(GuidePage), findsNothing);
-
-      // Floating Abuloy touch.
-      await tester.tap(find.byType(AbuloyTouch), warnIfMissed: false);
-      await tester.pump();
-      expect(find.text('Abuloy para sa Pamilya'), findsNothing);
 
       // Touch drag and mouse wheel.
       final story = find

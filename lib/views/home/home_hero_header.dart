@@ -203,75 +203,66 @@ class LolaHeroHeader extends StatelessWidget {
                                   ),
                                 ),
 
-                                const SizedBox(height: 18),
+                                const SizedBox(height: 22),
 
-                                // ── Olive line ♥ olive line divider ───────────
-                                const _HeroOrnamentRule(
-                                  centerWidget: Icon(
-                                    Icons.favorite_rounded,
-                                    size: 15,
-                                    color: AppColors.sage,
-                                  ),
-                                  totalWidth: 274,
-                                ),
-
-                                const SizedBox(height: 10),
-
-                                // ── Two-line italic memorial quote ────────────
+                                // ── Simple two-part memorial quote ────────────
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
+                                    horizontal: 20,
                                   ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       if (quote.line1.isNotEmpty)
-                                        Text(
-                                          quote.line1,
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            fontFamily: 'PlayfairDisplay',
-                                            fontFamilyFallback: _serifFallback,
-                                            fontStyle: FontStyle.italic,
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w600,
-                                            height: 1.3,
-                                            color: AppColors.warmDeep,
+                                        ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            maxWidth: 320,
+                                          ),
+                                          child: Text(
+                                            quote.line1,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              fontFamily: 'PlayfairDisplay',
+                                              fontFamilyFallback:
+                                                  _serifFallback,
+                                              fontSize: 21,
+                                              fontWeight: FontWeight.w400,
+                                              height: 1.32,
+                                              color: AppColors.warmDark,
+                                            ),
                                           ),
                                         ),
-                                      if (quote.line2.isNotEmpty) ...[
-                                        const SizedBox(height: 4),
+                                      if (quote.line1.isNotEmpty &&
+                                          quote.line2.isNotEmpty) ...[
+                                        const SizedBox(height: 12),
+                                        Container(
+                                          width: 22,
+                                          height: 1.6,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.sage.withValues(
+                                              alpha: 0.75,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              1,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                      ],
+                                      if (quote.line2.isNotEmpty)
                                         Text(
                                           quote.line2,
                                           textAlign: TextAlign.center,
                                           style: const TextStyle(
                                             fontFamily: 'Inter',
-                                            fontSize: 16.5,
+                                            fontSize: 14.5,
                                             fontWeight: FontWeight.w400,
-                                            height: 1.3,
-                                            color: AppColors.warmDark,
+                                            height: 1.35,
+                                            color: AppColors.warmMid,
                                           ),
                                         ),
-                                      ],
                                     ],
                                   ),
-                                ),
-
-                                const SizedBox(height: 10),
-
-                                // ── Olive line ◆ olive line divider ───────────
-                                _HeroOrnamentRule(
-                                  centerWidget: Transform.rotate(
-                                    angle: math.pi / 4,
-                                    child: Container(
-                                      width: 7.5,
-                                      height: 7.5,
-                                      color: AppColors.sage.withValues(
-                                        alpha: 0.82,
-                                      ),
-                                    ),
-                                  ),
-                                  totalWidth: 214,
                                 ),
                               ],
                             ),
@@ -286,36 +277,6 @@ class LolaHeroHeader extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// Thin horizontal rule interrupted by a centered emblem (heart or diamond).
-class _HeroOrnamentRule extends StatelessWidget {
-  const _HeroOrnamentRule({
-    required this.centerWidget,
-    required this.totalWidth,
-  });
-
-  final Widget centerWidget;
-  final double totalWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final lineColor = AppColors.warmBorder.withValues(alpha: 0.72);
-    return SizedBox(
-      width: totalWidth,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Expanded(child: Container(height: 1.0, color: lineColor)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: centerWidget,
-          ),
-          Expanded(child: Container(height: 1.0, color: lineColor)),
-        ],
-      ),
     );
   }
 }

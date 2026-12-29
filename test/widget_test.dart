@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:nita/app.dart';
-import 'package:nita/core/constants/supabase_config.dart';
 import 'package:nita/views/family/family_page.dart';
 import 'package:nita/views/home/home_page.dart';
 import 'package:nita/views/settings/settings_page.dart';
@@ -13,14 +11,6 @@ import 'package:nita/views/words/words_page.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
 
 void main() {
-  setUpAll(() {
-    // VisibilityDetector defers its callbacks on a periodic timer, which
-    // otherwise stays pending at teardown and fails the test with
-    // "A Timer is still pending even after the widget tree was disposed."
-    // (See the package README's "Widget tests" section.)
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  });
-
   // Each test starts as a first-time visitor: clear the remembered
   // name/address so the splash gate always appears. All three guides are
   // marked seen so these tests land directly on their tabs; `guide_test.dart`
@@ -31,10 +21,6 @@ void main() {
       'gallery_guide_seen_v2': true,
       'family_guide_seen_v2': true,
     });
-    // Widget tests stay offline: the gate's background visitor sync must
-    // not start a real Supabase client.
-    SupabaseConfig.isConfigured = false;
-    SupabaseConfig.isInitialized = false;
   });
 
   // Nav taps must be scoped to the nav bar so the Family page's own title

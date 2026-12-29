@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -9,12 +7,8 @@ import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
 import 'package:nita/views/splash/visitor_gate_form.dart';
 
-/// Local save resolves immediately; remote sync never resolves unless the
-/// test releases it. If the form still awaited the upload, [onEntered]
-/// would never fire and the assertions below would fail.
 class _ControlledRepo extends VisitorRepository {
   final List<String> calls = <String>[];
-  final Completer<bool> remote = Completer<bool>();
 
   _ControlledRepo();
 
@@ -25,16 +19,6 @@ class _ControlledRepo extends VisitorRepository {
   }) async {
     calls.add('local');
   }
-
-  @override
-  Future<bool> syncVisitor({
-    required String name,
-    required String address,
-    String lang = 'tl',
-  }) {
-    calls.add('sync');
-    return remote.future;
-  }
 }
 
 void main() {
@@ -42,13 +26,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('gate enters before the background visitor sync completes', (
-    tester,
-  ) async {
+  testWidgets('gate saves locally and enters', (tester) async {
     final repo = _ControlledRepo();
-    addTearDown(() {
-      if (!repo.remote.isCompleted) repo.remote.complete(false);
-    });
 
     await tester.pumpWidget(
       ChangeNotifierProvider(
@@ -77,8 +56,6 @@ void main() {
     await tester.tap(find.text('Pumasok'));
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Entry happened after the fast local save and before the upload.
-    expect(repo.calls, ['local', 'entered', 'sync']);
-    expect(repo.remote.isCompleted, isFalse);
+    expect(repo.calls, ['local', 'entered']);
   });
 }

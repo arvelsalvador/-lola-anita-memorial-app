@@ -231,23 +231,23 @@ class _RoundedBottomBarPainter extends CustomPainter {
 
     // Soft ambient upward drop shadow mirroring AppBrandBar.
     canvas.save();
-    canvas.translate(0, -4);
+    canvas.translate(0, -3);
     canvas.drawPath(
       fillPath,
       Paint()
-        ..color = AppColors.warmDark.withValues(alpha: 0.14)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        ..color = AppColors.warmDark.withValues(alpha: 0.08)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
     canvas.restore();
 
     // Gentle contact shadow right above the edge.
     canvas.save();
-    canvas.translate(0, -1.5);
+    canvas.translate(0, -1);
     canvas.drawPath(
       fillPath,
       Paint()
-        ..color = AppColors.warmDark.withValues(alpha: 0.04)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+        ..color = AppColors.warmDark.withValues(alpha: 0.025)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
     canvas.restore();
 

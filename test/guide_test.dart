@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
@@ -15,18 +14,11 @@ import 'package:nita/views/gallery/gallery_page.dart';
 import 'package:nita/views/guide/guide_content.dart';
 import 'package:nita/views/guide/guide_page.dart';
 import 'package:nita/views/home/home_page.dart';
-import 'package:nita/widgets/abuloy_touch.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
 import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/language_toggle.dart';
 
 void main() {
-  setUpAll(() {
-    // VisibilityDetector defers callbacks on a periodic timer that would
-    // otherwise stay pending at teardown.
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  });
-
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
@@ -65,12 +57,8 @@ void main() {
     test('every guide key exists in en, tl, and bi', () {
       final keys = <String>{
         'guide_help_tooltip',
-        'guide_settings_title',
-        'guide_settings_desc',
         'guide_topbar_title',
         'guide_topbar_body',
-        'guide_abuloy_title',
-        'guide_abuloy_body',
         'guide_nav_title',
         'guide_nav_body',
         'guide_next',
@@ -104,23 +92,18 @@ void main() {
       }
     });
 
-    test('the tour runs top bar, then Abuloy, then the bottom nav', () {
-      expect(guideSteps, hasLength(3));
+    test('the tour runs top bar, then the bottom nav', () {
+      expect(guideSteps, hasLength(2));
 
       expect(guideSteps[0].spotlight, GuideSpotlight.topBar);
       expect(guideSteps[0].art, GuideArt.wave);
       expect(guideSteps[0].titleKey, 'guide_topbar_title');
       expect(guideSteps[0].bodyKey, 'guide_topbar_body');
 
-      expect(guideSteps[1].spotlight, GuideSpotlight.abuloy);
-      expect(guideSteps[1].art, GuideArt.touchPhone);
-      expect(guideSteps[1].titleKey, 'guide_abuloy_title');
-      expect(guideSteps[1].bodyKey, 'guide_abuloy_body');
-
-      expect(guideSteps[2].spotlight, GuideSpotlight.bottomNav);
-      expect(guideSteps[2].art, GuideArt.pointUp);
-      expect(guideSteps[2].titleKey, 'guide_nav_title');
-      expect(guideSteps[2].bodyKey, 'guide_nav_body');
+      expect(guideSteps[1].spotlight, GuideSpotlight.bottomNav);
+      expect(guideSteps[1].art, GuideArt.pointUp);
+      expect(guideSteps[1].titleKey, 'guide_nav_title');
+      expect(guideSteps[1].bodyKey, 'guide_nav_body');
 
       for (final step in guideSteps) {
         expect(step.art.asset, contains('assets/images/vector/'));
@@ -216,7 +199,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Next walks top bar, Abuloy, nav, then finishes', (
+    testWidgets('Next walks top bar, nav, then finishes', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -230,22 +213,9 @@ void main() {
       await tester.tap(find.text('Next'));
       await tester.pump();
 
-      expect(find.text('Abuloy, always within reach'), findsOneWidget);
-      expect(find.textContaining('Tap the gold button'), findsOneWidget);
-      expect(find.byType(AbuloyTouchVisual), findsOneWidget);
-      expect(find.bySemanticsLabel('Step 2 of 3'), findsOneWidget);
-      expect(find.byType(AppBottomNav), findsNothing);
-      expect(find.byType(AppBrandBar), findsNothing);
-      expect(find.text('Next'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-
-      await tester.tap(find.text('Next'));
-      await tester.pump();
-
       expect(find.text('Meet your navigation bar'), findsOneWidget);
       expect(find.textContaining('Tap any tab'), findsOneWidget);
       expect(find.byType(AppBottomNav), findsOneWidget);
-      expect(find.byType(AbuloyTouchVisual), findsNothing);
       expect(find.byType(AppBrandBar), findsNothing);
       expect(find.text('Done'), findsOneWidget);
       expect(find.text('Skip'), findsNothing);
@@ -255,75 +225,6 @@ void main() {
       await tester.pump();
 
       expect(await const GuideRepository().hasSeen(), isTrue);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('the Abuloy stop lights the coin at its real dock', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
-      final lang = LanguageProvider()..setLanguage(AppLanguage.english);
-      await tester.pumpWidget(app(lang));
-      await tester.pump();
-
-      await tester.tap(find.text('Next'));
-      await tester.pump();
-
-      final el = tester.element(find.byType(AbuloyTouchVisual));
-      final size = MediaQuery.sizeOf(el);
-      final topLeft = tester.getTopLeft(find.byType(AbuloyTouchVisual));
-
-      // Same dock as the live touch: right 20, centre at the shared
-      // [AbuloyTouch.dockCenterFraction] of the screen height.
-      expect(topLeft.dx, closeTo(size.width - 20 - AbuloyTouch.size, 0.001));
-      expect(
-        topLeft.dy,
-        closeTo(
-          size.height * AbuloyTouch.dockCenterFraction - AbuloyTouch.size / 2,
-          0.001,
-        ),
-      );
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('the Abuloy pointer stays clear of the bubble', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
-      final lang = LanguageProvider()..setLanguage(AppLanguage.english);
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider.value(value: lang),
-            // GuidePage reports its open state to the controller, so this
-            // standalone harness needs one above the route.
-            ChangeNotifierProvider(create: (_) => GuideController()),
-          ],
-          child: const MaterialApp(home: GuidePage()),
-        ),
-      );
-      await tester.pump();
-
-      await tester.tap(find.text('Next'));
-      await tester.pump();
-
-      final arrow = tester.getRect(find.byIcon(Icons.arrow_upward_rounded));
-      final title = tester.getRect(find.text('Abuloy, always within reach'));
-      final coin = tester.getRect(find.byType(AbuloyTouchVisual));
-
-      // The pointer lives in the clear scrim between the coin and the card:
-      // below the coin, above the bubble, and centred under the coin. Before
-      // this, the card's top started above the arrow and swallowed it (cream
-      // on cream, over the card's back button).
-      expect(arrow.top, greaterThanOrEqualTo(coin.bottom));
-      expect(arrow.bottom, lessThanOrEqualTo(title.top));
-      expect(arrow.center.dx, closeTo(coin.center.dx, 1.0));
-      expect(arrow.top, greaterThanOrEqualTo(0));
-      expect(arrow.bottom, lessThanOrEqualTo(tester.view.physicalSize.height));
       expect(tester.takeException(), isNull);
     });
 
@@ -381,27 +282,17 @@ void main() {
 
       await tester.tap(find.text('Next'));
       await tester.pump();
-      expect(find.text('Abuloy, always within reach'), findsOneWidget);
-
-      await tester.tap(find.text('Next'));
-      await tester.pump();
       expect(find.text('Meet your navigation bar'), findsOneWidget);
 
       final navigator = tester.state<NavigatorState>(
         find.byType(Navigator).first,
       );
 
-      // Back on the nav stop returns to the Abuloy stop.
-      await navigator.maybePop();
-      await tester.pump();
-      expect(find.text('Abuloy, always within reach'), findsOneWidget);
-      expect(find.text('Meet your navigation bar'), findsNothing);
-
-      // Back again returns to the top-bar stop.
+      // Back on the nav stop returns to the top-bar stop.
       await navigator.maybePop();
       await tester.pump();
       expect(find.text('This is your top bar'), findsOneWidget);
-      expect(find.text('Abuloy, always within reach'), findsNothing);
+      expect(find.text('Meet your navigation bar'), findsNothing);
 
       // Back on the first stop closes the guide.
       await navigator.maybePop();
@@ -514,18 +405,6 @@ void main() {
         expect(
           tester.takeException(),
           isNull,
-          reason: 'Abuloy should fit ${size.width}x${size.height}',
-        );
-        expectActionVisible('Abuloy');
-
-        await tester.ensureVisible(find.text('Next'));
-        await tester.pump();
-        await tester.tap(find.text('Next'));
-        await tester.pump();
-
-        expect(
-          tester.takeException(),
-          isNull,
           reason: 'nav should fit ${size.width}x${size.height}',
         );
         expectActionVisible('nav');
@@ -546,10 +425,6 @@ void main() {
 
       await tester.tap(find.text('Susunod'));
       await tester.pump();
-      expect(find.text('Abuloy, laging abot-kamay'), findsOneWidget);
-
-      await tester.tap(find.text('Susunod'));
-      await tester.pump();
       expect(find.text('Kilalanin ang bar sa ibaba'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -561,10 +436,6 @@ void main() {
       await tester.pumpWidget(app(bicol));
       await tester.pump();
       expect(find.text('Bistohon an bar sa itaas'), findsOneWidget);
-
-      await tester.tap(find.text('Sunod'));
-      await tester.pump();
-      expect(find.text('Abuloy, yaon sa kamot'), findsOneWidget);
 
       await tester.tap(find.text('Sunod'));
       await tester.pump();
@@ -731,11 +602,7 @@ void main() {
       final privateMessage = ValueNotifier<Rect?>(
         const Rect.fromLTWH(20, 540, 350, 50),
       );
-      final forumHeader = ValueNotifier<Rect?>(
-        const Rect.fromLTWH(20, 520, 350, 50),
-      );
       addTearDown(privateMessage.dispose);
-      addTearDown(forumHeader.dispose);
 
       final lang = LanguageProvider()..setLanguage(AppLanguage.english);
       final guide = GuideController()..isGuideOpen = true;
@@ -750,42 +617,16 @@ void main() {
             home: GuidePage(
               tour: GuideTour.condolences,
               condolencesPrivateMessageRect: privateMessage,
-              condolencesForumHeaderRect: forumHeader,
             ),
           ),
         ),
       );
       await tester.pump();
 
-      expect(find.text('1/3'), findsOneWidget);
       expect(
         (tester.widget<Image>(find.byType(Image)).image as AssetImage)
             .assetName,
         'assets/images/vector/heart.png',
-      );
-      expect(tester.takeException(), isNull);
-
-      await tester.tap(find.text('Next'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(find.text('2/3'), findsOneWidget);
-      expect(
-        (tester.widget<Image>(find.byType(Image)).image as AssetImage)
-            .assetName,
-        'assets/images/vector/touch_phone.png',
-      );
-      expect(tester.takeException(), isNull);
-
-      await tester.tap(find.text('Next'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(find.text('3/3'), findsOneWidget);
-      expect(
-        (tester.widget<Image>(find.byType(Image)).image as AssetImage)
-            .assetName,
-        'assets/images/vector/thumbs_up.png',
       );
       expect(tester.takeException(), isNull);
     });
@@ -1140,10 +981,6 @@ void main() {
         isFalse,
         reason: 'Home must stay visible behind the translucent scrim',
       );
-
-      await tester.tap(find.text('Susunod'));
-      await tester.pump();
-      expect(find.text('Abuloy, laging abot-kamay'), findsOneWidget);
 
       await tester.tap(find.text('Susunod'));
       await tester.pump();

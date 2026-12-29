@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:nita/controllers/home_controller.dart';
 import 'package:nita/core/localization/language_provider.dart';
@@ -12,12 +11,6 @@ import 'package:nita/views/home/home_page.dart';
 /// paragraph. None of these are line-capped, so this guards against a future
 /// fixed height or ellipsis creeping back in.
 void main() {
-  setUpAll(() {
-    // VisibilityDetector defers its callbacks on a periodic timer, which
-    // otherwise stays pending at teardown.
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  });
-
   testWidgets('Story copy wraps in full on a 320px window', (
     WidgetTester tester,
   ) async {

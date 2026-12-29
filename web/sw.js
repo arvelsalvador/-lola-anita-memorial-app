@@ -1,14 +1,14 @@
 // Nanay Anita Memorial PWA Service Worker
 // Caches core shell & static assets for fast, reliable loading on mobile.
-const CACHE_NAME = 'nanay-anita-pwa-v3';
+const CACHE_NAME = 'nanay-anita-pwa-v4';
 
 const CORE_ASSETS = [
   './',
   'index.html',
-  'manifest.json',
-  'favicon.png?v=3',
-  'icons/Icon-192.png?v=3',
-  'icons/Icon-512.png?v=3',
+  'manifest.json?v=4',
+  'favicon.png?v=4',
+  'icons/Icon-192.png?v=4',
+  'icons/Icon-512.png?v=4',
 ];
 
 self.addEventListener('install', (event) => {
@@ -47,6 +47,7 @@ self.addEventListener('fetch', (event) => {
     request.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
     url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/manifest.json') ||
     url.pathname.endsWith('/flutter_bootstrap.js') ||
     url.pathname.endsWith('/main.dart.js');
 

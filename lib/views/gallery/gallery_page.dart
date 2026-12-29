@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:nita/controllers/gallery_controller.dart';
-import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';

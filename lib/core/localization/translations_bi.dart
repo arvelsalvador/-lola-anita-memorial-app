@@ -9,18 +9,12 @@ const Map<String, String> translationsBi = {
   'nav_home': 'Harong',
   'nav_gallery': 'Galeriya',
   'nav_family': 'Pamilya',
-  'nav_tribute': 'Pagkilala',
   'nav_words': 'Mga Tataramon',
   'nav_condolences': 'Pakikiramay',
   // Deprecated alias — use nav_condolences (matches condolences_page.dart).
-  'nav_favorites': 'Pakikiramay',
   'splash_quote':
       'An mga namomotan ta dai nawawara,\nSinda yaon sa kataid ta lambang aldaw.',
   'splash_subtitle': 'SA MAHAL NA ALAALA',
-  'family_tree_tap_hint':
-      'Pindota an pangaran tanganing mahiling an mga alaala',
-  'family_tree_unlinked': 'Iba Pang mga Apo',
-  'splash_tap': 'Pindota tang makalaog',
   'visitor_title': 'Bago ka maglaog',
   'visitor_subtitle': 'Sabiha kun siisay an nagbibisita ki Nanay',
   'visitor_name_hint': 'An saimong bilog na pangaran',
@@ -33,30 +27,20 @@ const Map<String, String> translationsBi = {
       'Pakisabi an saimong pangaran asin address tanganing makalaog.',
   'visitor_address_required': 'Pakisabi an saimong address tanganing makalaog.',
   'visitor_address_invalid': 'Pakisabi an kompletong address (min 3 letra).',
-  'visitor_privacy_candle':
-      'An saimong pangaran puedeng magluwas sa listahan nin kandila',
   'visitor_privacy_private': 'Pribado an saimong address asin mensahe',
   'header_greeting': 'Kumusta, {name}',
-  'hero_tagline': 'Namomotan na lola, paratipig kan mga istorya',
   'hero_portrait_label': 'Ladawan ni {name}',
   'hero_years_label': 'Nabuhay puon {birth} sagkod {passing}',
   'section_her_words': 'An saiyang mga tataramon',
   'section_her_journey': 'Pagbiyahe',
   'section_about_her': 'Manungod sa saiya',
   'section_cherished_memories': 'Mga mamomoton na alaala',
-  'section_final_tribute': 'Huring pagkilala',
-  'section_words_family': 'Mga tataramon kan pamilya',
   'condolences_subtitle': 'Mag-Sindihan nin kandila para ki Nanay',
   'settings_language': 'Tataramon',
   'settings_title': 'Mga Setting',
   'settings_menu_title': 'Menu',
-  'settings_subtitle': 'I-personalize an saimong eksperyensya',
   'settings_desc_dev': 'Aramon an manungod sa developer kan app na ini.',
   'settings_desc_about': 'Hilingon an samong misyon asin mga layunin.',
-  'settings_empty': 'Mayo pang laog digdi',
-  'settings_english': 'Ingles',
-  'settings_tagalog': 'Tagalog',
-  'settings_bicol': 'Bikol',
   'settings_about_app_title': 'Manungod sa Samo',
   'settings_about_app_body':
       'Sarong permanenteng digital na pagromdom ki Lola Anita Daiz Lumbao an saiyang istorya, pamilya, asin mga ladawan, na iningatan may pagkamoot.',
@@ -96,78 +80,8 @@ const Map<String, String> translationsBi = {
   'settings_stack_languages': 'Mga Tataramon',
   'settings_stack_frameworks': 'Mga Framework',
   'settings_stack_tools': 'Mga Kasangkapan',
-  'settings_dev_projects_title': 'Mga Proyekto',
-  'settings_dev_projects_body': 'Hilingon an mga app asin proyekto ni Arvel.',
-  'settings_dev_for_nanay_title': 'Para ki Nanay',
-  'settings_dev_for_nanay_body':
-      'Sarong espesyal na page para sa samong Nanay.',
-  'settings_dev_project_memorial_body':
-      'Sarong trilingual na pagromdom ki Lola Anita an saiyang istorya, pamilya, asin mga ladawan, na iningatan may pagkamoot.',
   'settings_search_hint': 'Maghanap nin setting...',
   'settings_search_empty': 'Mayong nahanap na setting.',
-  'admin_pin_title': 'Access kan pamilya',
-  'admin_pin_subtitle':
-      'Ilaog an PIN kan pamilya tanganing repasuhon an reports.',
-  'admin_pin_hint': 'PIN',
-  'admin_pin_wrong': 'Salang PIN. Utruhon.',
-  'admin_pin_open': 'Buksan',
-  'admin_pin_cancel': 'Kanselaron',
-  'admin_reports_title': 'Admin page',
-  'admin_reports_subtitle': 'Repasuhon an reports, mensahe asin bisita.',
-  'admin_reports_empty': 'Mayong report. Maray an gabos.',
-  'admin_reports_load_failed': 'Dai ma-load an reports. Utruhon.',
-  'admin_reports_post': 'Post',
-  'admin_reports_reply': 'Reply',
-  'admin_reports_deleted_target': 'Napara na an mensahe.',
-  'admin_report_delete': 'Paraon an mensahe',
-  'admin_report_dismiss': 'I-dismiss',
-  'admin_report_deleted': 'Napara an mensahe.',
-  'admin_report_dismissed': 'Na-dismiss an reports.',
-  'admin_report_action_failed': 'Nagpalya an aksyon. Utruhon.',
-  'admin_delete_confirm_title': 'Paraon an mensaheng ini?',
-  'admin_delete_confirm_body': 'Mahahali ini sa gabos. Dai na ini maibabalik.',
-  'admin_dismiss_confirm_title': 'I-dismiss an reports?',
-  'admin_dismiss_confirm_body': 'Mabilin an mensahe, mapapara an reports.',
-  'admin_confirm_delete': 'Paraon',
-  'admin_confirm_dismiss': 'I-dismiss',
-  'admin_new_reports': '{count} bagong report',
-  'admin_tab_reports': 'Reports',
-  'admin_tab_messages': 'Mga mensahe',
-  'admin_tab_visitors': 'Mga bisita',
-  'admin_tab_private': 'Pribado',
-  'admin_search_hint': 'Maghanap...',
-  'admin_messages_empty': 'Mayong mensahe.',
-  'admin_visitors_empty': 'Mayong bisita.',
-  'admin_private_empty': 'Mayong pribadong mensahe.',
-  'admin_report_edit': 'I-edit an mensahe',
-  'admin_visitor_edit': 'I-edit an bisita',
-  'admin_visitor_delete': 'Paraon an bisita',
-  'admin_visitor_delete_title': 'Paraon an bisitang ini?',
-  'admin_visitor_delete_body':
-      'Mahahali siya sa listahan kan mga bisita. Dai na ini maibabalik.',
-  'admin_visitor_deleted': 'Napara an bisita.',
-  'admin_saved': 'Na-save.',
-  'admin_edit_title': 'I-edit an mensahe',
-  'admin_save': 'I-save',
-  'admin_change_pin': 'Ribayan an PIN',
-  'admin_change_pin_title': 'Ribayan an PIN kan pamilya',
-  'admin_change_pin_current': 'Presenteng PIN',
-  'admin_change_pin_new': 'Bagong PIN (6 na numero)',
-  'admin_change_pin_confirm': 'Kumpirmaron an bagong PIN',
-  'admin_change_pin_wrong': 'Salang presenteng PIN.',
-  'admin_change_pin_mismatch': 'Dai nagkatugma an bagong PIN.',
-  'admin_change_pin_invalid': 'Kaipuhan 6 na numero an PIN.',
-  'admin_change_pin_saved': 'Naribayan an PIN.',
-  'admin_visitor_name': 'Pangaran',
-  'admin_visitor_address': 'Address',
-  'admin_replies_label': 'Mga reply',
-  'admin_filter_all': 'Gabos',
-  'admin_filter_week': 'Semana',
-  'admin_filter_month': 'Bulan',
-  'admin_filter_year': 'Taon',
-  'admin_lang_en': 'Ingles',
-  'admin_lang_tl': 'Tagalog',
-  'admin_lang_bi': 'Bikol',
   'candle_light': 'Pagsindihan an kandila',
   'candle_virtual': 'Virtual na kandila na sinindihan sa saiyang alaala',
   'no_images':
@@ -238,40 +152,10 @@ const Map<String, String> translationsBi = {
       'Tahimik siyang nagliwat huli sa 3 bulan na pagdugo sa laog kan saiyang hawak. '
       'Saro siya sa pinakamatibay asin pinakamatapang na babae na nakilala ko, alagad dai siya nawara. '
       'Padagos siyang nabubuhay sa puso kan samuyang pamilya.',
-  'memories_subtitle': 'Mga sandaling dai malilingawan',
-  'memories_count': '{count} na alaala',
-  'memories_photos_in_gallery': '{count} ladawan sa Galeriya',
-  'mem_feature_title': 'Mga usipon na pinagsasaro',
-  'mem_feature_body':
-      'Mga alaala, tawa, asin aral nin buhay na itinao asin namana. '
-      'An saiyang pagkamoot an padagos na giya samo sagkod ngunyan.',
-  'mem_feature_quote':
-      '\u201C An mga simpleng aldaw kaiba siya an pinakamatamis na alaala. \u2665 \u201D',
-  'mem_open_photos': 'Buksan an mga ladawan',
-  'mem_view_gallery': 'Helingon sa Galeriya',
-  'mem_photo_count': '{count} na ladawan',
-  'family_name': 'Pamilyang Lumbao',
-  'family_subtitle': 'An mga tawong nagtugdok kan saiyang kinaban',
   'family_search_hint': 'Maghanap nin kapamilya',
   'family_search_results': '{count} nadiskubre na kapamilya',
   'family_search_empty': 'Mayo nadiskubre na kapamilya.',
-  'family_search_spouse_of': 'Mated na {name}',
-  'family_filter_all': 'Gabos',
-  'family_filter_direct': 'Direktang pamilya',
-  'family_filter_apo': 'Mga Apo',
-  'family_stat_members': '{count} miyembro kan pamilya',
-  'family_stat_children': '{count} na aki',
-  'family_stat_years': '{count} na taon na magkaibanan',
-  'family_stat_generations': '{count} na henerasyon',
-  'family_stat_siblings': '{count} na magturugang',
-  'family_intro_title': 'An pamilya an pinakadakulang kayamanan niya',
-  'family_intro_body':
-      'Nagtugdok siya nin harong na pano nin pagkamoot, sarong pamilyang '
-      'umabot sa tulong henerasyon, na pinagkaibanan kan saiyang init, '
-      'pagtubod, asin pagluto. An siisay man na naglaog sa saiyang harong '
-      'nagin pamilya.',
   'family_role_husband': 'Agom',
-  'family_role_daughter': 'Panganay na aking babae',
   'family_role_grandson': 'Apo',
   'family_role_granddaughter': 'Apo',
   'family_role_son': 'Anak na lalaki',
@@ -285,26 +169,14 @@ const Map<String, String> translationsBi = {
   'family_group_siblings_sub': 'magturugang',
   'family_group_grandchildren': 'Mga Apo',
   'family_group_grandchildren_sub': 'miyembro',
-  'family_group_nieces_nephews': 'Mga Pamangkin',
-  'family_group_nieces_nephews_sub': 'pamangkin',
-  'family_group_other_relatives': 'Iba Pang Kamag-anak',
-  'family_group_other_relatives_sub': 'miyembro',
   'family_root_subtitle': 'Sentro kan samong pamilya',
-  'family_view_all_grandchildren': 'Helingon an gabos na apo',
-  'family_view_all_nieces_nephews': 'Helingon an gabos na pamangkin',
-  'family_view_all_relatives': 'Helingon an gabos na kamag-anak',
-  'family_members_word': 'miyembro',
-  'family_photos_with': 'ladawan kaiba',
   'family_age_years': '{count} na taon',
   'family_age_months': '{count} na bulan',
-  'family_extra_count': '+{count} pa',
   'family_sheet_close': 'Isara',
-  'family_sheet_about': 'Tungkol Saiya',
   'family_sheet_full_story': 'Bugkos na Istorya',
   'family_sheet_identity': 'Pagkakakilanlan',
   'family_sheet_nickname': 'Anggot',
   'family_sheet_family': 'Pamilya',
-  'family_sheet_role': 'Papel',
   'family_sheet_birthplace': 'Kinamundagan',
   'family_sheet_occupation': 'Trabaho',
   'family_sheet_active_since': 'Aktibo poon pa kan',
@@ -315,30 +187,6 @@ const Map<String, String> translationsBi = {
   'family_sheet_grandchildren_count': '{count} na apō',
   'family_sheet_not_recorded': 'Mayo nakatala',
   'family_sheet_view_photo': 'Hilingon an bilog na ladawan',
-  'family_view_full_tree': 'Helingon an bilog na family tree',
-  'family_footer_note':
-      'An mga miyembro kan pamilya puedeng ikonektar sa mga alaala.',
-  'family_member_salvador_bio':
-      'An saiyang maimbod na agom. Singkuwenta kuwatro na taon nin pagsasaro, '
-      'anom na aki na magkaibanan na pinadakula, asin pagkamoot na dai naglupad.',
-  'family_member_maria_bio':
-      'An saiyang panganay na aking babae, na nagdadara kan saiyang init '
-      'asin kadunungan.',
-  'family_member_carlo_bio':
-      'An saiyang apo, na nanudan na an pagkamoot, bakong an mga lanob, '
-      'an nagtutugdok nin harong.',
-  'family_member_ana_bio':
-      'An saiyang apo, na nabubuhay tanganing mamoot sa mga tao siring kan '
-      'pagkamoot ni Lola sa sainda.',
-  'family_member_ramon_bio':
-      'An saiyang panganay na aking lalaki. Pinangalanan sa luwas na '
-      'nakita niya sa gabos na bagong simula.',
-  'family_member_rosario_bio':
-      'An saiyang aking babae, na an pangalan ay nangangahulugang rosaryo, '
-      'sarong pagkamoot na sinagot.',
-  'family_member_salvador_jr_bio':
-      'An saiyang bunso na aking lalaki, na nagdadara kan pangalan kan saiyang '
-      'amá asin puso kan saiyang iná.',
   'family_member_gernan_bio':
       'An saiyang panganay na aking lalaki, an pinakamasungit alagad '
       'pinakamatapang sa pamilya, tapat na parapinta asin trabahador, agom '
@@ -452,8 +300,6 @@ const Map<String, String> translationsBi = {
       'sa mga nakapalibot saiya, asin sa kada lakad nin buhay '
       'pinapaheling niya an disiplina asin pagkamoot na tinokdo kan '
       'pamilya.',
-  'family_member_ester_bio':
-      'An saiyang magturugang, isang tahimik na kasama sa gabos na panahon nin buhay.',
   'family_story_obit':
       'Si Roberto an bistadong matapang sa mga tugang nina Anita, handang '
       'ipaglaban an pamilya sa oras nin kaipuhan. Sa likod kan tapang na '
@@ -490,22 +336,9 @@ const Map<String, String> translationsBi = {
       'Itinukdo mo sa samo na an harong itinutugdok sa init kan pagkamoot, bakong sa mga lanob. '
       'An saimong tawa yaon pa sa lambang kuwarto na namotan mi. '
       'Magpahingalo ka na, Lola. Padagos ka ming dinadara sa samong puso.',
-  'tribute_until_we_meet': 'Hanggang sa magkita giraray kita',
-  'tribute_in_loving_memory': 'SA MAHAL NA ALAALA',
-  'tribute_subtitle': 'Huring paalam kan pamilyang saiyang pinagmamahalan',
-  'family_quote_1':
-      'Si Mama an liwanag mismo. An lambang kuwarto na laogan niya nagigin mainit asin maliwanag.',
-  'family_quote_1_name': 'Maria, an panganay niyang aking babae',
-  'family_quote_2':
-      'Dai niya kami pinapahali na gutom o daing pagkamoot. Iyan an saiyang superpower.',
-  'family_quote_2_name': 'Carlo, apo',
-  'family_quote_3':
-      'Gugugolon ko an bilog kong buhay tanganing magmoot sa mga tawo siring kan pagkamoot niya sa samo.',
-  'family_quote_3_name': 'Ana, apo',
   // ── Words tab ─────────────────────────────────────────────────────────
   'words_subtitle': 'Mga tataramon nin pagkamoot kan pamilya para ki Nanay',
   'words_empty': 'Mayo pang tataramon sa grupong ini.',
-  'words_leave_cta': 'Magwalat nin tataramon',
   'words_filter_all': 'Gabos',
   'words_filter_children': 'Mga aki',
   'words_filter_grandchildren': 'Mga apō',
@@ -521,21 +354,13 @@ const Map<String, String> translationsBi = {
   'words_date_4': 'Bilin noong Mayo 13, 2025',
   'words_date_5': 'Bilin noong Mayo 12, 2025',
   'words_date_6': 'Bilin noong Mayo 11, 2025',
-  'words_date_7': 'Bilin noong Mayo 10, 2025',
-  'words_date_8': 'Bilin noong Mayo 9, 2025',
-  'words_date_9': 'Bilin noong Mayo 8, 2025',
-  'words_date_10': 'Bilin noong Mayo 7, 2025',
   'words_date_11': 'Bilin noong Mayo 6, 2025',
-  'words_date_12': 'Bilin noong Mayo 5, 2025',
-  'words_date_13': 'Bilin noong Mayo 4, 2025',
-  'words_date_14': 'Bilin noong Mayo 3, 2025',
   'words_relation_bunso': 'Bunso',
   'words_relation_panganay': 'Panganay',
   'words_relation_ikalawa': 'Ikaduwang aki',
   'words_relation_kapatid_lalaki': 'Tugang na lalaki',
   'words_relation_kapatid_babae': 'Tugang na babae',
   'words_relation_apo_lalaki': 'Apō na lalaki',
-  'words_relation_apo_babae': 'Apō na babae',
   // Mga aki
   'words_quote_1':
       'Salamat sa pag-ataman, Nay. Sa kada "mamomotan ta ika" sarong lakad na dai nawawara.',
@@ -556,59 +381,24 @@ const Map<String, String> translationsBi = {
       'Ika an nagmundage para samo. Ngonyan, samo an mamibi para saimo.',
   'words_quote_6_name': 'Sonia Daiz',
   // Mga apō
-  'words_quote_7':
-      'Mas maiwot an kada tiripon huli ta ika an sinimulan kan liwanag kan pamilya samo, Lola.',
-  'words_quote_7_name': 'Hanna Lumbao',
-  'words_quote_8':
-      'Tinokdo mo ako na an pagigin totoo sa sadiri an pinakamarhayang isulot.',
-  'words_quote_8_name': 'Audrey Lumbao',
-  'words_quote_9':
-      'An catawa mo an tugtog kan samong pagkaniño. Padagos ming pinapatogtog, Lola.',
-  'words_quote_9_name': 'Rodel Lumbao Jr.',
-  'words_quote_10':
-      'An kahalumhiman mo nabubuhay sa paagi kan samong panamturan. Salamat, Lola.',
-  'words_quote_10_name': 'Rose-ann Lumbao',
   'words_quote_11':
       'An app na ini an nagpapadanay buhay an mga istorya mo. Alay ko ini saimo, Lola.',
   'words_quote_11_name': 'Arvel Salvador',
-  'words_quote_12':
-      'Tahimiko alagad tiyak, ipinaheling mo kun paano tapuson an mga bagay nin may pagkamoot.',
-  'words_quote_12_name': 'Aivan Salvador',
-  'words_quote_13':
-      'Kada fiesta, kada kaaldawan an kaogmahan mo an resite na sinusunod samo.',
-  'words_quote_13_name': 'Honey Salvador',
-  'words_quote_14':
-      'Pinangaranan mo kami sa samong mga pangaran asin ginawang kami namamatean na nahihiling. Dara ko ini pirme.',
-  'words_quote_14_name': 'Daniel Salvador',
   'candle_lit': 'Dakulang Salamat',
   'candle_thanks_subtitle':
       'Sa gabos na nakikidumamay asin nagmamahal ki Nanay Nita.',
-  'candle_thank_you': '🕊️ Salamat',
-  'candle_message_title': 'Ano an gusto mong sabihon ki Nanay?',
   'candle_message_hint': 'Mensahe mo ki Nanay…',
   'candle_message_private_note':
       'An saimong mensahe pribado asin dai mahihiling nin ibang tao',
-  'candle_message_send': 'Ipadara',
   'candle_message_thanks': 'Nakaabot ki Nanay an saimong mensahe 🕊️',
   'candle_message_required':
       'Pakimensahe para ki Nanay bago sindihan an kandila.',
   'candle_message_too_long': 'Palipotan an mensahe sa 500 letra sana.',
-  'candle_name_title': 'Ano an pangaran mo?',
-  'candle_name_hint': 'An saimong pangaran…',
   'candle_name_required':
       'Pakilaag an saimong pangaran tanganing makapagsindi.',
   'candle_name_invalid': 'Mga letra, espasyo, asin gitling sana (min 2 letra).',
-  'candle_lit_times': '{count} na an nagsindi nin kandila para ki Nanay Nita',
-  'candle_list_title': 'Mga nagbisita na sa app ni Nanay',
-  'candle_list_offline':
-      'Mag-online tanganing mahiling kun siisay an bumibisita ki Nanay.',
-  'candle_list_empty': 'Ika an enot na magsindi nin kandila.',
-  'candle_list_more': '+{count} pa',
-  'candle_list_retry': 'Uliton',
   'candle_save_failed':
       'Dai na-save an saimong kandila. Sulyapan an koneksyon asin uliton.',
-  'candle_condolences_button': 'Pakikiramay',
-  'condolences_keepsake': 'An alaala padagos na nagliliwanag',
   'group_celebrations': 'Mga Selebrasyon',
   'group_bahay': 'Harong',
   'group_family': 'Pamilya',
@@ -620,10 +410,8 @@ const Map<String, String> translationsBi = {
   'gallery_all': 'Gabos',
   'gallery_subtitle': 'Mga pagromdom na padagos na nabubuhay',
   'gallery_highlights': 'Tampok',
-  'gallery_highlights_title': 'Mga Tampok na Alaala',
-  'gallery_curated_memory': 'Piling pagromdom',
-  'gallery_play_all': 'I-play gabos',
-  'gallery_tap_to_play': 'Pindota para i-play',
+  'gallery_highlights_title': 'Mga Slideshow',
+  'gallery_tap_to_play': 'I-Play',
   'gallery_photos': 'mga ladawan',
   'gallery_all_photos_label': 'Gabos na Ladawan',
   'gallery_search_hint': 'Maghanap nin ladawan',
@@ -640,95 +428,7 @@ const Map<String, String> translationsBi = {
   'loc_bahay': _address,
   'loc_family_residence': _address,
   'loc_batangas_province': _address,
-  // ── Community Forum & Messages ───────────────────────────────────────
-  'forum_title': 'Mga Mensahe asin Istorya',
-  'forum_subtitle': 'Mga pagromdom hale sa gabos',
-  'forum_public_note': 'Pampubliko — gabos makakahiling',
-  'forum_share_button': 'Magwalat nin Mensahe o Istorya',
-  'forum_dialog_title': 'Magsurat nin Mensahe',
-  'forum_name_hint': 'An saimong pangaran…',
-  'forum_posting_as': 'Maga-post bilang {name}',
-  'forum_content_hint':
-      'Iheras an saimong mensahe, alaala, o tataramon nin pag-alo digdi…',
-  'forum_post_submit': 'I-post an Mensahe',
-  'forum_post_submitting': 'Ipinopost…',
-  'forum_filter_all': 'Gabos',
-  'forum_reply_action': 'Magsimbag',
-  'forum_replies_count': '{count} na simbag',
-  'forum_no_replies': 'Maging enot sa pagsimbag nin may pag-alo.',
-  'forum_write_reply_hint': 'Isurat an saimong simbag…',
-  'forum_replying_to': 'Replied to {name}',
-  'forum_send_reply': 'Ipadara an Simbag',
-  'forum_empty_state': 'Mayo pang istorya. Maging enot.',
-  'forum_load_error':
-      'Dai ma-load an mga mensahe. Hilingon an connection asin utruhon.',
-  'forum_retry': 'Utruhon',
-  'forum_refresh': 'I-refresh an mga mensahe',
-  'forum_just_now': 'Earlier',
-  'forum_hours_ago': '{count}h ago',
-  'forum_days_ago': '{count}d ago',
-  'forum_reply_sheet_title': 'Mga Simbag',
-  'forum_like': 'React',
-  'forum_likers_title': 'Mga Nag-like',
-  'forum_likers_empty':
-      'Mayo pang nag-like — pinduta an puso tanganing maging enot.',
-  'forum_require_content': 'Pakisurat an mensahe bago mag-post.',
-  'forum_require_name': 'Pakilaag an saimong pangaran.',
-  'forum_send_failed': 'Dai na-send. Nagdanay an text mo, utruhon.',
-  'forum_throttle_post': 'Halat muna — 1 minuto bago mag-post giraray.',
-  'forum_throttle_reply': 'Halat muna — 20 segundo bago magsimbag giraray.',
-  'forum_blocked_message': 'May dai angkop na tataramon. Pakibago an mensahe.',
-  'forum_show_more': 'Ipahiling pa ({remaining} pa)',
-  'forum_show_more_short': 'See more',
-  'forum_report': 'Report',
-  'forum_report_title': 'I-report an mensahe',
-  'forum_report_subtitle':
-      'Sabihan an pamilya kun nata may problema an mensaheng ini.',
-  'forum_report_reason_profanity': 'Mura o maraot na tataramon',
-  'forum_report_reason_inappropriate': 'Dai angkop',
-  'forum_report_reason_spam': 'Spam',
-  'forum_report_reason_other': 'Iba pa',
-  'forum_report_details_hint': 'Opsyonal na detalye…',
-  'forum_report_submit': 'Ipadara an report',
-  'forum_report_submitting': 'Ipinapadara…',
-  'forum_report_require_reason': 'Pakipili nin dahilan.',
-  'forum_report_thanks': 'Na-report na. Rerepasuhon ini kan pamilya.',
-  'forum_report_already': 'Na-report mo na ini.',
-  'forum_report_failed': 'Dai na-send an report. Utruhon.',
-  'forum_edit': 'Edit',
-  'forum_delete': 'Delete',
-  'forum_cancel': 'Kanselaron',
-  'forum_discard': 'I-discard',
-  'forum_save': 'I-save',
-  'forum_delete_post_confirm':
-      'Paraon an mensaheng ini? Dai na ini maibabalik.',
-  'forum_delete_reply_confirm':
-      'Paraon an simbag na ini? Dai na ini maibabalik.',
-  'forum_delete_failed': 'Dai napara. Hilingon an connection asin utruhon.',
-  // ── Abuloy / Donasyon (Pakikiramay) ──────────────────────────────────
-  'donate_title': 'Abuloy para sa Pamilya',
-  'donate_subtitle': 'An saindong tabang, dolot may pagkamoot ki Nanay Nita',
-  'donate_qr_label': 'I-scan gamit an GCash tanganing magpadara nin abuloy',
-  'donate_number_label': 'GCash number',
-  'donate_copy': 'Kopyahon',
-  'donate_copied':
-      'Nakopya na an number — i-paste sa GCash, dangan ilaag an amount',
-  'donate_open_gcash': 'Buksan an GCash',
-  'donate_note': 'Boluntaryo sana — diretso sa pamilya an kada tao.',
-  'donate_missing_qr': 'Mabot pa an QR — puwede muna sa numero sa ibaba.',
-  'donate_close': 'Isara',
-  'donate_web_title': 'Nasa browser ka',
-  'donate_web_body':
-      'Dai mabukasan an GCash hali sa link. Nakopya na an numero — buksan an GCash sa phone, dangan:',
-  'donate_web_step1': '1. Sa GCash, pinduton an Send Money / QR',
-  'donate_web_step2': '2. I-paste an numero o i-scan an QR',
-  'donate_web_step3': '3. Ilaag an amount, dangan Send',
-  'donate_download_gcash': 'I-download an GCash',
-  // ── Gabay: an bar sa itaas, abuloy, asin sa ibaba ────────────────────
   'guide_help_tooltip': 'Paano gamiton an app',
-  'guide_settings_title': 'Paano gamiton an app',
-  'guide_settings_desc':
-      'Hilingon giraray an halipot na gabay sa ano man na oras.',
   'guide_topbar_title': 'Bistohon an bar sa itaas',
   'guide_topbar_body':
       'Pindoton an button kan tataramon (TL / BC / EN) para magsalida nin '
@@ -737,10 +437,6 @@ const Map<String, String> translationsBi = {
   'guide_desktop_nav_body':
       'Pindoton an tab para lumipat sa Harong, Galeriya, Pamilya, Mga Tataramon, '
       'o Pakikiramay. An tabang, tataramon, asin Mga Setting yaon sa too.',
-  'guide_abuloy_title': 'Abuloy, yaon sa kamot',
-  'guide_abuloy_body':
-      'Pindoton an bulawan na button para mahiling an GCash details para '
-      'sa abuloy. Puwede ini i-drag sa arin man.',
   'guide_nav_title': 'Bistohon an bar sa ibaba',
   'guide_nav_body':
       'Pindoton an sarong tab para lumipat sa Harong, Galeriya, Pamilya, '
@@ -790,24 +486,10 @@ const Map<String, String> translationsBi = {
   'condolences_guide_private_body':
       'Puwede kang magpadara nin pribadong mensahe para ki Nanay na an '
       'pamilya Salvador sana an makakabasa.',
-  'condolences_guide_forum_title': 'Mga mensahe asin istorya',
-  'condolences_guide_forum_body':
-      'Ihiras an saimong istorya asin mga alaala. Mahihiling ini kan iba pang '
-      'naggagamit kaining app.',
-  'condolences_guide_react_title': 'Mag-reply asin mag-react',
-  'condolences_guide_react_body':
-      'Puwede kang mag-heart react asin tulos na mag-reply sa mga mensahe '
-      'kan iba.',
   'condolences_guide_done': 'Nasabutan ko',
-  'splash_tap_continue': 'Pinduton tang magpadagos',
   'guide_choice_title': 'Gusto mo daw na ibahan taka?',
   'guide_choice_body':
       'Itutukdo ko saimo an lambang parte. Puwede mo man buksan an giyang ini gamit an ? button sa itaas.',
   'guide_choice_yes': 'Iyo, itukdo mo',
   'guide_choice_no': 'Dai na, salamat',
-  'settings_replay_guides_title': 'I-replay an gabos na giya',
-  'settings_replay_guides_desc':
-      'Ipahiling giraray an mga giya sa lambang pahina.',
-  'settings_replay_guides_snack':
-      'Ipapahiling giraray an mga giya sa pagbisita sa lambang pahina.',
 };

@@ -299,7 +299,7 @@ class AppBrandBar extends StatelessWidget {
           );
 
     return CustomPaint(
-      painter: _CurvedTopBarPainter(
+      painter: CurvedTopBarPainter(
         cornerRadius: isDesktop ? 24.0 : 26.0,
         fillColor: backgroundColor ?? _barFill,
         outlineColor: _barOutline,
@@ -337,13 +337,13 @@ class AppBrandBar extends StatelessWidget {
   }
 }
 
-class _CurvedTopBarPainter extends CustomPainter {
+class CurvedTopBarPainter extends CustomPainter {
   final double cornerRadius;
   final Color fillColor;
   final Color outlineColor;
   final bool showBottomBorder;
 
-  const _CurvedTopBarPainter({
+  const CurvedTopBarPainter({
     required this.cornerRadius,
     required this.fillColor,
     required this.outlineColor,
@@ -382,23 +382,23 @@ class _CurvedTopBarPainter extends CustomPainter {
     if (showBottomBorder) {
       // Soft ambient downward drop shadow following the curved bottom edge.
       canvas.save();
-      canvas.translate(0, 4);
+      canvas.translate(0, 3);
       canvas.drawPath(
         fillPath,
         Paint()
-          ..color = AppColors.warmDark.withValues(alpha: 0.14)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+          ..color = AppColors.warmDark.withValues(alpha: 0.08)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
       );
       canvas.restore();
 
       // Gentle contact shadow right under the edge.
       canvas.save();
-      canvas.translate(0, 1.5);
+      canvas.translate(0, 1);
       canvas.drawPath(
         fillPath,
         Paint()
-          ..color = AppColors.warmDark.withValues(alpha: 0.04)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+          ..color = AppColors.warmDark.withValues(alpha: 0.025)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
       );
       canvas.restore();
     }
@@ -429,7 +429,7 @@ class _CurvedTopBarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CurvedTopBarPainter oldDelegate) =>
+  bool shouldRepaint(covariant CurvedTopBarPainter oldDelegate) =>
       oldDelegate.cornerRadius != cornerRadius ||
       oldDelegate.fillColor != fillColor ||
       oldDelegate.outlineColor != outlineColor ||

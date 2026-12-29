@@ -562,87 +562,53 @@ class _FeaturedQuoteCard extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(
-            left: 14,
-            top: 4,
-            child: IgnorePointer(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: isDesktop ? 36 : 24,
+          vertical: isDesktop ? 26 : 22,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              lang.t('words_featured_label').toUpperCase(),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.9,
+                color: AppColors.warmDark,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '\u201C${lang.t(quote.quoteKey)}\u201D',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'PlayfairDisplay',
+                fontFamilyFallback: const ['Times New Roman', 'serif'],
+                fontSize: isDesktop ? 18 : 16.5,
+                height: 1.45,
+                color: AppColors.warmDark,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
               child: Text(
-                '\u201C',
-                style: TextStyle(
-                  fontFamily: 'PlayfairDisplay',
-                  fontFamilyFallback: const ['Times New Roman', 'serif'],
-                  fontSize: 78,
-                  height: 1.0,
-                  color: const Color(0xFFE7DFD2).withValues(alpha: 0.55),
+                lang.t(quote.nameKey),
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.warmDark,
                 ),
               ),
             ),
-          ),
-          Positioned(
-            right: 14,
-            bottom: -18,
-            child: IgnorePointer(
-              child: Text(
-                '\u201D',
-                style: TextStyle(
-                  fontFamily: 'PlayfairDisplay',
-                  fontFamilyFallback: const ['Times New Roman', 'serif'],
-                  fontSize: 78,
-                  height: 1.0,
-                  color: const Color(0xFFE7DFD2).withValues(alpha: 0.55),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? 36 : 24,
-              vertical: isDesktop ? 26 : 22,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  lang.t('words_featured_label').toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.9,
-                    color: AppColors.warmDark,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  '\u201C${lang.t(quote.quoteKey)}\u201D',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'PlayfairDisplay',
-                    fontFamilyFallback: const ['Times New Roman', 'serif'],
-                    fontStyle: FontStyle.italic,
-                    fontSize: isDesktop ? 18 : 16.5,
-                    height: 1.45,
-                    color: AppColors.warmDark,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  lang.t(quote.nameKey),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.warmDark,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -665,99 +631,99 @@ class FamilyQuoteCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 3),
+              color: AppColors.warmDark.withValues(alpha: 0.08),
+              blurRadius: 20,
+              spreadRadius: -2,
+              offset: const Offset(0, 8),
+            ),
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.04),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _MemberAvatar(
-                photoPath: quote.photoPath,
-                name: lang.t(quote.nameKey),
-                size: 52,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '\u201C${lang.t(quote.quoteKey)}\u201D',
-                      style: const TextStyle(
-                        fontFamily: 'PlayfairDisplay',
-                        fontFamilyFallback: ['Times New Roman', 'serif'],
-                        fontSize: 16.5,
-                        height: 1.4,
-                        color: AppColors.warmDark,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          lang.t(quote.nameKey),
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.warmDark,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEAE3D7),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            lang.t(quote.relationKey),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _MemberAvatar(
+                  photoPath: quote.photoPath,
+                  name: lang.t(quote.nameKey),
+                  size: 52,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            lang.t(quote.nameKey),
                             style: const TextStyle(
                               fontFamily: 'Inter',
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.warmMid,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.warmDark,
                             ),
                           ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEBE4D8),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              lang.t(quote.relationKey),
+                              style: const TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.warmMid,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        lang.t(quote.dateKey),
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.warmMid,
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Flexible(
-                child: Text(
-                  lang.t(quote.dateKey),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 12,
-                    color: AppColors.warmDark,
+                      ),
+                    ],
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              '\u201C${lang.t(quote.quoteKey)}\u201D',
+              style: const TextStyle(
+                fontFamily: 'PlayfairDisplay',
+                fontFamilyFallback: ['Times New Roman', 'serif'],
+                fontSize: 16.5,
+                height: 1.45,
+                color: AppColors.warmDark,
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

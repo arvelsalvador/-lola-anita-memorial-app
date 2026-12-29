@@ -1,15 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nita/core/constants/supabase_config.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    // Keep tests offline: syncVisitor must not reach the real backend.
-    SupabaseConfig.isConfigured = false;
-    SupabaseConfig.isInitialized = false;
   });
 
   test('fresh device has no visitor', () async {
@@ -30,35 +26,16 @@ void main() {
     expect(await repo.hasVisitor(), isFalse);
   });
 
-  test('syncVisitor returns false offline, never throws', () async {
-    const repo = VisitorRepository();
-    expect(
-      await repo.syncVisitor(
-        name: 'Test Visitor',
-        address: 'Purok 3, Mercedes, Camarines Norte',
-      ),
-      isFalse,
-    );
-  });
-
-  test('saveVisitor still saves locally when remote is unavailable', () async {
+  test('saveVisitor saves locally and returns true', () async {
     const repo = VisitorRepository();
     expect(
       await repo.saveVisitor(
         name: 'Test Visitor',
         address: 'Purok 3, Mercedes, Camarines Norte',
       ),
-      isFalse,
+      isTrue,
     );
     expect(await repo.hasVisitor(), isTrue);
-  });
-
-  test('fetchVisitorCount/fetchVisitorNames return null offline, never throw',
-      () async {
-    const repo = VisitorRepository();
-    // Supabase is uninitialized in tests: null = offline, list hides.
-    expect(await repo.fetchVisitorCount(), isNull);
-    expect(await repo.fetchVisitorNames(), isNull);
   });
 
   test('validateAddress rejects empty and too-short input', () {

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/controllers/gallery_controller.dart';
 import 'package:nita/controllers/home_controller.dart';
@@ -10,7 +9,6 @@ import 'package:nita/controllers/words_controller.dart';
 import 'package:nita/controllers/condolences_controller.dart';
 import 'package:nita/controllers/guide_controller.dart';
 import 'package:nita/views/home/home_page.dart';
-import 'package:nita/widgets/framed_memorial_portrait.dart';
 
 void _noop(int _) {}
 
@@ -56,14 +54,6 @@ double _storyPixels(WidgetTester tester) {
 }
 
 void main() {
-  setUpAll(() {
-    // VisibilityDetector defers its callbacks on a periodic timer, which
-    // otherwise stays pending at teardown and fails the test with
-    // "A Timer is still pending even after the widget tree was disposed."
-    // (See the package README's "Widget tests" section.)
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  });
-
   testWidgets('hero hides on scroll and only returns at the top', (
     tester,
   ) async {
@@ -241,7 +231,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     // The new drag recognizer must not swallow the portrait's tap.
-    await tester.tap(find.byType(FramedMemorialPortrait).first);
+    await tester.tap(find.byType(LolaHeroHeader).first);
     await tester.pump();
 
     expect(openedTab, 1);

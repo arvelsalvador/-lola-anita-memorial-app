@@ -15,7 +15,7 @@ class AppColors {
   static const terracotta = Color(0xFFCB6A4B);
   static const gold = Color(0xFFC9A96E);
   static const goldLight = Color(0xFFF0E4C8);
-  static const cream = Color(0xFFF6EFE6);
+  static const cream = Color(0xFFFAF5EE);
   static const textDark = Color(0xFF3D2B1F);
   static const muted = Color(0xFF8C7267);
 

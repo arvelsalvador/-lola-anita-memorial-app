@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/views/home/home_page.dart';
@@ -13,12 +12,6 @@ import 'package:nita/views/splash/splash_page.dart';
 /// fresh devices to the gate while remembered devices stay inside.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  setUpAll(() {
-    // VisibilityDetector defers callbacks on a periodic timer, which
-    // otherwise stays pending at teardown and fails the test.
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});

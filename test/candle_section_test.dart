@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/controllers/condolences_controller.dart';
 import 'package:nita/views/condolences/candle_section.dart';
@@ -10,14 +9,6 @@ import 'package:nita/views/condolences/candle_section.dart';
 /// Pakikiramay only asks "Mensahe para kay Nanay" before lighting and
 /// shows thanks-only after lighting (no second message box).
 void main() {
-  setUpAll(() {
-    // VisibilityDetector defers its callbacks on a periodic timer, which
-    // otherwise stays pending at teardown and fails the test with
-    // "A Timer is still pending even after the widget tree was disposed."
-    // (See the package README's "Widget tests" section.)
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  });
-
   test('validateCandleName still accepts real names (splash gate use)', () {
     expect(validateCandleName(''), 'candle_name_required');
     expect(validateCandleName('   '), 'candle_name_required');

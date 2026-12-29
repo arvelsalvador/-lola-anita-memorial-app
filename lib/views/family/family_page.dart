@@ -44,17 +44,11 @@ import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/models/family_model.dart';
 import 'package:nita/views/guide/guide_page.dart';
 import 'package:nita/widgets/app_vector_icons.dart';
-import 'package:nita/widgets/gradient_avatar.dart';
 import 'package:nita/widgets/ornamental_card.dart';
-import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
-import 'package:nita/views/family/family_tree_canvas_page.dart';
 
-part 'family_spines.dart';
-part 'family_chrome.dart';
 part 'family_search_bar.dart';
 part 'family_cards.dart';
-part 'family_sections.dart';
 part 'family_member_viewer.dart';
 part 'family_tree_view.dart';
 

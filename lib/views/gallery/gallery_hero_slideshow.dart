@@ -106,11 +106,19 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
     super.dispose();
   }
 
+  String get _durationLabel {
+    final totalSeconds = widget.images.length * 5;
+    final mins = totalSeconds ~/ 60;
+    final secs = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$mins:$secs';
+  }
+
   Widget _heroCard(LanguageProvider lang) {
     if (widget.images.isEmpty) return const SizedBox.shrink();
     final item = widget.images[_heroIndex % widget.images.length];
     final isDesktop = Responsive.isDesktop(context);
     final hPad = isDesktop ? 32.0 : 18.0;
+    final durationText = _durationLabel;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -174,45 +182,58 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                     ),
                     child: Row(
                       children: [
-                        _heroPhotoStack(item),
-                        SizedBox(width: isDesktop ? 22 : 16),
+                        _heroPhotoStack(item, durationText: durationText),
+                        SizedBox(width: isDesktop ? 22 : 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              const Text(
+                                'VIDEO',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.0,
+                                  color: AppColors.botanicalGreen,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
                               Text(
                                 lang.t('gallery_highlights_title'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
-                                  fontSize: isDesktop ? 18 : 16.5,
+                                  fontSize: isDesktop ? 18.5 : 16.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.warmDark,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 5),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.play_arrow_outlined,
-                                    size: isDesktop ? 18 : 16,
-                                    color: AppColors.warmDark,
+                                    Icons.play_arrow_rounded,
+                                    size: isDesktop ? 17 : 15,
+                                    color: AppColors.warmMid,
                                   ),
-                                  SizedBox(width: isDesktop ? 6 : 5),
+                                  const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
-                                      lang.t('gallery_tap_to_play'),
+                                      '${lang.t('gallery_tap_to_play')}  \u00B7  $durationText',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontFamily: 'Inter',
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w400,
-                                        color: AppColors.warmDark,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.warmMid,
                                       ),
                                     ),
                                   ),
@@ -223,16 +244,23 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                         ),
                         SizedBox(width: isDesktop ? 14 : 10),
                         Container(
-                          width: isDesktop ? 44 : 42,
-                          height: isDesktop ? 44 : 42,
-                          decoration: const BoxDecoration(
-                            color: AppColors.sageDark,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: AppColors.sage.withValues(alpha: 0.16),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
-                            Icons.play_arrow_rounded,
-                            color: AppColors.paper,
-                            size: 24,
+                          child: Container(
+                            width: isDesktop ? 44 : 42,
+                            height: isDesktop ? 44 : 42,
+                            decoration: const BoxDecoration(
+                              color: AppColors.sageDark,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              color: AppColors.paper,
+                              size: 24,
+                            ),
                           ),
                         ),
                       ],
@@ -251,7 +279,10 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
   /// of one swapping thumbnail. The front card shows the current
   /// _heroIndex photo with a play badge; the two behind it peek out from
   /// the corner, rotated slightly, so the stack reads as "there's more."
-  Widget _heroPhotoStack(GalleryImageItem frontItem) {
+  Widget _heroPhotoStack(
+    GalleryImageItem frontItem, {
+    required String durationText,
+  }) {
     final scale = Responsive.isDesktop(context) ? 1.15 : 1.0;
     final count = widget.images.length;
     final backItem = count > 2 ? widget.images[(_heroIndex + 2) % count] : null;
@@ -284,15 +315,56 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
           Positioned(
             right: 0,
             top: 1,
-            child: AnimatedSwitcher(
-              duration: AppMotion.tab,
-              switchInCurve: AppMotion.easeOut,
-              switchOutCurve: AppMotion.easeOut,
-              child: _stackPhoto(
-                frontItem,
-                key: ValueKey(_heroIndex),
-                size: 94 * scale,
-              ),
+            child: Stack(
+              children: [
+                AnimatedSwitcher(
+                  duration: AppMotion.tab,
+                  switchInCurve: AppMotion.easeOut,
+                  switchOutCurve: AppMotion.easeOut,
+                  child: _stackPhoto(
+                    frontItem,
+                    key: ValueKey(_heroIndex),
+                    size: 94 * scale,
+                  ),
+                ),
+                Positioned(
+                  right: 6,
+                  bottom: 6,
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.charcoal.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.play_arrow_rounded,
+                            size: 11,
+                            color: AppColors.paper,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            durationText,
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              height: 1.1,
+                              color: AppColors.paper,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

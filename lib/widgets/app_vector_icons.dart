@@ -274,7 +274,6 @@ class _PointingHandPainter extends CustomPainter {
 /// Vector icon kinds for the interactive guide modal circles (zero font reliance).
 enum AppGuideGlyph {
   pages,
-  abuloy,
   search,
   filter,
   play,
@@ -283,8 +282,6 @@ enum AppGuideGlyph {
   zoom,
   quote,
   mail,
-  forum,
-  heart,
   help,
 }
 
@@ -331,25 +328,6 @@ class _GuideGlyphPainter extends CustomPainter {
           ..lineTo(10.4 * s, 10.4 * s)
           ..close();
         canvas.drawPath(needle, p);
-
-      case AppGuideGlyph.abuloy:
-        // Gift / heart gesture.
-        final heart = Path()
-          ..moveTo(12 * s, 19.5 * s)
-          ..cubicTo(5.5 * s, 14.8 * s, 3.5 * s, 11.2 * s, 3.5 * s, 8.4 * s)
-          ..arcToPoint(
-            Offset(12 * s, 7.6 * s),
-            radius: Radius.circular(4.4 * s),
-            clockwise: true,
-          )
-          ..arcToPoint(
-            Offset(20.5 * s, 8.4 * s),
-            radius: Radius.circular(4.4 * s),
-            clockwise: true,
-          )
-          ..cubicTo(20.5 * s, 11.2 * s, 18.5 * s, 14.8 * s, 12 * s, 19.5 * s)
-          ..close();
-        canvas.drawPath(heart, p);
 
       case AppGuideGlyph.search:
         canvas.drawCircle(Offset(10.5 * s, 10.5 * s), 6.2 * s, p);
@@ -427,37 +405,6 @@ class _GuideGlyphPainter extends CustomPainter {
           ..lineTo(12.0 * s, 13.0 * s)
           ..lineTo(19.8 * s, 7.0 * s);
         canvas.drawPath(flap, p);
-
-      case AppGuideGlyph.forum:
-        final bubble = Path()
-          ..addRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromLTWH(3.5 * s, 4.5 * s, 17.0 * s, 12.5 * s),
-              Radius.circular(3.0 * s),
-            ),
-          );
-        canvas.drawPath(bubble, p);
-        canvas.drawLine(Offset(8.0 * s, 17.0 * s), Offset(6.0 * s, 20.2 * s), p);
-        canvas.drawLine(Offset(7.5 * s, 9.5 * s), Offset(16.5 * s, 9.5 * s), p);
-        canvas.drawLine(Offset(7.5 * s, 13.0 * s), Offset(13.5 * s, 13.0 * s), p);
-
-      case AppGuideGlyph.heart:
-        final h = Path()
-          ..moveTo(12 * s, 19.2 * s)
-          ..cubicTo(5.8 * s, 14.8 * s, 4.0 * s, 11.4 * s, 4.0 * s, 8.8 * s)
-          ..arcToPoint(
-            Offset(12 * s, 8.0 * s),
-            radius: Radius.circular(4.2 * s),
-            clockwise: true,
-          )
-          ..arcToPoint(
-            Offset(20.0 * s, 8.8 * s),
-            radius: Radius.circular(4.2 * s),
-            clockwise: true,
-          )
-          ..cubicTo(20.0 * s, 11.4 * s, 18.2 * s, 14.8 * s, 12 * s, 19.2 * s)
-          ..close();
-        canvas.drawPath(h, p);
 
       case AppGuideGlyph.help:
         canvas.drawCircle(Offset(12 * s, 12 * s), 9.0 * s, p);

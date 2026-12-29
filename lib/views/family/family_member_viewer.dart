@@ -153,7 +153,6 @@ class _MemberDetailSheet extends StatelessWidget {
   const _MemberDetailSheet({required this.member});
 
   static const Color _cardFill = AppColors.paper;
-  static const Color _cardBorder = AppColors.cardOutline;
   static const Color _dividerColor = AppColors.border;
   static const Color _mutedInk = AppColors.muted;
   static const Color _accentSienna = AppColors.sienna;
@@ -162,10 +161,10 @@ class _MemberDetailSheet extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        fontFamily: 'PlayfairDisplay',
-        fontFamilyFallback: ['Times New Roman', 'serif'],
-        fontSize: 18,
+        fontFamily: 'Inter',
+        fontSize: 16.5,
         fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
         height: 1.2,
         color: AppColors.warmDark,
       ),
@@ -179,7 +178,19 @@ class _MemberDetailSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: _cardFill,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _cardBorder, width: 1.4),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.08),
+            blurRadius: 20,
+            spreadRadius: -2,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: child,
     );
@@ -348,10 +359,10 @@ class _MemberDetailSheet extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'PlayfairDisplay',
-              fontFamilyFallback: ['Times New Roman', 'serif'],
-              fontSize: 28,
+              fontFamily: 'Inter',
+              fontSize: 25,
               height: 1.15,
+              letterSpacing: -0.4,
               fontWeight: FontWeight.w700,
               color: AppColors.warmDark,
             ),
@@ -379,8 +390,20 @@ class _MemberDetailSheet extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
               color: _cardFill,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: _cardBorder, width: 0.9),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  spreadRadius: -2,
+                  offset: const Offset(0, 5),
+                ),
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1.5),
+                ),
+              ],
             ),
             child: Text(
               ageText,
@@ -450,27 +473,43 @@ class _MemberDetailSheet extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 20),
-          OutlinedButton(
-            onPressed: () => Navigator.of(context).pop(),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              backgroundColor: _cardFill.withValues(alpha: 0.45),
-              foregroundColor: _accentSienna,
-              side: BorderSide(
-                color: _accentSienna.withValues(alpha: 0.65),
-                width: 1.1,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  spreadRadius: -2,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            child: Text(
-              viewTreeLabel,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: _accentSienna,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                backgroundColor: _cardFill,
+                foregroundColor: _accentSienna,
+                elevation: 0,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                viewTreeLabel,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: _accentSienna,
+                ),
               ),
             ),
           ),
@@ -480,24 +519,39 @@ class _MemberDetailSheet extends StatelessWidget {
 
     final closeButton = Tooltip(
       message: lang.t('family_sheet_close'),
-      child: Material(
-        color: AppColors.paper,
-        shape: RoundedRectangleBorder(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: _cardBorder, width: 1.0),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.09),
+              blurRadius: 14,
+              spreadRadius: -1,
+              offset: const Offset(0, 5),
+            ),
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 1.5),
+            ),
+          ],
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: Material(
+          color: AppColors.paper,
           borderRadius: BorderRadius.circular(12),
-          mouseCursor: SystemMouseCursors.click,
-          onTap: () => Navigator.of(context).pop(),
-          child: const SizedBox(
-            width: 36,
-            height: 36,
-            child: Icon(
-              Icons.close_rounded,
-              size: 19,
-              color: AppColors.warmDark,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            mouseCursor: SystemMouseCursors.click,
+            onTap: () => Navigator.of(context).pop(),
+            child: const SizedBox(
+              width: 36,
+              height: 36,
+              child: Icon(
+                Icons.close_rounded,
+                size: 19,
+                color: AppColors.warmDark,
+              ),
             ),
           ),
         ),

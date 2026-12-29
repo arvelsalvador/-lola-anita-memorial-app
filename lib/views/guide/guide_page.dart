@@ -13,7 +13,6 @@ import 'package:nita/core/utils/guide_art_precache.dart';
 import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/data/visitors/visitor_repository.dart';
 import 'package:nita/views/guide/guide_content.dart';
-import 'package:nita/widgets/abuloy_touch.dart';
 import 'package:nita/widgets/app_bottom_nav.dart';
 import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/app_vector_icons.dart';
@@ -40,10 +39,9 @@ enum GuideTour {
 /// First-visit "spotlight" guide: the app is dimmed, one real part stays lit,
 /// and Nanay explains it in a speech bubble.
 ///
-/// Homepage tour (three stops):
+/// Homepage tour (two stops):
 ///   1. Top bar — language switch and Settings.
-///   2. Abuloy touch — the floating gift button.
-///   3. Bottom nav — the five tabs.
+///   2. Bottom nav — the five tabs.
 ///
 /// Gallery tour (three stops):
 ///   1. The search bar — type to narrow the photo grid.
@@ -110,16 +108,8 @@ class GuidePage extends StatefulWidget {
   /// Global rect of the Condolences private message area.
   final ValueListenable<Rect?>? condolencesPrivateMessageRect;
 
-  /// Global rect of the Condolences community forum header / share button.
-  final ValueListenable<Rect?>? condolencesForumHeaderRect;
-
-  /// Global rect of the Condolences reaction and reply action row.
-  final ValueListenable<Rect?>? condolencesActionsRect;
-
-  /// Callbacks when stops become visible so CondolencesPage can scroll to them.
+  /// Callback when the Condolences stop becomes visible so CondolencesPage can scroll to it.
   final VoidCallback? onCondolencesPrivateMessageShown;
-  final VoidCallback? onCondolencesForumHeaderShown;
-  final VoidCallback? onCondolencesActionsShown;
 
   const GuidePage({
     super.key,
@@ -135,11 +125,7 @@ class GuidePage extends StatefulWidget {
     this.familyZoomRect,
     this.wordsFilterPillsRect,
     this.condolencesPrivateMessageRect,
-    this.condolencesForumHeaderRect,
-    this.condolencesActionsRect,
     this.onCondolencesPrivateMessageShown,
-    this.onCondolencesForumHeaderShown,
-    this.onCondolencesActionsShown,
   });
 
   /// Which tour the shared top-bar `?` should replay while tab [tab] is
@@ -172,12 +158,6 @@ class GuidePage extends StatefulWidget {
   static const Key wordsPillsOutlineKey = Key('guide-words-pills-outline');
   static const Key condolencesPrivateMessageOutlineKey = Key(
     'guide-condolences-private-message-outline',
-  );
-  static const Key condolencesForumHeaderOutlineKey = Key(
-    'guide-condolences-forum-header-outline',
-  );
-  static const Key condolencesActionsOutlineKey = Key(
-    'guide-condolences-actions-outline',
   );
 
   @override
@@ -299,10 +279,6 @@ class _GuidePageState extends State<GuidePage> {
         widget.onFeaturedCardShown?.call();
       case GuideSpotlight.condolencesPrivateMessage:
         widget.onCondolencesPrivateMessageShown?.call();
-      case GuideSpotlight.condolencesCommunityForum:
-        widget.onCondolencesForumHeaderShown?.call();
-      case GuideSpotlight.condolencesReplyReact:
-        widget.onCondolencesActionsShown?.call();
       default:
         break;
     }
@@ -527,31 +503,14 @@ class _GuidePageState extends State<GuidePage> {
               builder: (context, rect, _) => cutout(rect),
             );
     } else if (widget.tour == GuideTour.condolences) {
-      final isPrivate =
-          step.spotlight == GuideSpotlight.condolencesPrivateMessage;
-      final isForum =
-          step.spotlight == GuideSpotlight.condolencesCommunityForum;
-      final outlineKey = isPrivate
-          ? GuidePage.condolencesPrivateMessageOutlineKey
-          : isForum
-          ? GuidePage.condolencesForumHeaderOutlineKey
-          : GuidePage.condolencesActionsOutlineKey;
-      final listenable = isPrivate
-          ? widget.condolencesPrivateMessageRect
-          : isForum
-          ? widget.condolencesForumHeaderRect
-          : widget.condolencesActionsRect;
+      final listenable = widget.condolencesPrivateMessageRect;
 
       Widget cutout(Rect? rect) => BlockSemantics(
         child: _CutoutStep(
           rect: rect,
-          outlineKey: outlineKey,
-          holeRadius: step.spotlight == GuideSpotlight.condolencesReplyReact
-              ? 8
-              : 16,
-          outlineRadius: step.spotlight == GuideSpotlight.condolencesReplyReact
-              ? 12
-              : 20,
+          outlineKey: GuidePage.condolencesPrivateMessageOutlineKey,
+          holeRadius: 16,
+          outlineRadius: 20,
           art: step.art,
           dialogueBuilder: buildDialogue,
           skipLabel: lang.t('guide_skip'),
@@ -590,15 +549,6 @@ class _GuidePageState extends State<GuidePage> {
               stepCount: steps.length,
               activeStep: _step,
             ),
-            GuideSpotlight.abuloy => _AbuloyStep(
-              art: step.art,
-              dialogueBuilder: buildDialogue,
-              skipLabel: lang.t('guide_skip'),
-              onSkip: _close,
-              stepLabel: stepLabel,
-              stepCount: steps.length,
-              activeStep: _step,
-            ),
             GuideSpotlight.bottomNav => _NavStep(
               art: step.art,
               dialogueBuilder: buildDialogue,
@@ -617,9 +567,7 @@ class _GuidePageState extends State<GuidePage> {
             GuideSpotlight.familyMember ||
             GuideSpotlight.familyZoom ||
             GuideSpotlight.wordsFilterPills ||
-            GuideSpotlight.condolencesPrivateMessage ||
-            GuideSpotlight.condolencesCommunityForum ||
-            GuideSpotlight.condolencesReplyReact => const SizedBox.shrink(),
+            GuideSpotlight.condolencesPrivateMessage => const SizedBox.shrink(),
           },
         ],
       );
@@ -685,9 +633,6 @@ class _LandscapeLayout extends StatelessWidget {
   final int stepCount;
   final int activeStep;
 
-  /// Space reserved on the right for the lit Abuloy coin.
-  final double rightInset;
-
   const _LandscapeLayout({
     required this.art,
     required this.dialogueBuilder,
@@ -696,7 +641,6 @@ class _LandscapeLayout extends StatelessWidget {
     required this.stepLabel,
     required this.stepCount,
     required this.activeStep,
-    this.rightInset = 0,
   });
 
   @override
@@ -705,7 +649,7 @@ class _LandscapeLayout extends StatelessWidget {
     final railWidth = (width * 0.28).clamp(120.0, 185.0);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 8, 20 + rightInset, 8),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -798,144 +742,6 @@ class _TopBarStep extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Abuloy stop: the floating coin stays lit at its real dock — next to
-/// Nanay's portrait — while Nanay's bubble sits beneath it with an arrow.
-class _AbuloyStep extends StatelessWidget {
-  final GuideArt art;
-  final _DialogueBuilder dialogueBuilder;
-  final String skipLabel;
-  final VoidCallback onSkip;
-  final String stepLabel;
-  final int stepCount;
-  final int activeStep;
-
-  const _AbuloyStep({
-    required this.art,
-    required this.dialogueBuilder,
-    required this.skipLabel,
-    required this.onSkip,
-    required this.stepLabel,
-    required this.stepCount,
-    required this.activeStep,
-  });
-
-  /// Gap between the coin's ring and the bouncing pointer. The pointer's
-  /// bounce lifts it 6px, so 8 keeps a 2px breathing space at the peak.
-  static const double _arrowGap = 8;
-
-  /// Breathing room between the pointer and the bubble card.
-  static const double _arrowToBubble = 8;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final padding = MediaQuery.paddingOf(context);
-    final short = size.height < 500;
-    // Same dock as the live touch: next to Nanay's portrait on the right.
-    // The ring is 8px larger than the 60px coin on every side, so shifting
-    // it up by 8px leaves the coin itself on the docked spot.
-    final ringTop = AbuloyTouch.dockTopFor(size) - 8;
-    final ringBottom = ringTop + _HighlightedAbuloy.ringSize;
-    // The pointer sits in the clear scrim between the coin and the bubble.
-    // Reserve its height plus a gap in the dialogue's top padding: without
-    // that, the bubble card (taller than the artwork on phones) started above
-    // the arrow and swallowed it — cream on cream, right over the back button.
-    final arrowTop = ringBottom + _arrowGap;
-    final dialogueTop = math.max(
-      0.0,
-      arrowTop + _TourBouncingArrow.size + _arrowToBubble - padding.top,
-    );
-
-    return Stack(
-      children: [
-        if (short)
-          Positioned.fill(
-            child: SafeArea(
-              child: _LandscapeLayout(
-                art: art,
-                dialogueBuilder: dialogueBuilder,
-                skipLabel: skipLabel,
-                onSkip: onSkip,
-                stepLabel: stepLabel,
-                stepCount: stepCount,
-                activeStep: activeStep,
-                // Leave the right edge to the lit coin.
-                rightInset: _HighlightedAbuloy.ringSize + 8,
-              ),
-            ),
-          )
-        else
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, dialogueTop, 20, 16),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: dialogueBuilder(),
-              ),
-            ),
-          ),
-        Positioned(
-          right: 20 - 8,
-          top: ringTop,
-          width: _HighlightedAbuloy.ringSize,
-          height: _HighlightedAbuloy.ringSize,
-          child: const _HighlightedAbuloy(),
-        ),
-        if (!short)
-          Positioned(
-            // Centred under the coin: the docked coin's centre is 50px from
-            // the screen's right edge (the 20px dock margin plus half the
-            // 60px touch), minus half the pointer's width.
-            right: 20 + AbuloyTouch.size / 2 - _TourBouncingArrow.size / 2,
-            top: arrowTop,
-            child: const _TourBouncingArrow(pointingUp: true),
-          ),
-      ],
-    );
-  }
-}
-
-/// The same coin the app floats on every tab. Inert: the bubble's Next button
-/// moves the tour on.
-class _HighlightedAbuloy extends StatelessWidget {
-  /// Ring diameter: the 60px [AbuloyTouchVisual] plus 8px breathing room.
-  static const double ringSize = AbuloyTouch.size + 16;
-
-  const _HighlightedAbuloy();
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Soft gold lift so the coin reads as the spotlight target.
-            Container(
-              width: ringSize,
-              height: ringSize,
-              decoration: const BoxDecoration(shape: BoxShape.circle),
-            ),
-            const AbuloyTouchVisual(),
-            // Same gold dashed outline as the Gallery spotlight.
-            const Positioned.fill(
-              child: CustomPaint(
-                painter: _DashedRoundedBorderPainter(
-                  color: AppColors.gold,
-                  radius: ringSize / 2,
-                  strokeWidth: 2,
-                  dash: 6,
-                  gap: 4,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -1424,56 +1230,6 @@ class _CutoutScrimPainter extends CustomPainter {
   }
 }
 
-/// Paints a rounded, dashed outline used to ring the control a guide step is
-/// pointing at. The same gold dashed language is used around the "Huling Araw"
-/// pill and the lit navigation.
-class _DashedRoundedBorderPainter extends CustomPainter {
-  final Color color;
-  final double radius;
-  final double strokeWidth;
-  final double dash;
-  final double gap;
-
-  const _DashedRoundedBorderPainter({
-    required this.color,
-    this.radius = 30,
-    this.strokeWidth = 2,
-    this.dash = 7,
-    this.gap = 5,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(1, 1, size.width - 2, size.height - 2);
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
-
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final end = math.min(distance + dash, metric.length);
-        canvas.drawPath(metric.extractPath(distance, end), paint);
-        distance = end + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedRoundedBorderPainter oldDelegate) {
-    return oldDelegate.color != color ||
-        oldDelegate.radius != radius ||
-        oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.dash != dash ||
-        oldDelegate.gap != gap;
-  }
-}
-
 /// The real brand bar, fully lit — untouched design, wrapped in a sleek
 /// luminous solid gold rounded outline.
 class _LitTopBar extends StatelessWidget {
@@ -1525,29 +1281,6 @@ class _LitTopBar extends StatelessWidget {
   }
 }
 
-/// Static pointer arrow that draws attention to the currently highlighted
-/// target.
-class _TourBouncingArrow extends StatelessWidget {
-  /// Icon size. Shared with the Abuloy stop so the gap reserved above the
-  /// bubble always matches the pointer that fills it.
-  static const double size = 28;
-
-  final bool pointingUp;
-
-  const _TourBouncingArrow({this.pointingUp = true});
-
-  @override
-  Widget build(BuildContext context) {
-    const cream = AppColors.cream;
-
-    return Icon(
-      pointingUp ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-      size: _TourBouncingArrow.size,
-      color: cream,
-    );
-  }
-}
-
 // -- Nanay + speech bubble ------------------------------------------------
 /// Builds the bubble for a step, optionally capped to the height available in
 /// a short viewport. The landscape rail supplies the artwork separately.
@@ -1586,10 +1319,6 @@ List<_TopBarGuideItem> _guideItemsForSpotlight(
     GuideSpotlight.bottomNav => (
       AppGuideGlyph.pages,
       lang.isEnglish ? 'Pages' : (lang.isBicol ? 'Mga Pahina' : 'Mga Pahina'),
-    ),
-    GuideSpotlight.abuloy => (
-      AppGuideGlyph.abuloy,
-      lang.isEnglish ? 'Abuloy' : 'Abuloy',
     ),
     GuideSpotlight.gallerySearchBar => (
       AppGuideGlyph.search,
@@ -1630,14 +1359,6 @@ List<_TopBarGuideItem> _guideItemsForSpotlight(
     GuideSpotlight.condolencesPrivateMessage => (
       AppGuideGlyph.mail,
       lang.isEnglish ? 'Private Note' : 'Pribadong Mensahe',
-    ),
-    GuideSpotlight.condolencesCommunityForum => (
-      AppGuideGlyph.forum,
-      lang.isEnglish ? 'Condolence Wall' : 'Pakikiramay',
-    ),
-    GuideSpotlight.condolencesReplyReact => (
-      AppGuideGlyph.heart,
-      lang.isEnglish ? 'React & Reply' : 'Mag-react at Sumagot',
     ),
     GuideSpotlight.topBar => (AppGuideGlyph.help, 'Gabay'),
   };

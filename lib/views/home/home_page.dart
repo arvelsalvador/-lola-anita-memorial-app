@@ -30,7 +30,6 @@ import 'package:nita/widgets/balanced_justify_text.dart';
 
 import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/ornament_divider.dart';
-import 'package:nita/widgets/ornamental_card.dart';
 import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 import 'package:nita/widgets/section_label.dart';
@@ -526,19 +525,11 @@ class _TopBar extends StatefulWidget {
   /// because the Gallery's tour is opened by the grid that measures it.
   final VoidCallback onOpenGuide;
 
-  /// Optional translucent fill used by the Pakikiramay tab so the fixed
-  /// gradient shows through. Null keeps the default cream bar.
-  final Color? backgroundColor;
-
-  final bool showBottomBorder;
-
   const _TopBar({
     required this.selectedTab,
     required this.onOpenFamily,
     required this.onOpenTab,
     required this.onOpenGuide,
-    this.backgroundColor,
-    this.showBottomBorder = true,
   });
 
   @override
@@ -601,8 +592,6 @@ class _TopBarState extends State<_TopBar> {
         : (homeLabel == 'Harong' ? 'Magduman sa Harong' : 'Pumunta sa Tahanan');
 
     return AppBrandBar(
-      backgroundColor: widget.backgroundColor,
-      showBottomBorder: widget.showBottomBorder,
       greeting: greeting,
       helpTooltip: lang.t('guide_help_tooltip'),
       settingsTooltip: lang.t('settings_title'),

@@ -8,8 +8,7 @@ enum GuideArt { wave, pointUp, touchPhone, heart, thumbsUp }
 
 extension GuideArtAsset on GuideArt {
   /// Bundled asset path. The files are transparent PNGs, cropped to the
-  /// figure and optimised to ~720px tall (originals kept in
-  /// `assets/images/vector/source/`, which is not registered in pubspec).
+  /// figure and optimised to ~720px tall.
   String get asset => switch (this) {
     GuideArt.wave => 'assets/images/vector/wave.png',
     GuideArt.pointUp => 'assets/images/vector/point_up.png',
@@ -22,7 +21,6 @@ extension GuideArtAsset on GuideArt {
 /// Which part of the real app the step lights up.
 enum GuideSpotlight {
   topBar,
-  abuloy,
   bottomNav,
   gallerySearchBar,
   galleryFilterPills,
@@ -32,8 +30,6 @@ enum GuideSpotlight {
   familyZoom,
   wordsFilterPills,
   condolencesPrivateMessage,
-  condolencesCommunityForum,
-  condolencesReplyReact,
 }
 
 /// One stop in the first-visit tour.
@@ -55,14 +51,6 @@ class GuideStep {
     required this.spotlight,
   });
 }
-
-/// The Abuloy stop: the floating coin above the bottom nav.
-const GuideStep abuloyGuideStep = GuideStep(
-  art: GuideArt.touchPhone,
-  titleKey: 'guide_abuloy_title',
-  bodyKey: 'guide_abuloy_body',
-  spotlight: GuideSpotlight.abuloy,
-);
 
 /// The bottom-nav stop, pointing at the Nanay artwork.
 const GuideStep navGuideStep = GuideStep(
@@ -177,22 +165,6 @@ const GuideStep condolencesPrivateMessageStep = GuideStep(
   titleKey: 'condolences_guide_private_title',
   bodyKey: 'condolences_guide_private_body',
   spotlight: GuideSpotlight.condolencesPrivateMessage,
-);
-
-/// The Pakikiramay community-forum stop.
-const GuideStep condolencesCommunityForumStep = GuideStep(
-  art: GuideArt.touchPhone,
-  titleKey: 'condolences_guide_forum_title',
-  bodyKey: 'condolences_guide_forum_body',
-  spotlight: GuideSpotlight.condolencesCommunityForum,
-);
-
-/// The Pakikiramay reply & react stop.
-const GuideStep condolencesReplyReactStep = GuideStep(
-  art: GuideArt.thumbsUp,
-  titleKey: 'condolences_guide_react_title',
-  bodyKey: 'condolences_guide_react_body',
-  spotlight: GuideSpotlight.condolencesReplyReact,
 );
 
 /// The Pakikiramay tour: private message stop.

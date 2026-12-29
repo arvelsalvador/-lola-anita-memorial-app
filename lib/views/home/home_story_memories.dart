@@ -33,7 +33,7 @@ class StoryPage extends StatelessWidget {
         index: 0,
         child: SectionLabel(lang.t('section_her_words')),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: 12),
       RevealOnAppear(
         id: 'quote-card',
         index: 1,
@@ -138,7 +138,7 @@ class StoryPage extends StatelessWidget {
                         index: 0,
                         child: SectionLabel(lang.t('section_her_words')),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 12),
                       RevealOnAppear(
                         id: 'quote-card',
                         index: 1,
@@ -325,7 +325,7 @@ class AboutCard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Text(
           text,
-          textAlign: TextAlign.left,
+          textAlign: TextAlign.justify,
           style: AppTextStyles.homeContent.copyWith(
             color: AppColors.warmDark,
             height: 1.65,
@@ -1020,111 +1020,61 @@ class QuoteCard extends StatelessWidget {
   final String quote, attribution;
   const QuoteCard({super.key, required this.quote, required this.attribution});
 
-  static const Color _badgeGreen = Color(0xFF47583C);
-  static const double _badgeSize = 40.0;
-
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.topCenter,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: _badgeSize / 2),
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.08),
-                  blurRadius: 20,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 18),
-            child: Column(
-              children: [
-                Text(
-                  quote,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    height: 1.45,
-                    color: AppColors.warmDark,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const OrnamentDivider(
-                  lineLength: 24,
-                  lineAlpha: 0.35,
-                  gap: 8,
-                  center: OrnamentCenter.dot,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  attribution,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.warmDark,
-                  ),
-                ),
-              ],
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.08),
+            blurRadius: 20,
+            spreadRadius: -2,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+      child: Column(
+        children: [
+          Text(
+            quote,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              height: 1.45,
+              color: AppColors.warmDark,
             ),
           ),
-        ),
-        Positioned(
-          top: 0,
-          child: Container(
-            width: _badgeSize,
-            height: _badgeSize,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.paper,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.04),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text(
-                '\u201C',
-                style: TextStyle(
-                  fontFamily: 'PlayfairDisplay',
-                  fontFamilyFallback: ['Times New Roman', 'serif'],
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                  color: _badgeGreen,
-                  height: 0.85,
-                ),
-              ),
+          const SizedBox(height: 6),
+          Text(
+            attribution,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: AppColors.warmDark,
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          const OrnamentDivider(
+            lineLength: 24,
+            lineAlpha: 0.35,
+            gap: 8,
+            center: OrnamentCenter.dot,
+          ),
+        ],
+      ),
     );
   }
 }

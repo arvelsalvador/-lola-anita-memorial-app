@@ -6,6 +6,7 @@ import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/core/utils/navigation.dart';
+import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/app_vector_icons.dart';
 import 'package:nita/widgets/install_app_dialog.dart';
 import 'package:nita/widgets/pressable_scale.dart';
@@ -127,9 +128,11 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
               child: Column(
@@ -297,6 +300,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
             const SizedBox(height: 6),
           ],
+          ),
         ),
       );
     }
@@ -316,7 +320,10 @@ class _SettingsPageState extends State<SettingsPage> {
 
     return Scaffold(
       backgroundColor: AppColors.cream,
-      appBar: _SettingsAppBar(title: lang.t('settings_title')),
+      appBar: _SettingsAppBar(
+        title: lang.t('settings_title'),
+        height: AppBrandBar.barHeightFor(context),
+      ),
       body: isDesktop
           ? Center(
               child: ConstrainedBox(
@@ -441,104 +448,111 @@ class _SettingsPageState extends State<SettingsPage> {
 }
 
 /// Warm parchment top bar shared by Settings and its detail pages, matching
-/// the rest of the app's `AppBrandBar` and viewer chrome.
+/// the homepage `AppBrandBar` (curved bottom corners, hairline outline, and
+/// soft downward shadow).
 class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  const _SettingsAppBar({required this.title});
+  final double height;
+  const _SettingsAppBar({required this.title, this.height = 72});
 
   @override
-  Size get preferredSize => const Size.fromHeight(62);
+  Size get preferredSize => Size.fromHeight(height);
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.cardOutline.withValues(alpha: 0.50),
-            width: 1.0,
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.14),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 4,
-            offset: const Offset(0, 1.5),
-          ),
-        ],
+    final isDesktop = Responsive.isDesktop(context);
+    final btnSize = isDesktop ? 44.0 : 42.0;
+
+    return CustomPaint(
+      painter: CurvedTopBarPainter(
+        cornerRadius: isDesktop ? 24.0 : 26.0,
+        fillColor: AppColors.paper,
+        outlineColor: AppColors.cardOutline,
+        showBottomBorder: true,
       ),
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: 62,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                PressableScale(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.warmDark.withValues(alpha: 0.09),
-                          blurRadius: 14,
-                          spreadRadius: -1,
-                          offset: const Offset(0, 5),
-                        ),
-                        BoxShadow(
-                          color: AppColors.warmDark.withValues(alpha: 0.05),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1.5),
-                        ),
-                      ],
-                    ),
-                    child: Material(
-                      color: AppColors.paper,
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        mouseCursor: SystemMouseCursors.click,
-                        onTap: () => Navigator.of(context).maybePop(),
-                        child: const SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: Center(
-                            child: Icon(
-                              Icons.arrow_back_rounded,
-                              size: 20,
-                              color: AppColors.iconBrown,
+      child: RepaintBoundary(
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: height,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isDesktop
+                      ? Responsive.contentMaxWidth(context)
+                      : double.infinity,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? 32 : 16,
+                  ),
+                  child: Row(
+                    children: [
+                      PressableScale(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.warmDark.withValues(
+                                  alpha: 0.09,
+                                ),
+                                blurRadius: 14,
+                                spreadRadius: -1,
+                                offset: const Offset(0, 5),
+                              ),
+                              BoxShadow(
+                                color: AppColors.warmDark.withValues(
+                                  alpha: 0.05,
+                                ),
+                                blurRadius: 4,
+                                offset: const Offset(0, 1.5),
+                              ),
+                            ],
+                          ),
+                          child: Material(
+                            color: AppColors.paper,
+                            shape: const CircleBorder(),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              mouseCursor: SystemMouseCursors.click,
+                              onTap: () => Navigator.of(context).maybePop(),
+                              child: SizedBox(
+                                width: btnSize,
+                                height: btnSize,
+                                child: Center(
+                                  child: Icon(
+                                    Icons.arrow_back_rounded,
+                                    size: isDesktop ? 22 : 20,
+                                    color: AppColors.iconBrown,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: isDesktop ? 21 : 19,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            color: AppColors.warmDark,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: btnSize),
+                    ],
                   ),
                 ),
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'PlayfairDisplay',
-                      fontFamilyFallback: ['Times New Roman', 'serif'],
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.warmDark,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 40),
-              ],
+              ),
             ),
           ),
         ),
@@ -640,7 +654,10 @@ class _DetailScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.cream,
-      appBar: _SettingsAppBar(title: title),
+      appBar: _SettingsAppBar(
+        title: title,
+        height: AppBrandBar.barHeightFor(context),
+      ),
       body: SingleChildScrollView(
         child: Center(
           child: ConstrainedBox(

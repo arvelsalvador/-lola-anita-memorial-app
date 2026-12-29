@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:nita/core/localization/language_provider.dart';
 import 'package:nita/views/home/home_page.dart';
@@ -13,12 +12,6 @@ import 'package:nita/views/home/home_page.dart';
 /// viewport height minus [_heroReservedExtent], so both fit.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  setUpAll(() {
-    // VisibilityDetector defers callbacks on a periodic timer, which
-    // otherwise stays pending at teardown and fails the test.
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  });
 
   testWidgets('home fits a 640x360 landscape viewport without overflow', (
     tester,
