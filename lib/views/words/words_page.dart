@@ -188,11 +188,13 @@ class _WordsPageState extends State<WordsPage> {
     final rect = topLeft & box.size;
     final screen = Offset.zero & MediaQuery.sizeOf(context);
     if (rect.top < 0 || rect.bottom > screen.height) return null;
+    // Trim the vertical shadow headroom (top: 2, bottom: 12) inside
+    // _FilterChips so the spotlight outline hugs the 36px chips evenly.
     return Rect.fromLTRB(
       rect.left - 10,
-      rect.top - 5,
+      rect.top + 2 - 5,
       rect.right + 10,
-      rect.bottom + 5,
+      rect.bottom - 12 + 5,
     );
   }
 
@@ -418,6 +420,8 @@ class _FilterChips extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      padding: const EdgeInsets.only(top: 2, bottom: 12),
       child: Row(
         children: [
           chip(
@@ -468,9 +472,9 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     const activeFill = AppColors.botanicalGreen;
     const activeText = AppColors.linen;
-    const unselectedBg = Color(0xFFE7DFD2);
+    const unselectedBg = AppColors.paper;
     const unselectedText = AppColors.warmDark;
-    final pillRadius = BorderRadius.circular(999);
+    final pillRadius = BorderRadius.circular(12);
 
     return HoverBuilder(
       enabled: onTap != null,
@@ -494,8 +498,25 @@ class _FilterChip extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selected
                     ? activeFill
-                    : (hovered ? const Color(0xFFDDD4C4) : unselectedBg),
+                    : (hovered ? AppColors.fieldFill : unselectedBg),
                 borderRadius: pillRadius,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.warmDark.withValues(
+                      alpha: hovered ? 0.12 : 0.08,
+                    ),
+                    blurRadius: hovered ? 20 : 14,
+                    spreadRadius: -2,
+                    offset: Offset(0, hovered ? 8 : 6),
+                  ),
+                  BoxShadow(
+                    color: AppColors.warmDark.withValues(
+                      alpha: hovered ? 0.06 : 0.04,
+                    ),
+                    blurRadius: hovered ? 8 : 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Text(
                 label,

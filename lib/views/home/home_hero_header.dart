@@ -153,13 +153,11 @@ class LolaHeroHeader extends StatelessWidget {
                                       vertical: 7,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.sage.withValues(
-                                        alpha: 0.08,
-                                      ),
-                                      borderRadius: BorderRadius.circular(999),
+                                      color: AppColors.paper,
+                                      borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: AppColors.sage,
-                                        width: 1.3,
+                                        color: AppColors.cardOutline,
+                                        width: 1.4,
                                       ),
                                     ),
                                     child: Row(

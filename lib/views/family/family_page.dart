@@ -333,7 +333,9 @@ class _FamilyPageState extends State<FamilyPage> {
     final bottomRight = box.localToGlobal(box.size.bottomRight(Offset.zero));
     final viewport = Rect.fromPoints(topLeft, bottomRight);
     final screen = Offset.zero & MediaQuery.sizeOf(context);
-    final bottomInset = Responsive.isDesktop(context) ? 16.0 : 96.0;
+    final bottomInset = Responsive.isDesktop(context)
+        ? 16.0
+        : 96.0 + MediaQuery.paddingOf(context).bottom;
     final top = (viewport.top + 6).clamp(8.0, screen.height - 120.0);
     final bottom = (viewport.bottom - bottomInset).clamp(
       top + 120.0,

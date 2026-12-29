@@ -39,12 +39,17 @@ class _AboutUsContent extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.paper,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.cardOutline, width: 1.4),
             boxShadow: [
               BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.06),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+                color: AppColors.warmDark.withValues(alpha: 0.08),
+                blurRadius: 20,
+                spreadRadius: -2,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -129,12 +134,21 @@ class _AboutUsContent extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.cream,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: AppColors.cardOutline,
-                    width: 1.2,
-                  ),
+                  color: AppColors.paper,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.08),
+                      blurRadius: 12,
+                      spreadRadius: -2,
+                      offset: const Offset(0, 5),
+                    ),
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.04),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1.5),
+                    ),
+                  ],
                 ),
                 child: Text(
                   lang.t('settings_about_app_version'),
@@ -189,12 +203,17 @@ class _AboutUsContent extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.paper,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.cardOutline, width: 1.4),
             boxShadow: [
               BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.06),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+                color: AppColors.warmDark.withValues(alpha: 0.08),
+                blurRadius: 20,
+                spreadRadius: -2,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -239,12 +258,24 @@ class _AboutUsContent extends StatelessWidget {
         const SizedBox(height: 16),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.sage.withValues(alpha: 0.09),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppColors.sage.withValues(alpha: 0.28),
-              width: 1.0,
+            color: Color.alphaBlend(
+              AppColors.sage.withValues(alpha: 0.09),
+              AppColors.paper,
             ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.08),
+                blurRadius: 20,
+                spreadRadius: -2,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           padding: const EdgeInsets.all(18),
           child: Row(
@@ -253,12 +284,15 @@ class _AboutUsContent extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppColors.parchment,
+                  color: AppColors.paper,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.sage.withValues(alpha: 0.3),
-                    width: 1.0,
-                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.08),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
                 child: const Icon(
                   Icons.favorite_rounded,

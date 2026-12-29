@@ -172,29 +172,42 @@ class AppBrandBar extends StatelessWidget {
           PressableScale(
             child: Tooltip(
               message: helpTooltip ?? '',
-              child: Material(
-                elevation: 0,
-                surfaceTintColor: Colors.transparent,
-                color: _buttonFill,
-                shape: const CircleBorder(
-                  side: BorderSide(
-                    color: _barOutline,
-                    width: 1.4,
-                  ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.09),
+                      blurRadius: 14,
+                      spreadRadius: -1,
+                      offset: const Offset(0, 5),
+                    ),
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1.5),
+                    ),
+                  ],
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  mouseCursor: SystemMouseCursors.click,
-                  onTap: onHelpTap,
-                  child: SizedBox(
-                    width: btnSize,
-                    height: btnSize,
-                    child: Center(
-                      child: Icon(
-                        Icons.help_outline_rounded,
-                        size: isDesktop ? 23 : 20,
-                        color: _iconColor,
+                child: Material(
+                  elevation: 0,
+                  surfaceTintColor: Colors.transparent,
+                  color: _buttonFill,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    mouseCursor: SystemMouseCursors.click,
+                    onTap: onHelpTap,
+                    child: SizedBox(
+                      width: btnSize,
+                      height: btnSize,
+                      child: Center(
+                        child: Icon(
+                          Icons.help_outline_rounded,
+                          size: isDesktop ? 23 : 20,
+                          color: _iconColor,
+                        ),
                       ),
                     ),
                   ),
@@ -210,28 +223,41 @@ class AppBrandBar extends StatelessWidget {
           PressableScale(
             child: Tooltip(
               message: settingsTooltip ?? '',
-              child: Material(
-                elevation: 0,
-                surfaceTintColor: Colors.transparent,
-                color: _buttonFill,
-                shape: const CircleBorder(
-                  side: BorderSide(
-                    color: _barOutline,
-                    width: 1.4,
-                  ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.09),
+                      blurRadius: 14,
+                      spreadRadius: -1,
+                      offset: const Offset(0, 5),
+                    ),
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1.5),
+                    ),
+                  ],
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  mouseCursor: SystemMouseCursors.click,
-                  onTap: onSettingsTap,
-                  child: SizedBox(
-                    width: btnSize,
-                    height: btnSize,
-                    child: Center(
-                      child: TopBarMenuIcon(
-                        size: isDesktop ? 22 : 19,
-                        color: _iconColor,
+                child: Material(
+                  elevation: 0,
+                  surfaceTintColor: Colors.transparent,
+                  color: _buttonFill,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    mouseCursor: SystemMouseCursors.click,
+                    onTap: onSettingsTap,
+                    child: SizedBox(
+                      width: btnSize,
+                      height: btnSize,
+                      child: Center(
+                        child: TopBarMenuIcon(
+                          size: isDesktop ? 22 : 19,
+                          color: _iconColor,
+                        ),
                       ),
                     ),
                   ),
@@ -272,14 +298,14 @@ class AppBrandBar extends StatelessWidget {
             ],
           );
 
-    return RepaintBoundary(
-      child: CustomPaint(
-        painter: _CurvedTopBarPainter(
-          cornerRadius: isDesktop ? 24.0 : 26.0,
-          fillColor: backgroundColor ?? _barFill,
-          outlineColor: _barOutline,
-          showBottomBorder: showBottomBorder,
-        ),
+    return CustomPaint(
+      painter: _CurvedTopBarPainter(
+        cornerRadius: isDesktop ? 24.0 : 26.0,
+        fillColor: backgroundColor ?? _barFill,
+        outlineColor: _barOutline,
+        showBottomBorder: showBottomBorder,
+      ),
+      child: RepaintBoundary(
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -324,58 +350,60 @@ class _CurvedTopBarPainter extends CustomPainter {
     required this.showBottomBorder,
   });
 
-  Path _buildBottomContour(Size size) {
+  static const double _strokeWidth = 1.0;
+
+  Path _buildBottomContour(Size size, {double inset = 0.0}) {
     final w = size.width;
     final h = size.height;
     final r = cornerRadius.clamp(0.0, h * 0.45);
+    final innerR = (r - inset).clamp(0.0, h * 0.45);
 
     return Path()
-      ..moveTo(0, 0)
-      ..lineTo(0, h - r)
+      ..moveTo(inset, 0)
+      ..lineTo(inset, h - r)
       ..arcToPoint(
-        Offset(r, h),
-        radius: Radius.circular(r),
+        Offset(r, h - inset),
+        radius: Radius.circular(innerR),
         clockwise: false,
       )
-      ..lineTo(w - r, h)
+      ..lineTo(w - r, h - inset)
       ..arcToPoint(
-        Offset(w, h - r),
-        radius: Radius.circular(r),
+        Offset(w - inset, h - r),
+        radius: Radius.circular(innerR),
         clockwise: false,
       )
-      ..lineTo(w, 0);
+      ..lineTo(w - inset, 0);
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final contour = _buildBottomContour(size);
-    final fillPath = Path.from(contour)..close();
+    final fillPath = Path.from(_buildBottomContour(size))..close();
 
     if (showBottomBorder) {
-      // Soft ambient downward drop shadow mirroring AppBottomNav.
+      // Soft ambient downward drop shadow following the curved bottom edge.
       canvas.save();
       canvas.translate(0, 4);
       canvas.drawPath(
         fillPath,
         Paint()
-          ..color = AppColors.warmDark.withValues(alpha: 0.13)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+          ..color = AppColors.warmDark.withValues(alpha: 0.14)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
       );
       canvas.restore();
 
-      // Tighter contact shadow along the bottom curve.
+      // Gentle contact shadow right under the edge.
       canvas.save();
       canvas.translate(0, 1.5);
       canvas.drawPath(
         fillPath,
         Paint()
-          ..color = AppColors.warmDark.withValues(alpha: 0.07)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          ..color = AppColors.warmDark.withValues(alpha: 0.04)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
       );
       canvas.restore();
     }
 
-    // Warm parchment fill.
+    // Warm paper fill.
     canvas.drawPath(
       fillPath,
       Paint()
@@ -385,13 +413,14 @@ class _CurvedTopBarPainter extends CustomPainter {
     );
 
     if (showBottomBorder) {
-      // Noticeable crisp outline matching the bottom nav bar.
+      // Delicate hairline outline inset inside the rounded contour.
+      final strokeContour = _buildBottomContour(size, inset: _strokeWidth / 2);
       canvas.drawPath(
-        contour,
+        strokeContour,
         Paint()
-          ..color = outlineColor
+          ..color = outlineColor.withValues(alpha: 0.50)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
+          ..strokeWidth = _strokeWidth
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..isAntiAlias = true,

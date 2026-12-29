@@ -80,8 +80,21 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             key: _searchBarKey,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFFE7DFD2),
-              borderRadius: BorderRadius.circular(999),
+              color: AppColors.paper,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  spreadRadius: -2,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: TextField(
               controller: _searchController,
@@ -142,13 +155,13 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     final isDesktop = Responsive.isDesktop(context);
     final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 4),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           SizedBox(
             key: _filterPillsKey,
-            height: 36,
+            height: 50,
             width: double.infinity,
             child: ShaderMask(
               shaderCallback: (bounds) {
@@ -172,6 +185,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
               child: ListView(
                 controller: _pillsScrollController,
                 scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(top: 2, bottom: 12),
                 children: [
                   _filterPill(
                     label: lang.t('gallery_all'),
@@ -236,11 +250,11 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     const activeText = AppColors.linen;
     final unselectedBg = isRemembrances
         ? AppColors.sage.withValues(alpha: 0.18)
-        : const Color(0xFFE7DFD2);
+        : AppColors.paper;
     final unselectedTextColor = isRemembrances
         ? AppColors.sageDark
         : AppColors.warmDark;
-    final pillRadius = BorderRadius.circular(999);
+    final pillRadius = BorderRadius.circular(12);
 
     return HoverBuilder(
       builder: (context, hovered) => PressableScale(
@@ -261,9 +275,26 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                     : (hovered
                           ? (isRemembrances
                                 ? AppColors.sage.withValues(alpha: 0.26)
-                                : const Color(0xFFDDD4C4))
+                                : AppColors.fieldFill)
                           : unselectedBg),
                 borderRadius: pillRadius,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.warmDark.withValues(
+                      alpha: hovered ? 0.12 : 0.08,
+                    ),
+                    blurRadius: hovered ? 20 : 14,
+                    spreadRadius: -2,
+                    offset: Offset(0, hovered ? 8 : 6),
+                  ),
+                  BoxShadow(
+                    color: AppColors.warmDark.withValues(
+                      alpha: hovered ? 0.06 : 0.04,
+                    ),
+                    blurRadius: hovered ? 8 : 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               alignment: Alignment.center,
               child: Row(
@@ -494,6 +525,19 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     );
   }
 
+  /// Trims the vertical shadow headroom (top: 2, bottom: 12) inside the
+  /// filter-pill ListView so the spotlight outline hugs the 36px chips.
+  Rect? _filterPillsSpotlightRect() {
+    final raw = _controlRect(_filterPillsKey);
+    if (raw == null) return null;
+    return Rect.fromLTRB(
+      raw.left - 8,
+      raw.top + 2 - 4,
+      raw.right + 8,
+      raw.bottom - 12 + 4,
+    );
+  }
+
   void _pushGalleryGuide(Rect searchBarRect) {
     if (!mounted) return;
     // Measure now: on phones and desktop the card is already on screen with
@@ -509,7 +553,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
               searchBarRect: searchBarRect,
               // Null if the row is below the fold; the second stop then falls
               // back to a full-screen scrim instead of a misplaced hole.
-              filterPillsRect: _paddedControlRect(_filterPillsKey, h: 8, v: 4),
+              filterPillsRect: _filterPillsSpotlightRect(),
               onFilterPillsShown: _revealFilterPills,
               hulingArawRect: _hulingArawRect,
               onFeaturedCardShown: _revealFeaturedCard,

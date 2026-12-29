@@ -377,9 +377,6 @@ class _HomeShellState extends State<HomeShell> {
       onOpenFamily: () => widget.onTabChanged(2),
       onOpenTab: widget.onTabChanged,
       onOpenGuide: _openGuideForActiveTab,
-      backgroundColor: overlayTopBar
-          ? AppColors.cream.withValues(alpha: 0.90)
-          : null,
     );
 
     final shell = CallbackShortcuts(
@@ -405,7 +402,12 @@ class _HomeShellState extends State<HomeShell> {
             children: [
               Column(
                 children: [
-                  if (!overlayTopBar) topBar,
+                  if (!overlayTopBar)
+                    SizedBox(
+                      height:
+                          MediaQuery.paddingOf(context).top +
+                          AppBrandBar.barHeightFor(context),
+                    ),
                   Expanded(
                     child: Stack(
                       children: [
@@ -453,35 +455,6 @@ class _HomeShellState extends State<HomeShell> {
                           ),
                         ),
 
-                        // Subtle top-bar drop shadow cast over scrolling content.
-                        if (!overlayTopBar)
-                          Positioned(
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            height: 10,
-                            child: IgnorePointer(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      AppColors.warmDark.withValues(
-                                        alpha: 0.08,
-                                      ),
-                                      AppColors.warmDark.withValues(
-                                        alpha: 0.02,
-                                      ),
-                                      Colors.transparent,
-                                    ],
-                                    stops: const [0.0, 0.45, 1.0],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
                         // Docked bottom navigation on mobile & tablet;
                         // desktop moves these tabs into AppBrandBar above.
                         if (!isDesktop)
@@ -499,13 +472,12 @@ class _HomeShellState extends State<HomeShell> {
                   ),
                 ],
               ),
-              if (overlayTopBar)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: topBar,
-                ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: topBar,
+              ),
             ],
           ),
         ),

@@ -112,12 +112,17 @@ class _SettingsPageState extends State<SettingsPage> {
         decoration: BoxDecoration(
           color: AppColors.paper,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.cardOutline, width: 1.4),
           boxShadow: [
             BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: AppColors.warmDark.withValues(alpha: 0.08),
+              blurRadius: 20,
+              spreadRadius: -2,
+              offset: const Offset(0, 8),
+            ),
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.04),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -449,14 +454,22 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.paper,
-        border: const Border(
-          bottom: BorderSide(color: AppColors.cardOutline, width: 1.5),
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.cardOutline.withValues(alpha: 0.50),
+            width: 1.0,
+          ),
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.10),
+            color: AppColors.warmDark.withValues(alpha: 0.14),
             blurRadius: 12,
-            offset: const Offset(0, 3),
+            offset: const Offset(0, 4),
+          ),
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 1.5),
           ),
         ],
       ),
@@ -469,27 +482,40 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: Row(
               children: [
                 PressableScale(
-                  child: Material(
-                    color: AppColors.paper,
-                    shape: const CircleBorder(
-                      side: BorderSide(
-                        color: AppColors.cardOutline,
-                        width: 1.4,
-                      ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.warmDark.withValues(alpha: 0.09),
+                          blurRadius: 14,
+                          spreadRadius: -1,
+                          offset: const Offset(0, 5),
+                        ),
+                        BoxShadow(
+                          color: AppColors.warmDark.withValues(alpha: 0.05),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1.5),
+                        ),
+                      ],
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      mouseCursor: SystemMouseCursors.click,
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: const SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: Center(
-                          child: Icon(
-                            Icons.arrow_back_rounded,
-                            size: 20,
-                            color: AppColors.iconBrown,
+                    child: Material(
+                      color: AppColors.paper,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        mouseCursor: SystemMouseCursors.click,
+                        onTap: () => Navigator.of(context).maybePop(),
+                        child: const SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Center(
+                            child: Icon(
+                              Icons.arrow_back_rounded,
+                              size: 20,
+                              color: AppColors.iconBrown,
+                            ),
                           ),
                         ),
                       ),
@@ -540,13 +566,18 @@ class _SearchBar extends StatelessWidget {
       height: 48,
       decoration: BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardOutline, width: 1.4),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: AppColors.warmDark.withValues(alpha: 0.08),
+            blurRadius: 20,
+            spreadRadius: -2,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),

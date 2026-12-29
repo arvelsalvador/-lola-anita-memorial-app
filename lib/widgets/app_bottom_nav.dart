@@ -29,6 +29,9 @@ class AppBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
+  static const double barTop = 20.0;
+  static const double cornerRadius = AppRadii.bar;
+
   static const Color _barFill = AppColors.paper;
   static const Color _barOutline = AppColors.cardOutline;
   static const Color _activeGreen = AppColors.botanicalGreen;
@@ -63,8 +66,6 @@ class AppBottomNav extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    const double barTop = 14.0;
-    const double cornerRadius = AppRadii.bar;
     const double barBodyHeight = 66.0;
 
     return MediaQuery.withClampedTextScaling(
@@ -199,56 +200,58 @@ class _RoundedBottomBarPainter extends CustomPainter {
     required this.outlineColor,
   });
 
-  Path _buildTopContour(Size size) {
+  static const double _strokeWidth = 1.0;
+
+  Path _buildTopContour(Size size, {double inset = 0.0}) {
     final w = size.width;
     final h = size.height;
     final r = cornerRadius.clamp(0.0, w * 0.18);
+    final innerR = (r - inset).clamp(0.0, w * 0.18);
 
     return Path()
-      ..moveTo(0, h)
-      ..lineTo(0, barTop + r)
+      ..moveTo(inset, h)
+      ..lineTo(inset, barTop + r)
       ..arcToPoint(
-        Offset(r, barTop),
-        radius: Radius.circular(r),
+        Offset(r, barTop + inset),
+        radius: Radius.circular(innerR),
         clockwise: true,
       )
-      ..lineTo(w - r, barTop)
+      ..lineTo(w - r, barTop + inset)
       ..arcToPoint(
-        Offset(w, barTop + r),
-        radius: Radius.circular(r),
+        Offset(w - inset, barTop + r),
+        radius: Radius.circular(innerR),
         clockwise: true,
       )
-      ..lineTo(w, h);
+      ..lineTo(w - inset, h);
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final contour = _buildTopContour(size);
-    final fillPath = Path.from(contour)..close();
+    final fillPath = Path.from(_buildTopContour(size))..close();
 
-    // Soft ambient upward drop shadow.
+    // Soft ambient upward drop shadow mirroring AppBrandBar.
     canvas.save();
     canvas.translate(0, -4);
     canvas.drawPath(
       fillPath,
       Paint()
         ..color = AppColors.warmDark.withValues(alpha: 0.14)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
     );
     canvas.restore();
 
-    // Tighter contact shadow along the top edge for clear elevation.
+    // Gentle contact shadow right above the edge.
     canvas.save();
     canvas.translate(0, -1.5);
     canvas.drawPath(
       fillPath,
       Paint()
-        ..color = AppColors.warmDark.withValues(alpha: 0.08)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+        ..color = AppColors.warmDark.withValues(alpha: 0.04)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
     );
     canvas.restore();
 
-    // Warm parchment fill.
+    // Warm paper fill.
     canvas.drawPath(
       fillPath,
       Paint()
@@ -257,13 +260,14 @@ class _RoundedBottomBarPainter extends CustomPainter {
         ..isAntiAlias = true,
     );
 
-    // Noticeable crisp outline following the rounded top corners.
+    // Delicate hairline outline inset inside the rounded contour.
+    final strokeContour = _buildTopContour(size, inset: _strokeWidth / 2);
     canvas.drawPath(
-      contour,
+      strokeContour,
       Paint()
-        ..color = outlineColor.withValues(alpha: 0.85)
+        ..color = outlineColor.withValues(alpha: 0.50)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
+        ..strokeWidth = _strokeWidth
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..isAntiAlias = true,

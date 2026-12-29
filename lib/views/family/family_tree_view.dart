@@ -612,6 +612,8 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
           )
         : SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            padding: const EdgeInsets.only(top: 2, bottom: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1205,43 +1207,56 @@ class _LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = Responsive.isDesktop(context);
-    final pillRadius = BorderRadius.circular(999);
-    return Material(
-      color: Colors.transparent,
-      borderRadius: pillRadius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    final pillRadius = BorderRadius.circular(12);
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      curve: AppMotion.easeOut,
+      decoration: BoxDecoration(
+        color: active ? AppColors.botanicalGreen : AppColors.paper,
         borderRadius: pillRadius,
-        mouseCursor: SystemMouseCursors.click,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppMotion.fast,
-          curve: AppMotion.easeOut,
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 14 : 12,
-            vertical: isDesktop ? 7 : 6,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.08),
+            blurRadius: 14,
+            spreadRadius: -2,
+            offset: const Offset(0, 6),
           ),
-          decoration: BoxDecoration(
-            color: active
-                ? AppColors.botanicalGreen
-                : const Color(0xFFE7DFD2),
-            borderRadius: pillRadius,
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              leading,
-              SizedBox(width: isDesktop ? 7 : 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: isDesktop ? 13.5 : 12.5,
-                  fontWeight: active ? FontWeight.w500 : FontWeight.w400,
-                  color: active ? AppColors.linen : AppColors.warmDark,
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: pillRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: pillRadius,
+          mouseCursor: SystemMouseCursors.click,
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 14 : 12,
+              vertical: isDesktop ? 7 : 6,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                leading,
+                SizedBox(width: isDesktop ? 7 : 5),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: isDesktop ? 13.5 : 12.5,
+                    fontWeight: active ? FontWeight.w500 : FontWeight.w400,
+                    color: active ? AppColors.linen : AppColors.warmDark,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1265,7 +1280,7 @@ class _VerticalZoomPill extends StatelessWidget {
       width: 42,
       decoration: BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.10),

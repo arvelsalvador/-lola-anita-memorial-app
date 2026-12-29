@@ -343,9 +343,25 @@ class _CandleSectionState extends State<CandleSection> {
             constraints: const BoxConstraints(maxWidth: 280),
             child: PressableScale(
               enabled: !controller.loading && isMessageValid,
-              child: SizedBox(
+              child: Container(
                 width: double.infinity,
                 height: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.08),
+                      blurRadius: 20,
+                      spreadRadius: -2,
+                      offset: const Offset(0, 8),
+                    ),
+                    BoxShadow(
+                      color: AppColors.warmDark.withValues(alpha: 0.04),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
                 child: ElevatedButton(
                 onPressed: (controller.loading || !isMessageValid)
                     ? null
@@ -359,9 +375,11 @@ class _CandleSectionState extends State<CandleSection> {
                   disabledForegroundColor: AppColors.linen.withValues(
                     alpha: 0.85,
                   ),
-                  shape: const StadiumBorder(),
-                  elevation: 3,
-                  shadowColor: AppColors.warmDark.withValues(alpha: 0.22),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0,
+                  shadowColor: Colors.transparent,
                   textStyle: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 15.5,
@@ -544,8 +562,21 @@ class _PreLightMessageField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFE7DFD2),
+        color: AppColors.paper,
         borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.08),
+            blurRadius: 20,
+            spreadRadius: -2,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

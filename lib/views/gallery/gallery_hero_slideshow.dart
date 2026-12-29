@@ -154,19 +154,21 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                     decoration: BoxDecoration(
                       color: AppColors.paper,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: hovered
-                            ? AppColors.botanicalGreen
-                            : AppColors.cardOutline,
-                        width: hovered ? 1.6 : 1.4,
-                      ),
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.warmDark.withValues(
-                            alpha: hovered ? 0.11 : 0.07,
+                            alpha: hovered ? 0.12 : 0.08,
                           ),
-                          blurRadius: hovered ? 18 : 14,
-                          offset: const Offset(0, 4),
+                          blurRadius: hovered ? 26 : 20,
+                          spreadRadius: -2,
+                          offset: Offset(0, hovered ? 10 : 8),
+                        ),
+                        BoxShadow(
+                          color: AppColors.warmDark.withValues(
+                            alpha: hovered ? 0.06 : 0.04,
+                          ),
+                          blurRadius: hovered ? 8 : 6,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),

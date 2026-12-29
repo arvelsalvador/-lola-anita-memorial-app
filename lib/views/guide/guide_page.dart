@@ -430,8 +430,8 @@ class _GuidePageState extends State<GuidePage> {
         child: _CutoutStep(
           rect: rect,
           outlineKey: outlineKey,
-          holeRadius: isSearch ? 16 : (isPills ? 16 : 20),
-          outlineRadius: isSearch ? 20 : (isPills ? 18 : 22),
+          holeRadius: isSearch ? 14 : (isPills ? 14 : 22),
+          outlineRadius: isSearch ? 17 : (isPills ? 17 : 26),
           art: step.art,
           dialogueBuilder: buildDialogue,
           skipLabel: lang.t('guide_skip'),
@@ -482,8 +482,9 @@ class _GuidePageState extends State<GuidePage> {
         child: _CutoutStep(
           rect: rect,
           outlineKey: outlineKey,
-          holeRadius: isPan ? 20 : (isZoom ? 16 : 18),
-          outlineRadius: isPan ? 22 : (isZoom ? 18 : 20),
+          holeRadius: isPan ? 20 : (isZoom ? 14 : 18),
+          outlineRadius: isPan ? 22 : (isZoom ? 17 : 20),
+          overlayDialogueAtBottom: isPan,
           showPanHandHint: isPan,
           art: step.art,
           dialogueBuilder: buildDialogue,
@@ -506,8 +507,8 @@ class _GuidePageState extends State<GuidePage> {
         child: _CutoutStep(
           rect: rect,
           outlineKey: GuidePage.wordsPillsOutlineKey,
-          holeRadius: 16,
-          outlineRadius: 18,
+          holeRadius: 14,
+          outlineRadius: 17,
           art: step.art,
           dialogueBuilder: buildDialogue,
           skipLabel: lang.t('guide_skip'),
@@ -982,10 +983,10 @@ class _NavStep extends StatelessWidget {
                 : LayoutBuilder(
                     builder: (context, constraints) {
                       return SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            minHeight: math.max(0, constraints.maxHeight - 32),
+                            minHeight: math.max(0, constraints.maxHeight - 24),
                           ),
                           child: Align(
                             alignment: Alignment.bottomCenter,
@@ -1100,7 +1101,7 @@ class _CutoutStep extends StatelessWidget {
           )
         : EdgeInsets.fromLTRB(
             20,
-            math.min(size.height - 40, rect.bottom + 16),
+            math.min(size.height - 40, rect.bottom + 10),
             20,
             8,
           );
@@ -1157,7 +1158,7 @@ class _CutoutStep extends StatelessWidget {
                         child: Container(
                           key: extraHighlightKey,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(15),
                             border: Border.all(
                               color: AppColors.paleGold,
                               width: 2.2,
@@ -1822,7 +1823,7 @@ class _Dialogue extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 600),
         child: Row(
           crossAxisAlignment: showTopConnector
-              ? CrossAxisAlignment.end
+              ? CrossAxisAlignment.start
               : CrossAxisAlignment.end,
           children: [
             ExcludeSemantics(
@@ -2234,7 +2235,7 @@ class _HighlightedNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Frames our docked AppBottomNav with a luminous pale-gold outline
-    // aligned to its exact 14px top shadow headroom and 26px top corners.
+    // aligned to its exact top shadow headroom and rounded top corners.
     return IgnorePointer(
       child: ExcludeSemantics(
         child: ClipRect(
@@ -2242,14 +2243,14 @@ class _HighlightedNav extends StatelessWidget {
             children: [
               AppBottomNav(selectedIndex: 0, onTap: (_) {}),
               Positioned(
-                top: 14.0,
+                top: AppBottomNav.barTop,
                 left: 0,
                 right: 0,
                 bottom: -2.2,
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(26),
+                      top: Radius.circular(AppBottomNav.cornerRadius),
                     ),
                     border: Border.all(
                       color: AppColors.paleGold,

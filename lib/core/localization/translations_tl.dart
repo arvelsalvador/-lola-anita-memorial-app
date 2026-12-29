@@ -170,7 +170,7 @@ const Map<String, String> translationsTl = {
   'candle_virtual': 'Virtual na kandila na nakasindi sa kanyang alaala',
   'no_images':
       'Walang mga larawan sa galeri.\nSubukan ang buong pag-restart pagkatapos magdagdag ng mga larawan.',
-  'story_quote': 'Marunong at Diyos',
+  'story_quote': 'Marunong ang Dyos',
   'story_quote_attribution': 'Nanay Nita, palaging sinasabi',
   'story_about':
       'Si Lola Anita Daiz Lumbao ay namuhay ng 85 taon na may biyaya, halakhak, at matibay na pananampalataya. '

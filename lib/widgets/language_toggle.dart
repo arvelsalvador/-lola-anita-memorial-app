@@ -15,7 +15,6 @@ class LanguageToggle extends StatelessWidget {
 
   static const Color _iconColor = AppColors.iconBrown;
   static const Color _buttonFill = AppColors.paper;
-  static const Color _buttonOutline = AppColors.cardOutline;
 
   @override
   Widget build(BuildContext context) {
@@ -30,35 +29,48 @@ class LanguageToggle extends StatelessWidget {
         label: '${lang.t('settings_language')} ($code)',
         child: Tooltip(
           message: '${lang.t('settings_language')} ($code)',
-          child: Material(
-            elevation: 0,
-            surfaceTintColor: Colors.transparent,
-            color: _buttonFill,
-            shape: const CircleBorder(
-              side: BorderSide(
-                color: _buttonOutline,
-                width: 1.4,
-              ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.09),
+                  blurRadius: 14,
+                  spreadRadius: -1,
+                  offset: const Offset(0, 5),
+                ),
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1.5),
+                ),
+              ],
             ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              mouseCursor: SystemMouseCursors.click,
-              onTap: () {
-                Responsive.showAdaptiveModal<void>(
-                  context: context,
-                  desktopMaxWidth: 380,
-                  backgroundColor: AppColors.paper,
-                  builder: (context) => const _LanguageSheet(),
-                );
-              },
-              child: SizedBox(
-                width: btnSize,
-                height: btnSize,
-                child: Center(
-                  child: TopBarGlobeIcon(
-                    size: isDesktop ? 22 : 19,
-                    color: _iconColor,
+            child: Material(
+              elevation: 0,
+              surfaceTintColor: Colors.transparent,
+              color: _buttonFill,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                mouseCursor: SystemMouseCursors.click,
+                onTap: () {
+                  Responsive.showAdaptiveModal<void>(
+                    context: context,
+                    desktopMaxWidth: 380,
+                    backgroundColor: AppColors.paper,
+                    builder: (context) => const _LanguageSheet(),
+                  );
+                },
+                child: SizedBox(
+                  width: btnSize,
+                  height: btnSize,
+                  child: Center(
+                    child: TopBarGlobeIcon(
+                      size: isDesktop ? 22 : 19,
+                      color: _iconColor,
+                    ),
                   ),
                 ),
               ),
@@ -130,7 +142,7 @@ class _LanguageSheet extends StatelessWidget {
                 Navigator.pop(context);
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             _LangOption(
               flag: 'BC',
               label: 'Bicol',
@@ -140,7 +152,7 @@ class _LanguageSheet extends StatelessWidget {
                 Navigator.pop(context);
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             _LangOption(
               flag: 'UK',
               label: 'English',
@@ -188,18 +200,26 @@ class _LangOption extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected
                   ? AppColors.sage.withValues(alpha: 0.12)
-                  : (hovered
-                        ? AppColors.goldLight.withValues(alpha: 0.25)
-                        : AppColors.cream),
+                  : (hovered ? AppColors.fieldFill : AppColors.paper),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected
-                    ? AppColors.sage
-                    : (hovered
-                          ? AppColors.gold.withValues(alpha: 0.6)
-                          : AppColors.stoneBorder.withValues(alpha: 0.7)),
-                width: 1,
-              ),
+              border: selected
+                  ? Border.all(color: AppColors.sage, width: 1)
+                  : null,
+              boxShadow: selected
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: AppColors.warmDark.withValues(alpha: 0.09),
+                        blurRadius: 14,
+                        spreadRadius: -1,
+                        offset: const Offset(0, 5),
+                      ),
+                      BoxShadow(
+                        color: AppColors.warmDark.withValues(alpha: 0.05),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1.5),
+                      ),
+                    ],
             ),
             child: Row(
               children: [

@@ -43,12 +43,17 @@ class _AboutDeveloperContent extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.paper,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.cardOutline, width: 1.4),
             boxShadow: [
               BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
+                color: AppColors.warmDark.withValues(alpha: 0.08),
+                blurRadius: 20,
+                spreadRadius: -2,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: AppColors.warmDark.withValues(alpha: 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -309,9 +314,21 @@ class _TechChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.cream,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.cardOutline, width: 1.2),
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.08),
+            blurRadius: 12,
+            spreadRadius: -2,
+            offset: const Offset(0, 5),
+          ),
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 1.5),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -341,17 +358,35 @@ class _FamilyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       width: double.infinity,
       height: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.08),
+            blurRadius: 20,
+            spreadRadius: -2,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: AppColors.warmDark.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.sage,
           foregroundColor: AppColors.linen,
-          elevation: 2,
-          shadowColor: AppColors.warmDark.withValues(alpha: 0.2),
-          shape: const StadiumBorder(),
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
         child: Row(

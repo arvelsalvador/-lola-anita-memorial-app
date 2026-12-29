@@ -356,10 +356,8 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.sage.withValues(
-                                      alpha: 0.09,
-                                    ),
-                                    borderRadius: BorderRadius.circular(999),
+                                    color: AppColors.paper,
+                                    borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
                                       color: AppColors.sage.withValues(
                                         alpha: 0.36,

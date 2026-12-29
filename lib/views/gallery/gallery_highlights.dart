@@ -456,7 +456,7 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                               color: AppColors.parchment.withValues(
                                 alpha: 0.94,
                               ),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: AppColors.cardOutline,
                                 width: 1.4,

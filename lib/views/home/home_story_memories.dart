@@ -304,12 +304,24 @@ class AboutCard extends StatelessWidget {
     return _Pressable(
       borderRadius: BorderRadius.circular(20),
       onTap: onTap,
-      child: OrnamentalCard(
-        radius: 20,
-        borderColor: const Color(0xFFC5BFA9),
-        borderAlpha: 1.0,
-        borderWidth: 1.4,
-        shadowOpacity: 0.04,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.paper,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.08),
+              blurRadius: 20,
+              spreadRadius: -2,
+              offset: const Offset(0, 8),
+            ),
+            BoxShadow(
+              color: AppColors.warmDark.withValues(alpha: 0.04),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
         padding: const EdgeInsets.all(20),
         child: Text(
           text,
@@ -747,15 +759,17 @@ class MemoryCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.paper,
               borderRadius: BorderRadius.circular(_radius),
-              border: Border.all(
-                color: const Color(0xFFC5BFA9),
-                width: 1.4,
-              ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.06),
-                  blurRadius: 16,
-                  offset: const Offset(0, 5),
+                  color: AppColors.warmDark.withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  spreadRadius: -2,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
@@ -1006,7 +1020,6 @@ class QuoteCard extends StatelessWidget {
   final String quote, attribution;
   const QuoteCard({super.key, required this.quote, required this.attribution});
 
-  static const Color _outlineColor = Color(0xFFC5BFA9);
   static const Color _badgeGreen = Color(0xFF47583C);
   static const double _badgeSize = 40.0;
 
@@ -1023,12 +1036,17 @@ class QuoteCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.paper,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _outlineColor, width: 1.4),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.05),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
+                  color: AppColors.warmDark.withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  spreadRadius: -2,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
@@ -1076,7 +1094,18 @@ class QuoteCard extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.paper,
-              border: Border.all(color: _outlineColor, width: 1.4),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
             alignment: Alignment.center,
             child: const Padding(

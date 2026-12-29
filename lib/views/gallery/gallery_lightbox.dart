@@ -280,25 +280,25 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
         ? AppColors.rose
         : AppColors.warmDark;
 
+    final buttonRadius = BorderRadius.circular(12);
     return Expanded(
       child: PressableScale(
         child: Material(
           color: Colors.transparent,
-          shape: const StadiumBorder(),
+          borderRadius: buttonRadius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            customBorder: const StadiumBorder(),
+            borderRadius: buttonRadius,
             mouseCursor: SystemMouseCursors.click,
             onTap: onTap,
             child: AnimatedContainer(
               duration: AppMotion.fast,
               curve: AppMotion.easeOut,
               height: 40,
-              decoration: ShapeDecoration(
+              decoration: BoxDecoration(
                 color: bgColor,
-                shape: StadiumBorder(
-                  side: BorderSide(color: borderColor, width: 1.0),
-                ),
+                borderRadius: buttonRadius,
+                border: Border.all(color: borderColor, width: 1.0),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -855,7 +855,7 @@ class _ViewerChrome extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.parchment.withValues(alpha: 0.94),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: AppColors.border,
                       width: 1.0,
