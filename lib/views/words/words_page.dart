@@ -269,7 +269,7 @@ class _WordsPageState extends State<WordsPage> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 // ── Filter chips ───────────────────────────────────────
                 RevealOnAppear(
                   id: 'words-filter-pills',
@@ -425,7 +425,7 @@ class _FilterChips extends StatelessWidget {
             selected: active == null,
             onTap: active == null ? null : () => onSelected(null),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           chip(
             label: lang.t('words_filter_children'),
             selected: active == QuoteGroup.children,
@@ -433,7 +433,7 @@ class _FilterChips extends StatelessWidget {
               active == QuoteGroup.children ? null : QuoteGroup.children,
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           chip(
             label: lang.t('words_filter_grandchildren'),
             selected: active == QuoteGroup.grandchildren,
@@ -443,7 +443,7 @@ class _FilterChips extends StatelessWidget {
                   : QuoteGroup.grandchildren,
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           chip(
             label: lang.t('words_filter_siblings'),
             selected: active == QuoteGroup.siblings,
@@ -466,11 +466,10 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const activeFill = AppColors.sage;
+    const activeFill = AppColors.botanicalGreen;
     const activeText = AppColors.linen;
-    const unselectedBg = AppColors.paper;
-    const unselectedBorder = AppColors.cardOutline;
-    const unselectedText = AppColors.textDark;
+    const unselectedBg = Color(0xFFE7DFD2);
+    const unselectedText = AppColors.warmDark;
     final pillRadius = BorderRadius.circular(999);
 
     return HoverBuilder(
@@ -489,26 +488,20 @@ class _FilterChip extends StatelessWidget {
             child: AnimatedContainer(
               duration: AppMotion.fast,
               curve: AppMotion.easeOut,
-              constraints: const BoxConstraints(minHeight: 34),
+              constraints: const BoxConstraints(minHeight: 36),
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 color: selected
                     ? activeFill
-                    : (hovered ? AppColors.cream : unselectedBg),
+                    : (hovered ? const Color(0xFFDDD4C4) : unselectedBg),
                 borderRadius: pillRadius,
-                border: Border.all(
-                  color: selected
-                      ? Colors.transparent
-                      : (hovered ? AppColors.botanicalGreen : unselectedBorder),
-                  width: 1.2,
-                ),
               ),
               child: Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
                   height: 1.2,
                   color: selected ? activeText : unselectedText,
@@ -539,60 +532,96 @@ class _FeaturedQuoteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardOutline, width: 1.4),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.07),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 32 : 22,
-          vertical: isDesktop ? 24 : 20,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              lang.t('words_featured_label'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.8,
-                color: AppColors.sage,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 14,
+            top: 4,
+            child: IgnorePointer(
+              child: Text(
+                '\u201C',
+                style: TextStyle(
+                  fontFamily: 'PlayfairDisplay',
+                  fontFamilyFallback: const ['Times New Roman', 'serif'],
+                  fontSize: 78,
+                  height: 1.0,
+                  color: const Color(0xFFE7DFD2).withValues(alpha: 0.55),
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              '\u201C${lang.t(quote.quoteKey)}\u201D',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'PlayfairDisplay',
-                fontFamilyFallback: const ['Times New Roman', 'serif'],
-                fontStyle: FontStyle.italic,
-                fontSize: isDesktop ? 18 : 16,
-                height: 1.45,
-                color: AppColors.warmDark,
+          ),
+          Positioned(
+            right: 14,
+            bottom: -18,
+            child: IgnorePointer(
+              child: Text(
+                '\u201D',
+                style: TextStyle(
+                  fontFamily: 'PlayfairDisplay',
+                  fontFamilyFallback: const ['Times New Roman', 'serif'],
+                  fontSize: 78,
+                  height: 1.0,
+                  color: const Color(0xFFE7DFD2).withValues(alpha: 0.55),
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              lang.t(quote.nameKey),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 12.5,
-                fontWeight: FontWeight.w400,
-                color: AppColors.warmDark,
-              ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 36 : 24,
+              vertical: isDesktop ? 26 : 22,
             ),
-          ],
-        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  lang.t('words_featured_label').toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.9,
+                    color: AppColors.warmDark,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '\u201C${lang.t(quote.quoteKey)}\u201D',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'PlayfairDisplay',
+                    fontFamilyFallback: const ['Times New Roman', 'serif'],
+                    fontStyle: FontStyle.italic,
+                    fontSize: isDesktop ? 18 : 16.5,
+                    height: 1.45,
+                    color: AppColors.warmDark,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  lang.t(quote.nameKey),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.warmDark,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -613,11 +642,10 @@ class FamilyQuoteCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.paper,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.cardOutline, width: 1.4),
           boxShadow: [
             BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.04),
-              blurRadius: 10,
+              color: AppColors.warmDark.withValues(alpha: 0.06),
+              blurRadius: 12,
               offset: const Offset(0, 3),
             ),
           ],
@@ -649,30 +677,41 @@ class FamilyQuoteCard extends StatelessWidget {
                         color: AppColors.warmDark,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: lang.t(quote.nameKey),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          lang.t(quote.nameKey),
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.warmDark,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEAE3D7),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            lang.t(quote.relationKey),
                             style: const TextStyle(
                               fontFamily: 'Inter',
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.warmDark,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.warmMid,
                             ),
                           ),
-                          TextSpan(
-                            text: '  ${lang.t(quote.relationKey)}',
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.sage,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -724,16 +763,9 @@ class _MemberAvatar extends StatelessWidget {
     // ClipOval + Image.asset (with errorBuilder) instead of
     // DecorationImage — a missing bundled photo falls back to initials
     // instead of throwing a red-screen paint error.
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: AppColors.gold.withValues(alpha: 0.5),
-          width: 1.2,
-        ),
-      ),
       child: ClipOval(
         child: Image.asset(
           path,

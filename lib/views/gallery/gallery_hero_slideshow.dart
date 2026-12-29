@@ -163,10 +163,10 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.warmDark.withValues(
-                            alpha: hovered ? 0.10 : 0.04,
+                            alpha: hovered ? 0.11 : 0.07,
                           ),
-                          blurRadius: hovered ? 16 : 8,
-                          offset: const Offset(0, 3),
+                          blurRadius: hovered ? 18 : 14,
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
@@ -185,9 +185,10 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
+                                  fontFamily: 'Inter',
                                   fontSize: isDesktop ? 18 : 16.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.sage,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.warmDark,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -195,19 +196,20 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.play_circle_outline_rounded,
+                                    Icons.play_arrow_outlined,
                                     size: isDesktop ? 18 : 16,
-                                    color: AppColors.muted,
+                                    color: AppColors.warmDark,
                                   ),
-                                  SizedBox(width: isDesktop ? 8 : 6),
+                                  SizedBox(width: isDesktop ? 6 : 5),
                                   Flexible(
                                     child: Text(
                                       lang.t('gallery_tap_to_play'),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
+                                        fontFamily: 'Inter',
                                         fontSize: 13.5,
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w400,
                                         color: AppColors.warmDark,
                                       ),
                                     ),
@@ -222,11 +224,11 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                           width: isDesktop ? 44 : 42,
                           height: isDesktop ? 44 : 42,
                           decoration: const BoxDecoration(
-                            color: AppColors.sage,
+                            color: AppColors.sageDark,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                            Icons.chevron_right_rounded,
+                            Icons.play_arrow_rounded,
                             color: AppColors.paper,
                             size: 24,
                           ),

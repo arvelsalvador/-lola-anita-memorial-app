@@ -549,18 +549,9 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: _activeFocus == _TreeFocus.lola
-                  ? AppColors.sage
-                  : AppColors.parchment,
+              color: AppColors.paper,
               width: 1.5,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.12),
-                blurRadius: 4,
-                offset: const Offset(0, 1.5),
-              ),
-            ],
           ),
           child: ClipOval(
             child: Image.asset(
@@ -578,10 +569,10 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
         onTap: () => _selectFocus(_TreeFocus.anak),
         leading: Icon(
           Icons.person_outline_rounded,
-          size: isDesktop ? 19 : 15.5,
+          size: isDesktop ? 19 : 16,
           color: _activeFocus == _TreeFocus.anak
-              ? AppColors.sage
-              : AppColors.muted,
+              ? AppColors.linen
+              : AppColors.warmDark,
         ),
       ),
       _LegendItem(
@@ -590,10 +581,10 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
         onTap: () => _selectFocus(_TreeFocus.apo),
         leading: Icon(
           Icons.people_outline_rounded,
-          size: isDesktop ? 19 : 15.5,
+          size: isDesktop ? 19 : 16,
           color: _activeFocus == _TreeFocus.apo
-              ? AppColors.sage
-              : AppColors.muted,
+              ? AppColors.linen
+              : AppColors.warmDark,
         ),
       ),
       _LegendItem(
@@ -603,57 +594,34 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
         leading: AppKapatidIcon(
           size: isDesktop ? 19 : 16,
           color: _activeFocus == _TreeFocus.kapatid
-              ? AppColors.sage
-              : AppColors.muted,
+              ? AppColors.linen
+              : AppColors.warmDark,
         ),
       ),
     ];
 
-    final filterPill = ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: isDesktop ? 560 : double.infinity,
-      ),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 12 : 6,
-          vertical: isDesktop ? 4 : 3,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.paper.withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.cardOutline, width: 1.4),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.08),
-              blurRadius: 12,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: isDesktop
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < focusFilters.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    focusFilters[i],
-                  ],
+    final filterPill = isDesktop
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < focusFilters.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                focusFilters[i],
+              ],
+            ],
+          )
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < focusFilters.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  focusFilters[i],
                 ],
-              )
-            : SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < focusFilters.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 4),
-                      focusFilters[i],
-                    ],
-                  ],
-                ),
-              ),
-      ),
-    );
+              ],
+            ),
+          );
 
     return Padding(
       key: widget.viewportKey,
@@ -667,14 +635,14 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
           : EdgeInsets.zero,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.cream,
           borderRadius: isDesktop
               ? BorderRadius.circular(20)
               : BorderRadius.zero,
           border: isDesktop
               ? Border.all(color: AppColors.cardOutline, width: 1.4)
               : const Border(
-                  top: BorderSide(color: AppColors.cardOutline, width: 1.4),
+                  top: BorderSide(color: AppColors.border, width: 1.0),
                 ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -856,20 +824,17 @@ class _EditorialRootNode extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.parchment,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: hovered
-                    ? AppColors.gold.withValues(alpha: 0.7)
-                    : AppColors.border,
-                width: 1,
-              ),
+              color: AppColors.paper,
+              borderRadius: BorderRadius.circular(20),
+              border: hovered
+                  ? Border.all(color: AppColors.cardOutline, width: 1.2)
+                  : null,
               boxShadow: [
                 BoxShadow(
                   color: AppColors.warmDark.withValues(
-                    alpha: hovered ? 0.12 : 0.07,
+                    alpha: hovered ? 0.13 : 0.08,
                   ),
-                  blurRadius: hovered ? 18 : 14,
+                  blurRadius: hovered ? 20 : 16,
                   offset: const Offset(0, 5),
                 ),
               ],
@@ -1240,31 +1205,40 @@ class _LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = Responsive.isDesktop(context);
+    final pillRadius = BorderRadius.circular(999);
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(isDesktop ? 20 : 18),
+      borderRadius: pillRadius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(isDesktop ? 20 : 18),
+        borderRadius: pillRadius,
         mouseCursor: SystemMouseCursors.click,
         onTap: onTap,
-        child: Padding(
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.easeOut,
           padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 10 : 5,
-            vertical: isDesktop ? 6 : 4,
+            horizontal: isDesktop ? 14 : 12,
+            vertical: isDesktop ? 7 : 6,
+          ),
+          decoration: BoxDecoration(
+            color: active
+                ? AppColors.botanicalGreen
+                : const Color(0xFFE7DFD2),
+            borderRadius: pillRadius,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               leading,
-              SizedBox(width: isDesktop ? 7 : 4.5),
+              SizedBox(width: isDesktop ? 7 : 5),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: isDesktop ? 14 : 12,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                  color: active ? AppColors.sage : AppColors.textDark,
+                  fontSize: isDesktop ? 13.5 : 12.5,
+                  fontWeight: active ? FontWeight.w500 : FontWeight.w400,
+                  color: active ? AppColors.linen : AppColors.warmDark,
                 ),
               ),
             ],
@@ -1290,13 +1264,12 @@ class _VerticalZoomPill extends StatelessWidget {
     return Container(
       width: 42,
       decoration: BoxDecoration(
-        color: AppColors.parchment.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border, width: 1),
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(999),
         boxShadow: [
           BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.08),
-            blurRadius: 12,
+            color: AppColors.warmDark.withValues(alpha: 0.10),
+            blurRadius: 14,
             offset: const Offset(0, 4),
           ),
         ],

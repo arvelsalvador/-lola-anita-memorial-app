@@ -544,9 +544,8 @@ class _PreLightMessageField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardOutline, width: 1.4),
+        color: const Color(0xFFE7DFD2),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -582,7 +581,7 @@ class _PreLightMessageField extends StatelessWidget {
                 hintStyle: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14.5,
-                  color: AppColors.warmDark,
+                  color: AppColors.warmMid,
                 ),
                 border: InputBorder.none,
                 isDense: true,

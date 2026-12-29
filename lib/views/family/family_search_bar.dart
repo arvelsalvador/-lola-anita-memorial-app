@@ -92,19 +92,8 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
         Container(
           height: 48,
           decoration: BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppColors.cardOutline,
-              width: 1.4,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.07),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            color: const Color(0xFFE7DFD2),
+            borderRadius: BorderRadius.circular(999),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(

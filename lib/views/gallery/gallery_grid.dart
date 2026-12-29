@@ -80,16 +80,8 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             key: _searchBarKey,
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.cardOutline, width: 1.4),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.07),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              color: const Color(0xFFE7DFD2),
+              borderRadius: BorderRadius.circular(999),
             ),
             child: TextField(
               controller: _searchController,
@@ -240,17 +232,14 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     bool isRemembrances = false,
     Key? key,
   }) {
-    const activeFill = AppColors.sage;
+    const activeFill = AppColors.sageDark;
     const activeText = AppColors.linen;
     final unselectedBg = isRemembrances
-        ? AppColors.sage.withValues(alpha: 0.12)
-        : AppColors.paper;
-    final unselectedBorder = isRemembrances
-        ? AppColors.sage.withValues(alpha: 0.55)
-        : AppColors.cardOutline;
+        ? AppColors.sage.withValues(alpha: 0.18)
+        : const Color(0xFFE7DFD2);
     final unselectedTextColor = isRemembrances
-        ? AppColors.sage
-        : AppColors.textDark;
+        ? AppColors.sageDark
+        : AppColors.warmDark;
     final pillRadius = BorderRadius.circular(999);
 
     return HoverBuilder(
@@ -265,24 +254,16 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             child: AnimatedContainer(
               duration: AppMotion.fast,
               curve: AppMotion.easeOut,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 color: selected
                     ? activeFill
                     : (hovered
                           ? (isRemembrances
-                                ? AppColors.sage.withValues(alpha: 0.22)
-                                : AppColors.cream)
+                                ? AppColors.sage.withValues(alpha: 0.26)
+                                : const Color(0xFFDDD4C4))
                           : unselectedBg),
                 borderRadius: pillRadius,
-                border: Border.all(
-                  color: selected
-                      ? Colors.transparent
-                      : (hovered
-                            ? (isRemembrances ? AppColors.sage : AppColors.gold)
-                            : unselectedBorder),
-                  width: isRemembrances && !selected ? 1.2 : 0.8,
-                ),
               ),
               alignment: Alignment.center,
               child: Row(
@@ -875,8 +856,8 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                     'gallery-grid-${_columnsFor(MediaQuery.sizeOf(context).width)}',
                   ),
                   crossAxisCount: _columnsFor(MediaQuery.sizeOf(context).width),
-                  mainAxisSpacing: Responsive.isDesktop(context) ? 16 : 8,
-                  crossAxisSpacing: Responsive.isDesktop(context) ? 16 : 8,
+                  mainAxisSpacing: Responsive.isDesktop(context) ? 16 : 12,
+                  crossAxisSpacing: Responsive.isDesktop(context) ? 16 : 12,
                   childCount: images.length,
                   itemBuilder: (context, index) {
                     final item = images[index];
@@ -916,12 +897,12 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     );
   }
 
-  /// Centered bold Inter title and warm muted subtitle matching the other pages.
+  /// Centered bold Inter title and subtitle matching all other pages.
   Widget _header(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
     final hPad = isDesktop ? 32.0 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, isDesktop ? 24 : 16, hPad, 16),
+      padding: EdgeInsets.fromLTRB(hPad, isDesktop ? 24 : 16, hPad, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -1015,10 +996,12 @@ class _PhotoCard extends StatelessWidget {
               aspectRatio: _aspectRatioFor(index),
               child: OrnamentalCard(
                 clipBehavior: Clip.antiAlias,
-                radius: 18,
-                borderColor: locked ? AppColors.sage : AppColors.cardOutline,
+                radius: 16,
+                borderColor: locked
+                    ? AppColors.sageDark
+                    : (hovered ? AppColors.cardOutline : Colors.transparent),
                 borderAlpha: 1.0,
-                borderWidth: hovered ? 1.6 : 1.4,
+                borderWidth: locked || hovered ? 1.2 : 0.0,
                 shadowOpacity: hovered ? 0.16 : 0.10,
                 shadowBlur: hovered ? 18 : 12,
                 child: Stack(

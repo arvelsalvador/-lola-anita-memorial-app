@@ -1483,31 +1483,41 @@ class _LitTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
+    final isDesktop = Responsive.isDesktop(context);
+    final radius = isDesktop ? 24.0 : 26.0;
     return ExcludeSemantics(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(10, topInset + 6, 10, 6),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.paleGold, width: 2.2),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: true,
-              child: AppBrandBar(
-                greeting: greeting,
-                helpTooltip: helpTooltip,
-                showBottomBorder: false,
-                onHelpTap: () {},
-                onSettingsTap: () {},
-                selectedNavIndex: 0,
-                onNavTap: (_) {},
+      child: ClipRect(
+        child: Stack(
+          children: [
+            AppBrandBar(
+              greeting: greeting,
+              helpTooltip: helpTooltip,
+              showBottomBorder: false,
+              onHelpTap: () {},
+              onSettingsTap: () {},
+              selectedNavIndex: 0,
+              onNavTap: (_) {},
+            ),
+            Positioned(
+              top: -2.2,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.vertical(
+                      bottom: Radius.circular(radius),
+                    ),
+                    border: Border.all(
+                      color: AppColors.paleGold,
+                      width: 2.2,
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -2223,42 +2233,33 @@ class _HighlightedNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width >= 1024;
-
-    // Keeps our floating pill AppBottomNav completely untouched, framed by a
-    // luminous solid gold pill outline matching the top bar spotlight.
+    // Frames our docked AppBottomNav with a luminous pale-gold outline
+    // aligned to its exact 14px top shadow headroom and 26px top corners.
     return IgnorePointer(
       child: ExcludeSemantics(
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            AppBottomNav(selectedIndex: 0, onTap: (_) {}),
-            Positioned.fill(
-              child: SafeArea(
-                top: false,
-                minimum: const EdgeInsets.only(bottom: 8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: isWide ? 1440 : 540,
-                      ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(isWide ? 96 : 30),
-                          border: Border.all(
-                            color: AppColors.paleGold,
-                            width: 2.2,
-                          ),
-                        ),
-                      ),
+        child: ClipRect(
+          child: Stack(
+            children: [
+              AppBottomNav(selectedIndex: 0, onTap: (_) {}),
+              Positioned(
+                top: 14.0,
+                left: 0,
+                right: 0,
+                bottom: -2.2,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(26),
+                    ),
+                    border: Border.all(
+                      color: AppColors.paleGold,
+                      width: 2.2,
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
