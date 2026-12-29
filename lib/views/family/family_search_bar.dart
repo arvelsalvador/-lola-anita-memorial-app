@@ -92,11 +92,11 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
         Container(
           height: 48,
           decoration: BoxDecoration(
-            color: AppColors.parchment,
+            color: AppColors.paper,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: AppColors.border,
-              width: 1,
+              color: AppColors.cardOutline,
+              width: 1.4,
             ),
             boxShadow: [
               BoxShadow(
@@ -130,7 +130,7 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                     hintStyle: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 14.5,
-                      color: AppColors.muted,
+                      color: AppColors.warmDark,
                     ),
                   ),
                 ),
@@ -159,10 +159,10 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
         if (_query.trim().isNotEmpty) ...[
           const SizedBox(height: 8),
           OrnamentalCard(
-            radius: 12,
-            borderColor: AppColors.gold,
-            borderAlpha: 0.14,
-            borderWidth: 0.8,
+            radius: 16,
+            borderColor: AppColors.cardOutline,
+            borderAlpha: 1.0,
+            borderWidth: 1.4,
             shadowOpacity: 0.03,
             shadowBlur: 10,
             shadowOffset: const Offset(0, 3),
@@ -176,7 +176,7 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                         style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 13,
-                          color: AppColors.muted,
+                          color: AppColors.warmDark,
                         ),
                       ),
                     ),
@@ -199,7 +199,7 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                               fontFamily: 'Inter',
                               fontSize: 11,
                               letterSpacing: 0.6,
-                              color: AppColors.muted,
+                              color: AppColors.warmDark,
                             ),
                           ),
                         ),
@@ -286,7 +286,7 @@ class _SearchResultTile extends StatelessWidget {
                   fontFamily: 'Inter',
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textDark,
+                  color: AppColors.warmDark,
                 ),
               ),
             ),

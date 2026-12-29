@@ -42,7 +42,7 @@ class DonationSection extends StatelessWidget {
             fontSize: 20,
             height: 1.25,
             fontWeight: FontWeight.w700,
-            color: AppColors.textDark,
+            color: AppColors.warmDark,
           ),
         ),
         const SizedBox(height: 6),
@@ -51,8 +51,7 @@ class DonationSection extends StatelessWidget {
           style: const TextStyle(
             fontFamily: 'Inter',
             fontSize: 13,
-            fontStyle: FontStyle.italic,
-            color: AppColors.warmMid,
+            color: AppColors.warmDark,
             height: 1.5,
           ),
         ),
@@ -105,7 +104,7 @@ class _DonationCardBodyState extends State<DonationCardBody> {
             fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textDark,
+            color: AppColors.warmDark,
           ),
         ),
         const SizedBox(height: 14),
@@ -139,8 +138,7 @@ class _DonationCardBodyState extends State<DonationCardBody> {
           style: const TextStyle(
             fontFamily: 'Inter',
             fontSize: 12,
-            fontStyle: FontStyle.italic,
-            color: AppColors.muted,
+            color: AppColors.warmDark,
             height: 1.5,
           ),
         ),
@@ -165,7 +163,7 @@ class _QrImage extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.stoneBorder),
+            border: Border.all(color: AppColors.cardOutline, width: 1.4),
             boxShadow: [
               BoxShadow(
                 color: AppColors.warmDark.withValues(alpha: 0.06),
@@ -207,7 +205,7 @@ class _QrPlaceholder extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.fieldFill,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.stoneBorder),
+        border: Border.all(color: AppColors.cardOutline, width: 1.4),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
@@ -232,8 +230,7 @@ class _QrPlaceholder extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12,
-                fontStyle: FontStyle.italic,
-                color: AppColors.warmMid,
+                color: AppColors.warmDark,
                 height: 1.5,
               ),
             ),
@@ -284,8 +281,10 @@ class _AccountBlock extends StatelessWidget {
                   : AppColors.paper,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected ? AppColors.gold : AppColors.stoneBorder,
-                width: selected ? 1.2 : 1,
+                color: selected
+                    ? AppColors.botanicalGreen
+                    : AppColors.cardOutline,
+                width: selected ? 1.6 : 1.4,
               ),
             ),
           child: Row(
@@ -304,7 +303,7 @@ class _AccountBlock extends StatelessWidget {
                     fontFamily: 'Inter',
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.warmDeep,
+                    color: AppColors.warmDark,
                   ),
                 ),
               ),
@@ -322,7 +321,7 @@ class _AccountBlock extends StatelessWidget {
                         fontFamily: 'Inter',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
+                        color: AppColors.warmDark,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -335,7 +334,7 @@ class _AccountBlock extends StatelessWidget {
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
-                        color: AppColors.textDark,
+                        color: AppColors.warmDark,
                       ),
                     ),
                   ],
@@ -354,7 +353,10 @@ class _AccountBlock extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.paper,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.stoneBorder),
+                  border: Border.all(
+                    color: AppColors.cardOutline,
+                    width: 1.4,
+                  ),
                 ),
                 child: IconButton(
                   tooltip: copyLabel,
@@ -521,7 +523,7 @@ class _WebGcashGuideDialog extends StatelessWidget {
           fontFamily: 'Inter',
           fontSize: 17,
           fontWeight: FontWeight.w700,
-          color: AppColors.textDark,
+          color: AppColors.warmDark,
         ),
       ),
       content: SingleChildScrollView(
@@ -535,7 +537,7 @@ class _WebGcashGuideDialog extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 13,
                 height: 1.5,
-                color: AppColors.warmMid,
+                color: AppColors.warmDark,
               ),
             ),
             const SizedBox(height: 10),
@@ -553,7 +555,7 @@ class _WebGcashGuideDialog extends StatelessWidget {
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
-                color: AppColors.textDark,
+                color: AppColors.warmDark,
               ),
             ),
             const SizedBox(height: 8),
@@ -563,7 +565,7 @@ class _WebGcashGuideDialog extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 13,
                 height: 1.5,
-                color: AppColors.textDark,
+                color: AppColors.warmDark,
               ),
             ),
             Text(
@@ -572,7 +574,7 @@ class _WebGcashGuideDialog extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 13,
                 height: 1.5,
-                color: AppColors.textDark,
+                color: AppColors.warmDark,
               ),
             ),
             Text(
@@ -581,7 +583,7 @@ class _WebGcashGuideDialog extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 13,
                 height: 1.5,
-                color: AppColors.textDark,
+                color: AppColors.warmDark,
               ),
             ),
           ],

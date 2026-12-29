@@ -173,7 +173,7 @@ class LolaHeroHeader extends StatelessWidget {
                                             fontWeight: FontWeight.w500,
                                             letterSpacing: 1.6,
                                             height: 1.15,
-                                            color: AppColors.warmDeep,
+                                            color: AppColors.warmDark,
                                           ),
                                         ),
                                         Padding(
@@ -197,7 +197,7 @@ class LolaHeroHeader extends StatelessWidget {
                                             fontWeight: FontWeight.w500,
                                             letterSpacing: 1.6,
                                             height: 1.15,
-                                            color: AppColors.warmDeep,
+                                            color: AppColors.warmDark,
                                           ),
                                         ),
                                       ],
@@ -217,7 +217,7 @@ class LolaHeroHeader extends StatelessWidget {
                                   totalWidth: 274,
                                 ),
 
-                                const SizedBox(height: 14),
+                                const SizedBox(height: 10),
 
                                 // ── Two-line italic memorial quote ────────────
                                 Padding(
@@ -237,22 +237,21 @@ class LolaHeroHeader extends StatelessWidget {
                                             fontStyle: FontStyle.italic,
                                             fontSize: 18,
                                             fontWeight: FontWeight.w600,
-                                            height: 1.35,
+                                            height: 1.3,
                                             color: AppColors.warmDeep,
                                           ),
                                         ),
                                       if (quote.line2.isNotEmpty) ...[
-                                        const SizedBox(height: 7),
+                                        const SizedBox(height: 4),
                                         Text(
                                           quote.line2,
                                           textAlign: TextAlign.center,
                                           style: const TextStyle(
                                             fontFamily: 'Inter',
-                                            fontStyle: FontStyle.italic,
                                             fontSize: 16.5,
                                             fontWeight: FontWeight.w400,
-                                            height: 1.35,
-                                            color: AppColors.warmMid,
+                                            height: 1.3,
+                                            color: AppColors.warmDark,
                                           ),
                                         ),
                                       ],
@@ -260,7 +259,7 @@ class LolaHeroHeader extends StatelessWidget {
                                   ),
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 10),
 
                                 // ── Olive line ◆ olive line divider ───────────
                                 _HeroOrnamentRule(

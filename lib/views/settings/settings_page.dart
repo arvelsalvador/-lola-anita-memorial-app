@@ -110,9 +110,9 @@ class _SettingsPageState extends State<SettingsPage> {
     Widget buildMenuCard({required bool masterDetail}) {
       return Container(
         decoration: BoxDecoration(
-          color: AppColors.parchment,
+          color: AppColors.paper,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border, width: 1.0),
+          border: Border.all(color: AppColors.cardOutline, width: 1.4),
           boxShadow: [
             BoxShadow(
               color: AppColors.warmDark.withValues(alpha: 0.06),
@@ -198,7 +198,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12.5,
-                        color: AppColors.muted,
+                        color: AppColors.warmDark,
                         height: 1.4,
                       ),
                     ),
@@ -272,7 +272,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     style: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 12.5,
-                      color: AppColors.muted,
+                      color: AppColors.warmDark,
                       height: 1.4,
                     ),
                   ),
@@ -304,7 +304,7 @@ class _SettingsPageState extends State<SettingsPage> {
         style: const TextStyle(
           fontFamily: 'Inter',
           fontSize: 11.5,
-          color: AppColors.muted,
+          color: AppColors.warmDark,
         ),
       ),
     );
@@ -353,7 +353,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   style: const TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 13,
-                                    color: AppColors.muted,
+                                    color: AppColors.warmDark,
                                   ),
                                 ),
                               )
@@ -414,7 +414,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   style: const TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 13,
-                                    color: AppColors.muted,
+                                    color: AppColors.warmDark,
                                   ),
                                 ),
                               )
@@ -448,14 +448,14 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.cream,
+        color: AppColors.paper,
         border: const Border(
-          bottom: BorderSide(color: AppColors.border, width: 1.0),
+          bottom: BorderSide(color: AppColors.cardOutline, width: 1.5),
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.06),
-            blurRadius: 10,
+            color: AppColors.warmDark.withValues(alpha: 0.10),
+            blurRadius: 12,
             offset: const Offset(0, 3),
           ),
         ],
@@ -470,9 +470,12 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 PressableScale(
                   child: Material(
-                    color: AppColors.paper.withValues(alpha: 0.9),
+                    color: AppColors.paper,
                     shape: const CircleBorder(
-                      side: BorderSide(color: AppColors.border, width: 1.0),
+                      side: BorderSide(
+                        color: AppColors.cardOutline,
+                        width: 1.4,
+                      ),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -486,7 +489,7 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
                           child: Icon(
                             Icons.arrow_back_rounded,
                             size: 20,
-                            color: AppColors.warmDark,
+                            color: AppColors.iconBrown,
                           ),
                         ),
                       ),
@@ -536,9 +539,9 @@ class _SearchBar extends StatelessWidget {
     return Container(
       height: 48,
       decoration: BoxDecoration(
-        color: AppColors.parchment,
+        color: AppColors.paper,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 1.0),
+        border: Border.all(color: AppColors.cardOutline, width: 1.4),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.06),
@@ -560,7 +563,7 @@ class _SearchBar extends StatelessWidget {
           hintStyle: const TextStyle(
             fontFamily: 'Inter',
             fontSize: 14.5,
-            color: AppColors.muted,
+            color: AppColors.warmDark,
           ),
           prefixIcon: const Padding(
             padding: EdgeInsets.only(left: 14, right: 8),

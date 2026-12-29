@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/theme/app_design_tokens.dart';
 
 /// The app's standard white rounded card shell: soft fill, a hairline
 /// tinted border, and a warm shadow. Parameterized so every card in the
@@ -22,11 +23,11 @@ class OrnamentalCard extends StatelessWidget {
 
   const OrnamentalCard({
     super.key,
-    this.radius = 16,
+    this.radius = AppRadii.card,
     this.fill = AppColors.paper,
-    this.borderColor = AppColors.gold,
-    this.borderAlpha = 0.2,
-    this.borderWidth = 0.6,
+    this.borderColor = AppColors.cardOutline,
+    this.borderAlpha = 1.0,
+    this.borderWidth = AppBorders.cardWidth,
     this.shadowOpacity = 0.06,
     this.shadowBlur = 12,
     this.shadowOffset = const Offset(0, 4),

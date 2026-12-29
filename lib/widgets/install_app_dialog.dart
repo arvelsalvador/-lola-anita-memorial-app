@@ -280,7 +280,7 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     height: 1.2,
-                    color: AppColors.warmDeep,
+                    color: AppColors.warmDark,
                   ),
                 ),
 
@@ -293,7 +293,7 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                     fontFamily: 'Inter',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w400,
-                    color: AppColors.muted,
+                    color: AppColors.warmDark,
                   ),
                 ),
 
@@ -308,7 +308,7 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
                     height: 1.15,
-                    color: AppColors.warmDeep,
+                    color: AppColors.warmDark,
                   ),
                 ),
 
@@ -321,7 +321,7 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                     fontFamily: 'Inter',
                     fontSize: 13.5,
                     height: 1.45,
-                    color: AppColors.muted,
+                    color: AppColors.warmDark,
                   ),
                 ),
 

@@ -455,7 +455,7 @@ class _FamilyPageState extends State<FamilyPage> {
                         fontSize: 13.5,
                         fontWeight: FontWeight.w400,
                         height: 1.35,
-                        color: AppColors.muted,
+                        color: AppColors.warmDark,
                       ),
                     ),
                   ],

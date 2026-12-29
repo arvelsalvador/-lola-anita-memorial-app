@@ -41,9 +41,9 @@ class _AboutDeveloperContent extends StatelessWidget {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: AppColors.parchment,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.border, width: 1.0),
+            color: AppColors.paper,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.cardOutline, width: 1.4),
             boxShadow: [
               BoxShadow(
                 color: AppColors.warmDark.withValues(alpha: 0.06),
@@ -175,7 +175,7 @@ class _AboutDeveloperContent extends StatelessWidget {
                       lang.t('settings_about_dev_dedication'),
                       textAlign: TextAlign.justify,
                       style: AppTextStyles.bodyText.copyWith(
-                        color: AppColors.textDark,
+                        color: AppColors.warmDark,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -284,7 +284,7 @@ class _StackGroup extends StatelessWidget {
           Text(
             label,
             style: AppTextStyles.sectionLabel.copyWith(
-              color: AppColors.muted,
+              color: AppColors.warmDark,
               fontWeight: FontWeight.w600,
               letterSpacing: 1.6,
             ),
@@ -311,7 +311,7 @@ class _TechChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.cream,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.border, width: 1.0),
+        border: Border.all(color: AppColors.cardOutline, width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

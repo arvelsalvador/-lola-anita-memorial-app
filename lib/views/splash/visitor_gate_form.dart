@@ -114,8 +114,8 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.gold.withValues(alpha: 0.28),
-          width: 0.8,
+          color: AppColors.cardOutline,
+          width: 1.4,
         ),
         boxShadow: [
           BoxShadow(
@@ -148,9 +148,8 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: 'Inter',
-              fontStyle: FontStyle.italic,
               fontSize: 13.5,
-              color: AppColors.muted,
+              color: AppColors.warmDark,
               height: 1.4,
             ),
           ),
@@ -198,8 +197,7 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
               style: const TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12,
-                fontStyle: FontStyle.italic,
-                color: AppColors.warmMid,
+                color: AppColors.warmDark,
                 height: 1.5,
               ),
             ),
@@ -278,7 +276,7 @@ class _GateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderColor = error != null
         ? AppColors.terracotta
-        : AppColors.stoneBorder;
+        : AppColors.cardOutline;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -289,7 +287,7 @@ class _GateField extends StatelessWidget {
             fontFamily: 'Inter',
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            color: AppColors.warmMid,
+            color: AppColors.warmDark,
           ),
         ),
         const SizedBox(height: 6),
@@ -302,14 +300,14 @@ class _GateField extends StatelessWidget {
           style: const TextStyle(
             fontFamily: 'Inter',
             fontSize: 14,
-            color: AppColors.textDark,
+            color: AppColors.warmDark,
           ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 14,
-              color: AppColors.muted,
+              color: AppColors.warmDark,
             ),
             prefixIcon: Icon(prefixIcon, size: 20, color: AppColors.muted),
             filled: true,
@@ -380,7 +378,7 @@ class _PrivacyNote extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 11.5,
-              color: AppColors.muted,
+              color: AppColors.warmDark,
               height: 1.4,
             ),
           ),

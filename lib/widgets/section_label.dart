@@ -18,9 +18,9 @@ class SectionLabel extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 12.5,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               letterSpacing: 1.0,
-              color: AppColors.muted,
+              color: AppColors.warmDark,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

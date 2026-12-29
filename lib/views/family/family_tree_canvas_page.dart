@@ -580,7 +580,7 @@ class _TreeNodeCard extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: isRoot ? 15 : 12,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textDark,
+                color: AppColors.warmDark,
               ),
             ),
             if (member.spouseName != null)
@@ -594,7 +594,7 @@ class _TreeNodeCard extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 9,
-                    color: AppColors.warmMid,
+                    color: AppColors.warmDark,
                   ),
                 ),
               ),

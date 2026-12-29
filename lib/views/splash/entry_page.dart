@@ -71,65 +71,51 @@ class _EntryPageState extends State<EntryPage> {
         children: [
           const AppBrandBar(),
           Expanded(
-            child: Stack(
-              children: [
-                const Positioned.fill(
-                  child: ExcludeSemantics(
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        painter: MemorialParchmentBackdropPainter(),
-                        size: Size.infinite,
-                      ),
-                    ),
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? 40 : 24,
+                    vertical: 28,
                   ),
-                ),
-                SafeArea(
-                  top: false,
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isDesktop ? 40 : 24,
-                        vertical: 28,
-                      ),
-                      child: isDesktop
-                          ? ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 940),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  const Expanded(
-                                    child: Padding(
-                                      padding: EdgeInsets.only(right: 40),
-                                      child: SizedBox(
-                                        height: 520,
-                                        child: LolaHeroHeader(
-                                          model: grandmother,
-                                          showBackdrop: false,
-                                        ),
-                                      ),
+                  child: isDesktop
+                      ? ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 940),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.only(right: 40),
+                                  child: SizedBox(
+                                    height: 520,
+                                    child: LolaHeroHeader(
+                                      model: grandmother,
+                                      showBackdrop: false,
                                     ),
                                   ),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 440,
-                                    ),
-                                    child: VisitorGateForm(
-                                      onEntered: _handleEntered,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                            )
-                          : ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 420),
-                              child: VisitorGateForm(
-                                onEntered: _handleEntered,
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 440,
+                                ),
+                                child: VisitorGateForm(
+                                  onEntered: _handleEntered,
+                                ),
                               ),
-                            ),
-                    ),
-                  ),
+                            ],
+                          ),
+                        )
+                      : ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: VisitorGateForm(
+                            onEntered: _handleEntered,
+                          ),
+                        ),
                 ),
-              ],
+              ),
             ),
           ),
         ],

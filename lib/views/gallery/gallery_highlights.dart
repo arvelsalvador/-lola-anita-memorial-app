@@ -135,7 +135,7 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     Responsive.showAdaptiveModal<void>(
       context: context,
       desktopMaxWidth: 420,
-      backgroundColor: AppColors.parchment,
+      backgroundColor: AppColors.paper,
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
@@ -291,9 +291,9 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
       child: Tooltip(
         message: tooltip,
         child: Material(
-          color: AppColors.parchment.withValues(alpha: 0.94),
+          color: AppColors.paper.withValues(alpha: 0.94),
           shape: const CircleBorder(
-            side: BorderSide(color: AppColors.border, width: 1.0),
+            side: BorderSide(color: AppColors.cardOutline, width: 1.4),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -395,7 +395,7 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
               const SizedBox(height: 12),
               Text(
                 lang.t('no_images'),
-                style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                style: const TextStyle(fontSize: 14, color: AppColors.warmDark),
               ),
             ],
           ),
@@ -458,8 +458,8 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                               ),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: AppColors.border,
-                                width: 1.0,
+                                color: AppColors.cardOutline,
+                                width: 1.4,
                               ),
                               boxShadow: [
                                 BoxShadow(
@@ -541,8 +541,8 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                               color: AppColors.parchment,
                               borderRadius: BorderRadius.circular(22),
                               border: Border.all(
-                                color: AppColors.border,
-                                width: 1.0,
+                                color: AppColors.cardOutline,
+                                width: 1.4,
                               ),
                               boxShadow: [
                                 BoxShadow(
@@ -580,8 +580,8 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                           color: AppColors.parchment.withValues(alpha: 0.97),
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
-                            color: AppColors.border,
-                            width: 1.0,
+                            color: AppColors.cardOutline,
+                            width: 1.4,
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -633,7 +633,7 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                                           lang.t(item.location ?? 'loc_lipa'),
                                           style: const TextStyle(
                                             fontFamily: 'Inter',
-                                            color: AppColors.muted,
+                                            color: AppColors.warmDark,
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w400,
                                           ),

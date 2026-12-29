@@ -156,9 +156,9 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: hovered
-                            ? AppColors.gold.withValues(alpha: 0.7)
-                            : AppColors.sandBorder,
-                        width: hovered ? 1.2 : 1,
+                            ? AppColors.botanicalGreen
+                            : AppColors.cardOutline,
+                        width: hovered ? 1.6 : 1.4,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -208,7 +208,7 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                                       style: const TextStyle(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w500,
-                                        color: AppColors.muted,
+                                        color: AppColors.warmDark,
                                       ),
                                     ),
                                   ),

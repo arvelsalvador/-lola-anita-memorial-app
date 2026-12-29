@@ -293,7 +293,7 @@ class _CandleSectionState extends State<CandleSection> {
                     fontFamily: 'Inter',
                     fontSize: 13.5,
                     height: 1.4,
-                    color: AppColors.muted,
+                    color: AppColors.warmDark,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -331,7 +331,7 @@ class _CandleSectionState extends State<CandleSection> {
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 11.5,
-                    color: AppColors.warmMid,
+                    color: AppColors.warmDark,
                     height: 1.4,
                   ),
                 ),
@@ -392,8 +392,7 @@ class _CandleSectionState extends State<CandleSection> {
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12,
-                fontStyle: FontStyle.italic,
-                color: AppColors.warmMid,
+                color: AppColors.warmDark,
                 height: 1.4,
                 shadows: [
                   Shadow(
@@ -433,7 +432,7 @@ class _ThankYouCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.sandBorder),
+        border: Border.all(color: AppColors.cardOutline, width: 1.4),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.06),
@@ -478,7 +477,7 @@ class _ThankYouCard extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 13.5,
-              color: AppColors.muted,
+              color: AppColors.warmDark,
               height: 1.5,
             ),
           ),
@@ -545,9 +544,9 @@ class _PreLightMessageField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.parchment,
+        color: AppColors.paper,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.warmBorder, width: 1.1),
+        border: Border.all(color: AppColors.cardOutline, width: 1.4),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -575,7 +574,7 @@ class _PreLightMessageField extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 14.5,
-                color: AppColors.textDark,
+                color: AppColors.warmDark,
                 height: 1.45,
               ),
               decoration: InputDecoration(
@@ -583,7 +582,7 @@ class _PreLightMessageField extends StatelessWidget {
                 hintStyle: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14.5,
-                  color: AppColors.muted,
+                  color: AppColors.warmDark,
                 ),
                 border: InputBorder.none,
                 isDense: true,

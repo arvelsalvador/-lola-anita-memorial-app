@@ -51,7 +51,7 @@ class FamilyGroupSection extends StatelessWidget {
                       fontFamily: 'Inter',
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textDark,
+                      color: AppColors.warmDark,
                     ),
                   ),
                 ),
@@ -63,7 +63,7 @@ class FamilyGroupSection extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 11.5,
-              color: AppColors.muted,
+              color: AppColors.warmDark,
             ),
           ),
         ],
@@ -536,7 +536,7 @@ class _FamilyApoSectionState extends State<FamilyApoSection> {
                                     fontFamily: 'Inter',
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textDark,
+                                    color: AppColors.warmDark,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
@@ -767,10 +767,10 @@ class _ApoPageGrid extends StatelessWidget {
                         c == cardsPerRow ~/ 2)
                       Expanded(
                         child: OrnamentalCard(
-                          radius: 14,
-                          borderColor: AppColors.muted,
-                          borderAlpha: 0.16,
-                          borderWidth: 0.8,
+                          radius: 16,
+                          borderColor: AppColors.cardOutline,
+                          borderAlpha: 1.0,
+                          borderWidth: 1.4,
                           shadowOpacity: 0.03,
                           shadowBlur: 10,
                           shadowOffset: const Offset(0, 2),
@@ -791,10 +791,10 @@ class _ApoPageGrid extends StatelessWidget {
                     else if (r * cardsPerRow + c < members.length)
                       Expanded(
                         child: OrnamentalCard(
-                          radius: 14,
-                          borderColor: AppColors.muted,
-                          borderAlpha: 0.16,
-                          borderWidth: 0.8,
+                          radius: 16,
+                          borderColor: AppColors.cardOutline,
+                          borderAlpha: 1.0,
+                          borderWidth: 1.4,
                           shadowOpacity: 0.03,
                           shadowBlur: 10,
                           shadowOffset: const Offset(0, 2),
@@ -969,7 +969,7 @@ class _ApoCard extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textDark,
+                color: AppColors.warmDark,
               ),
             ),
             const SizedBox(height: 2),
@@ -983,7 +983,7 @@ class _ApoCard extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 10,
-                  color: AppColors.muted,
+                  color: AppColors.warmDark,
                 ),
               )
             else if (member.ageMonths != null)
@@ -995,7 +995,7 @@ class _ApoCard extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 10,
-                  color: AppColors.muted,
+                  color: AppColors.warmDark,
                 ),
               ),
           ],

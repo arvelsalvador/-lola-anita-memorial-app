@@ -182,7 +182,7 @@ class _UsersNavPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Clean rounded speech bubble with bottom-left tail.
+/// Clean rounded speech bubble with bottom-left tail and quote marks inside.
 class _SpeechBubbleNavPainter extends CustomPainter {
   final Color color;
 
@@ -205,6 +205,26 @@ class _SpeechBubbleNavPainter extends CustomPainter {
       ..arcTo(ovalRect, startAngle, sweepAngle, false)
       ..close();
     canvas.drawPath(bubble, paint);
+
+    // Subtle double quotation marks centered inside the bubble.
+    final dotFill = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+    final tailStroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.45 * s
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+
+    for (final cx in [10.3 * s, 14.2 * s]) {
+      canvas.drawCircle(Offset(cx, 10.6 * s), 1.1 * s, dotFill);
+      final tail = Path()
+        ..moveTo(cx + 0.7 * s, 10.8 * s)
+        ..quadraticBezierTo(cx + 0.8 * s, 13.0 * s, cx - 0.6 * s, 13.7 * s);
+      canvas.drawPath(tail, tailStroke);
+    }
   }
 
   @override
@@ -212,7 +232,7 @@ class _SpeechBubbleNavPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Outlined flame icon for Pakikiramay.
+/// Outlined memorial candle with teardrop flame for Pakikiramay.
 class _FlameNavPainter extends CustomPainter {
   final Color color;
 
@@ -223,16 +243,27 @@ class _FlameNavPainter extends CustomPainter {
     final s = size.width / 24.0;
     final paint = _navStroke(color, s);
 
+    // Teardrop flame resting above the candle.
     final flame = Path()
-      ..moveTo(12.4 * s, 3.2 * s)
-      ..cubicTo(15.2 * s, 6.2 * s, 18.4 * s, 9.6 * s, 18.4 * s, 14.0 * s)
-      ..cubicTo(18.4 * s, 17.8 * s, 15.6 * s, 20.6 * s, 12.0 * s, 20.6 * s)
-      ..cubicTo(8.4 * s, 20.6 * s, 5.8 * s, 18.0 * s, 5.8 * s, 14.3 * s)
-      ..cubicTo(5.8 * s, 12.1 * s, 6.8 * s, 10.1 * s, 8.0 * s, 8.8 * s)
-      ..cubicTo(8.0 * s, 10.7 * s, 9.0 * s, 11.8 * s, 10.1 * s, 11.8 * s)
-      ..cubicTo(10.0 * s, 9.2 * s, 10.9 * s, 5.9 * s, 12.4 * s, 3.2 * s)
+      ..moveTo(12.0 * s, 2.8 * s)
+      ..cubicTo(14.5 * s, 5.4 * s, 15.2 * s, 7.2 * s, 15.2 * s, 8.7 * s)
+      ..cubicTo(15.2 * s, 10.5 * s, 13.8 * s, 11.7 * s, 12.0 * s, 11.7 * s)
+      ..cubicTo(10.2 * s, 11.7 * s, 8.8 * s, 10.5 * s, 8.8 * s, 8.7 * s)
+      ..cubicTo(8.8 * s, 7.2 * s, 9.5 * s, 5.4 * s, 12.0 * s, 2.8 * s)
       ..close();
     canvas.drawPath(flame, paint);
+
+    // Rounded rectangular candle body below the flame.
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        7.3 * s,
+        12.4 * s,
+        16.7 * s,
+        21.0 * s,
+        Radius.circular(1.6 * s),
+      ),
+      paint,
+    );
   }
 
   @override

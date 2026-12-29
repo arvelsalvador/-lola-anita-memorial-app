@@ -619,9 +619,9 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
           vertical: isDesktop ? 4 : 3,
         ),
         decoration: BoxDecoration(
-          color: AppColors.parchment.withValues(alpha: 0.96),
+          color: AppColors.paper.withValues(alpha: 0.96),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.border, width: 1),
+          border: Border.all(color: AppColors.cardOutline, width: 1.4),
           boxShadow: [
             BoxShadow(
               color: AppColors.warmDark.withValues(alpha: 0.08),
@@ -672,9 +672,9 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
               ? BorderRadius.circular(20)
               : BorderRadius.zero,
           border: isDesktop
-              ? Border.all(color: AppColors.border, width: 1)
+              ? Border.all(color: AppColors.cardOutline, width: 1.4)
               : const Border(
-                  top: BorderSide(color: AppColors.border, width: 1),
+                  top: BorderSide(color: AppColors.cardOutline, width: 1.4),
                 ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -934,7 +934,7 @@ class _EditorialRootNode extends StatelessWidget {
                           fontFamily: 'Inter',
                           fontSize: 15,
                           fontWeight: FontWeight.w400,
-                          color: AppColors.muted,
+                          color: AppColors.warmDark,
                         ),
                       ),
                       if (member.yearsLabel != null) ...[
@@ -947,7 +947,7 @@ class _EditorialRootNode extends StatelessWidget {
                             fontFamily: 'Inter',
                             fontSize: 15.5,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.warmMid,
+                            color: AppColors.warmDark,
                           ),
                         ),
                       ],

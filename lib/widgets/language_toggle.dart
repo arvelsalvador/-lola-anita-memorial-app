@@ -13,15 +13,16 @@ import 'package:nita/widgets/top_bar_icons.dart';
 class LanguageToggle extends StatelessWidget {
   const LanguageToggle({super.key});
 
-  static const Color _iconColor = AppColors.warmDark;
+  static const Color _iconColor = AppColors.iconBrown;
   static const Color _buttonFill = AppColors.paper;
+  static const Color _buttonOutline = AppColors.cardOutline;
 
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final code = DisplayUtils.languageCode(lang.language);
     final isDesktop = Responsive.isDesktop(context);
-    final btnSize = isDesktop ? 44.0 : 38.0;
+    final btnSize = isDesktop ? 44.0 : 42.0;
 
     return PressableScale(
       child: Semantics(
@@ -30,12 +31,14 @@ class LanguageToggle extends StatelessWidget {
         child: Tooltip(
           message: '${lang.t('settings_language')} ($code)',
           child: Material(
-            elevation: 3,
-            shadowColor: AppColors.warmDark.withValues(alpha: 0.12),
+            elevation: 0,
             surfaceTintColor: Colors.transparent,
-            color: _buttonFill.withValues(alpha: 0.86),
+            color: _buttonFill,
             shape: const CircleBorder(
-              side: BorderSide(color: AppColors.border, width: 1.0),
+              side: BorderSide(
+                color: _buttonOutline,
+                width: 1.4,
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -105,7 +108,7 @@ class _LanguageSheet extends StatelessWidget {
                       fontFamily: 'Inter',
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
+                      color: AppColors.warmDark,
                     ),
                   ),
                 ),
@@ -215,7 +218,7 @@ class _LangOption extends StatelessWidget {
                     fontFamily: 'Inter',
                     fontSize: 15,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: AppColors.textDark,
+                    color: AppColors.warmDark,
                   ),
                 ),
                 const Spacer(),

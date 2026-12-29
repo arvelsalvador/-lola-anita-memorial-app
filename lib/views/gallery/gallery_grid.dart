@@ -80,9 +80,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             key: _searchBarKey,
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.parchment,
+              color: AppColors.paper,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border, width: 1),
+              border: Border.all(color: AppColors.cardOutline, width: 1.4),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.warmDark.withValues(alpha: 0.07),
@@ -104,7 +104,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                 hintStyle: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14.5,
-                  color: AppColors.muted,
+                  color: AppColors.warmDark,
                 ),
                 prefixIcon: const Padding(
                   padding: EdgeInsets.only(left: 14, right: 8),
@@ -244,10 +244,10 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     const activeText = AppColors.linen;
     final unselectedBg = isRemembrances
         ? AppColors.sage.withValues(alpha: 0.12)
-        : AppColors.parchment;
+        : AppColors.paper;
     final unselectedBorder = isRemembrances
         ? AppColors.sage.withValues(alpha: 0.55)
-        : AppColors.border;
+        : AppColors.cardOutline;
     final unselectedTextColor = isRemembrances
         ? AppColors.sage
         : AppColors.textDark;
@@ -368,7 +368,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
           Text(
             '$count ${lang.t('gallery_photos')}',
             maxLines: 1,
-            style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+            style: const TextStyle(fontSize: 12.5, color: AppColors.warmDark),
           ),
         ],
       ),
@@ -949,7 +949,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
               fontSize: 13.5,
               fontWeight: FontWeight.w400,
               height: 1.35,
-              color: AppColors.muted,
+              color: AppColors.warmDark,
             ),
           ),
         ],
@@ -1015,10 +1015,10 @@ class _PhotoCard extends StatelessWidget {
               aspectRatio: _aspectRatioFor(index),
               child: OrnamentalCard(
                 clipBehavior: Clip.antiAlias,
-                radius: 16,
-                borderColor: locked ? AppColors.sage : AppColors.gold,
-                borderAlpha: hovered ? 0.55 : (locked ? 0.35 : 0.18),
-                borderWidth: hovered ? 1.1 : 0.6,
+                radius: 18,
+                borderColor: locked ? AppColors.sage : AppColors.cardOutline,
+                borderAlpha: 1.0,
+                borderWidth: hovered ? 1.6 : 1.4,
                 shadowOpacity: hovered ? 0.16 : 0.10,
                 shadowBlur: hovered ? 18 : 12,
                 child: Stack(

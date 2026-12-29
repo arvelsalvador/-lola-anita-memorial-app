@@ -33,7 +33,7 @@ class StoryPage extends StatelessWidget {
         index: 0,
         child: SectionLabel(lang.t('section_her_words')),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 6),
       RevealOnAppear(
         id: 'quote-card',
         index: 1,
@@ -76,7 +76,7 @@ class StoryPage extends StatelessWidget {
             (screenSize.height * 0.68).clamp(550.0, 630.0),
             math.max(0.0, screenSize.height - _heroReservedExtent),
           )
-        : (screenSize.width * 1.24 + 50).clamp(520.0, 610.0);
+        : (screenSize.width * 1.18 + 30).clamp(490.0, 575.0);
 
     return CustomScrollView(
       controller: controller,
@@ -106,7 +106,7 @@ class StoryPage extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   hPad,
-                  isDesktop ? 28 : 20,
+                  isDesktop ? 14 : 6,
                   hPad,
                   Responsive.bottomNavClearance(context),
                 ),
@@ -138,7 +138,7 @@ class StoryPage extends StatelessWidget {
                         index: 0,
                         child: SectionLabel(lang.t('section_her_words')),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 6),
                       RevealOnAppear(
                         id: 'quote-card',
                         index: 1,
@@ -302,20 +302,20 @@ class AboutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Pressable(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(20),
       onTap: onTap,
       child: OrnamentalCard(
-        radius: 12,
-        borderColor: AppColors.rose,
-        borderAlpha: 0.12,
-        borderWidth: 0.5,
-        shadowOpacity: 0,
+        radius: 20,
+        borderColor: const Color(0xFFC5BFA9),
+        borderAlpha: 1.0,
+        borderWidth: 1.4,
+        shadowOpacity: 0.04,
         padding: const EdgeInsets.all(20),
         child: Text(
           text,
           textAlign: TextAlign.left,
           style: AppTextStyles.homeContent.copyWith(
-            color: AppColors.warmMid,
+            color: AppColors.warmDark,
             height: 1.65,
           ),
         ),
@@ -570,7 +570,7 @@ class MemoryCard extends StatelessWidget {
     fontSize: 13,
     height: 1.55,
     fontWeight: FontWeight.w400,
-    color: AppColors.warmDark.withValues(alpha: 0.88),
+    color: AppColors.warmDark,
   );
 
   static double measureContentHeight({
@@ -748,8 +748,8 @@ class MemoryCard extends StatelessWidget {
               color: AppColors.paper,
               borderRadius: BorderRadius.circular(_radius),
               border: Border.all(
-                color: AppColors.border,
-                width: 0.8,
+                color: const Color(0xFFC5BFA9),
+                width: 1.4,
               ),
               boxShadow: [
                 BoxShadow(
@@ -1006,67 +1006,96 @@ class QuoteCard extends StatelessWidget {
   final String quote, attribution;
   const QuoteCard({super.key, required this.quote, required this.attribution});
 
+  static const Color _outlineColor = Color(0xFFC5BFA9);
+  static const Color _badgeGreen = Color(0xFF47583C);
+  static const double _badgeSize = 40.0;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border, width: 0.8),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
-      child: Column(
-        children: [
-          const Text(
-            '\u201C',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 34,
-              fontWeight: FontWeight.w700,
-              color: AppColors.sage,
-              height: 0.75,
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.topCenter,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: _badgeSize / 2),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.paper,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _outlineColor, width: 1.4),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.05),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 18),
+            child: Column(
+              children: [
+                Text(
+                  quote,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    height: 1.45,
+                    color: AppColors.warmDark,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const OrnamentDivider(
+                  lineLength: 24,
+                  lineAlpha: 0.35,
+                  gap: 8,
+                  center: OrnamentCenter.dot,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  attribution,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.warmDark,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            quote,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-              height: 1.5,
-              color: AppColors.warmDeep,
+        ),
+        Positioned(
+          top: 0,
+          child: Container(
+            width: _badgeSize,
+            height: _badgeSize,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.paper,
+              border: Border.all(color: _outlineColor, width: 1.4),
+            ),
+            alignment: Alignment.center,
+            child: const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                '\u201C',
+                style: TextStyle(
+                  fontFamily: 'PlayfairDisplay',
+                  fontFamilyFallback: ['Times New Roman', 'serif'],
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  color: _badgeGreen,
+                  height: 0.85,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 14),
-          const OrnamentDivider(
-            lineLength: 24,
-            lineAlpha: 0.35,
-            gap: 8,
-            center: OrnamentCenter.dot,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            attribution,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 13,
-              fontStyle: FontStyle.italic,
-              fontWeight: FontWeight.w400,
-              color: AppColors.muted,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -1150,7 +1179,7 @@ class TimelineWidget extends StatelessWidget {
                           fontFamily: 'Inter',
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.warmDeep,
+                          color: AppColors.warmDark,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -1161,7 +1190,7 @@ class TimelineWidget extends StatelessWidget {
                           fontFamily: 'Inter',
                           fontSize: 13.5,
                           fontWeight: FontWeight.w400,
-                          color: AppColors.warmDark.withValues(alpha: 0.82),
+                          color: AppColors.warmDark,
                           height: 1.5,
                         ),
                       ),

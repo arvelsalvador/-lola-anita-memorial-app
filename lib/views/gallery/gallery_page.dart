@@ -159,7 +159,7 @@ class _GalleryPageState extends State<GalleryPage> {
               Text(
                 lang.t('no_images'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, color: AppColors.muted),
+                style: const TextStyle(fontSize: 16, color: AppColors.warmDark),
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(

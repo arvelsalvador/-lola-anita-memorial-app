@@ -176,7 +176,7 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 13,
-                  color: AppColors.muted,
+                  color: AppColors.warmDark,
                 ),
               ),
               const SizedBox(height: 16),
@@ -654,7 +654,7 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                                               ),
                                               style: const TextStyle(
                                                 fontFamily: 'Inter',
-                                                color: AppColors.muted,
+                                                color: AppColors.warmDark,
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w400,
                                               ),

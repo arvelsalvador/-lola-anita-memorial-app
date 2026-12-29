@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/theme/app_design_tokens.dart';
 import 'package:nita/core/utils/motion.dart';
 
 /// Single shared Material theme for the entire memorial app.
@@ -30,8 +31,8 @@ class AppTheme {
     onSurface: AppColors.warmDark,
     surfaceContainerHighest: AppColors.parchment,
     onSurfaceVariant: AppColors.muted,
-    outline: AppColors.border,
-    outlineVariant: AppColors.sandBorder,
+    outline: AppColors.cardOutline,
+    outlineVariant: AppColors.border,
     shadow: AppColors.warmDark,
     scrim: AppColors.viewerBackground,
     inverseSurface: AppColors.charcoal,
@@ -44,8 +45,8 @@ class AppTheme {
     colorScheme: colorScheme,
     scaffoldBackgroundColor: AppColors.cream,
     dividerColor: AppColors.border,
-    // Body voice: Inter (open SF Pro stand-in) carries all body copy as the
-    // base family; Playfair Display is applied at display/heading call sites.
+    // Body voice: Inter Regular in warmDark (#2E1F17) carries all non-title
+    // copy across the app; Playfair Display is reserved for titles/headings.
     fontFamily: 'Inter',
     fontFamilyFallback: const [
       '-apple-system',
@@ -54,6 +55,38 @@ class AppTheme {
       'Arial',
       'sans-serif',
     ],
+    textTheme: const TextTheme(
+      bodyLarge: TextStyle(
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w400,
+        color: AppColors.warmDark,
+      ),
+      bodyMedium: TextStyle(
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w400,
+        color: AppColors.warmDark,
+      ),
+      bodySmall: TextStyle(
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w400,
+        color: AppColors.warmDark,
+      ),
+      labelLarge: TextStyle(
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w400,
+        color: AppColors.warmDark,
+      ),
+      labelMedium: TextStyle(
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w400,
+        color: AppColors.warmDark,
+      ),
+      labelSmall: TextStyle(
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w400,
+        color: AppColors.warmDark,
+      ),
+    ),
     hoverColor: AppColors.gold.withValues(alpha: 0.08),
     focusColor: AppColors.gold.withValues(alpha: 0.14),
     splashColor: AppColors.rose.withValues(alpha: 0.12),
@@ -62,13 +95,26 @@ class AppTheme {
       color: AppColors.border,
       thickness: 1,
     ),
-    dialogTheme: const DialogThemeData(
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.paper,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadii.cardRadius,
+        side: AppBorders.cardSide,
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: AppColors.paper,
       surfaceTintColor: Colors.transparent,
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: AppColors.parchment,
+    cardTheme: CardThemeData(
+      color: AppColors.paper,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadii.cardRadius,
+        side: AppBorders.cardSide,
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.charcoal,
@@ -97,7 +143,8 @@ class AppTheme {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.textDark,
-        side: const BorderSide(color: AppColors.stoneBorder),
+        side: AppBorders.cardSide,
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.pillRadius),
       ),
     ),
     scrollbarTheme: ScrollbarThemeData(

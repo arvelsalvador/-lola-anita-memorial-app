@@ -1996,7 +1996,7 @@ class _SpeechBubble extends StatelessWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                           height: 1.3,
-                          color: AppColors.warmMid,
+                          color: AppColors.warmDark,
                         ),
                       ),
                     ],
@@ -2016,7 +2016,7 @@ class _SpeechBubble extends StatelessWidget {
         fontSize: 14,
         fontWeight: FontWeight.w400,
         height: 1.4,
-        color: AppColors.warmMid,
+        color: AppColors.warmDark,
       ),
     );
   }
@@ -2113,7 +2113,7 @@ class _SpeechBubble extends StatelessWidget {
                       fontFamily: 'Inter',
                       fontSize: compact ? 13.5 : 14,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.warmMid,
+                      color: AppColors.warmDark,
                     ),
                   ),
                 )

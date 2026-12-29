@@ -366,7 +366,7 @@ class _PakikiramayHeader extends StatelessWidget {
             fontSize: 13.5,
             fontWeight: FontWeight.w400,
             height: 1.35,
-            color: AppColors.muted,
+            color: AppColors.warmDark,
           ),
         ),
       ],
@@ -393,12 +393,12 @@ class _PakikiramayHeroContainer extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: roundedAll ? AppColors.parchment : AppColors.cream,
+        color: roundedAll ? AppColors.paper : AppColors.cream,
         borderRadius: radius,
         border: roundedAll
             ? Border.all(
-                color: AppColors.border,
-                width: 1.0,
+                color: AppColors.cardOutline,
+                width: 1.4,
               )
             : null,
         boxShadow: roundedAll

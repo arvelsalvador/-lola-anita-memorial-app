@@ -355,8 +355,7 @@ Future<void> showAbuloyDialog(BuildContext context) {
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 13,
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.warmMid,
+                        color: AppColors.warmDark,
                         height: 1.5,
                       ),
                     ),

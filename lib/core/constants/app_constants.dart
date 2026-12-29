@@ -51,6 +51,17 @@ class AppColors {
   static const fieldPaper = Color(0xFFFBF8F2);
 
   // ── Borders & warm accents ───────────────────────────────────────────
+  /// Unified Homepage card, top-bar, and bottom-nav outline (#C5BFA9).
+  static const cardOutline = Color(0xFFC5BFA9);
+
+  /// Deep botanical sage used for active nav states, eyebrow labels, and
+  /// quote badges (#47583C).
+  static const botanicalGreen = Color(0xFF47583C);
+
+  /// Warm espresso-brown icon ink used across top-bar and bottom-nav icons
+  /// (#5B483B).
+  static const iconBrown = Color(0xFF5B483B);
+
   static const border = Color(0xFFE7DDD2);
   static const sandBorder = Color(0xFFEBE1D3);
   static const stoneBorder = Color(0xFFE0D6CC);
@@ -126,11 +137,13 @@ class AppAssets {
 class AppTextStyles {
   AppTextStyles._();
 
-  /// Body voice: Inter (open SF Pro stand-in) for all body copy.
+  /// Body voice: Inter Regular in warmDark (#2E1F17), matching the
+  /// "Anita Daiz Lumbao" reference style across all non-title text.
   static const bodyText = TextStyle(
     fontFamily: 'Inter',
     fontSize: 14,
-    color: AppColors.warmMid,
+    fontWeight: FontWeight.w400,
+    color: AppColors.warmDark,
     height: 1.8,
   );
 
@@ -139,28 +152,26 @@ class AppTextStyles {
     fontSize: 10,
     fontWeight: FontWeight.w500,
     letterSpacing: 3,
-    color: AppColors.rose,
+    color: AppColors.warmDark,
   );
 
   static const caption = TextStyle(
     fontFamily: 'Inter',
     fontSize: 12,
-    color: AppColors.muted,
+    fontWeight: FontWeight.w400,
+    color: AppColors.warmDark,
     height: 1.5,
   );
 
-  /// Homepage content voice: copied from the gallery filter pill
-  /// (Lahat / Mga Pagdiriwang) — Inter 13 semibold. Color is supplied
-  /// per call site via copyWith so contrast is preserved.
+  /// Standard content voice: Inter Regular in warmDark (#2E1F17).
   static const homeContent = TextStyle(
     fontFamily: 'Inter',
-    fontSize: 13,
-    fontWeight: FontWeight.w600,
+    fontSize: 13.5,
+    fontWeight: FontWeight.w400,
+    color: AppColors.warmDark,
   );
 
-  /// Memory-card heading: the approved Memories_design mock sets the title
-  /// in a large carved serif over the botanical spray, centred above the
-  /// body — much bigger than the 13px content voice used elsewhere.
+  /// Memory-card heading: PlayfairDisplay serif title.
   static const memoryCardTitle = TextStyle(
     fontFamily: 'PlayfairDisplay',
     fontFamilyFallback: ['Times New Roman', 'serif'],

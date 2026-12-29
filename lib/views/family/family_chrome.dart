@@ -26,10 +26,10 @@ class FamilySummaryCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: OrnamentalCard(
-        radius: 12,
-        borderColor: AppColors.muted,
-        borderAlpha: 0.16,
-        borderWidth: 0.7,
+        radius: 16,
+        borderColor: AppColors.cardOutline,
+        borderAlpha: 1.0,
+        borderWidth: 1.4,
         shadowOpacity: 0.04,
         shadowBlur: 8,
         shadowOffset: const Offset(0, 3),
@@ -66,7 +66,7 @@ class FamilySummaryCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.homeContent.copyWith(
                       fontSize: 10.5,
-                      color: AppColors.muted,
+                      color: AppColors.warmDark,
                     ),
                   ),
                 ],

@@ -37,9 +37,9 @@ class _AboutUsContent extends StatelessWidget {
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: AppColors.parchment,
+            color: AppColors.paper,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border, width: 1.0),
+            border: Border.all(color: AppColors.cardOutline, width: 1.4),
             boxShadow: [
               BoxShadow(
                 color: AppColors.warmDark.withValues(alpha: 0.06),
@@ -119,7 +119,7 @@ class _AboutUsContent extends StatelessWidget {
               Text(
                 lang.t('settings_about_app_body'),
                 style: AppTextStyles.bodyText.copyWith(
-                  color: AppColors.textDark,
+                  color: AppColors.warmDark,
                 ),
               ),
               const SizedBox(height: 14),
@@ -131,7 +131,10 @@ class _AboutUsContent extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.cream,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: AppColors.border, width: 0.9),
+                  border: Border.all(
+                    color: AppColors.cardOutline,
+                    width: 1.2,
+                  ),
                 ),
                 child: Text(
                   lang.t('settings_about_app_version'),
@@ -139,7 +142,7 @@ class _AboutUsContent extends StatelessWidget {
                     fontFamily: 'Inter',
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.muted,
+                    color: AppColors.warmDark,
                   ),
                 ),
               ),
@@ -149,7 +152,7 @@ class _AboutUsContent extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,
-                  color: AppColors.muted,
+                  color: AppColors.warmDark,
                   height: 1.55,
                 ),
               ),
@@ -179,14 +182,14 @@ class _AboutUsContent extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           lang.t('settings_about_why_body'),
-          style: AppTextStyles.bodyText.copyWith(color: AppColors.textDark),
+          style: AppTextStyles.bodyText.copyWith(color: AppColors.warmDark),
         ),
         const SizedBox(height: 20),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.parchment,
+            color: AppColors.paper,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border, width: 1.0),
+            border: Border.all(color: AppColors.cardOutline, width: 1.4),
             boxShadow: [
               BoxShadow(
                 color: AppColors.warmDark.withValues(alpha: 0.06),
@@ -284,7 +287,7 @@ class _AboutUsContent extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12.5,
-                        color: AppColors.muted,
+                        color: AppColors.warmDark,
                         height: 1.5,
                       ),
                     ),
@@ -370,7 +373,7 @@ class _AboutRow extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12.5,
-                        color: AppColors.muted,
+                        color: AppColors.warmDark,
                         height: 1.45,
                       ),
                     ),

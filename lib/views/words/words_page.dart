@@ -263,7 +263,7 @@ class _WordsPageState extends State<WordsPage> {
                           fontSize: 13.5,
                           fontWeight: FontWeight.w400,
                           height: 1.35,
-                          color: AppColors.muted,
+                          color: AppColors.warmDark,
                         ),
                       ),
                     ],
@@ -323,7 +323,7 @@ class _WordsPageState extends State<WordsPage> {
                   lang.t('words_empty'),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.homeContent.copyWith(
-                    color: AppColors.muted,
+                    color: AppColors.warmDark,
                   ),
                 ),
               ),
@@ -468,8 +468,8 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     const activeFill = AppColors.sage;
     const activeText = AppColors.linen;
-    const unselectedBg = AppColors.parchment;
-    const unselectedBorder = AppColors.border;
+    const unselectedBg = AppColors.paper;
+    const unselectedBorder = AppColors.cardOutline;
     const unselectedText = AppColors.textDark;
     final pillRadius = BorderRadius.circular(999);
 
@@ -500,8 +500,8 @@ class _FilterChip extends StatelessWidget {
                 border: Border.all(
                   color: selected
                       ? Colors.transparent
-                      : (hovered ? AppColors.gold : unselectedBorder),
-                  width: 0.8,
+                      : (hovered ? AppColors.botanicalGreen : unselectedBorder),
+                  width: 1.2,
                 ),
               ),
               child: Text(
@@ -539,7 +539,7 @@ class _FeaturedQuoteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 1.0),
+        border: Border.all(color: AppColors.cardOutline, width: 1.4),
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.07),
@@ -588,7 +588,7 @@ class _FeaturedQuoteCard extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 12.5,
                 fontWeight: FontWeight.w400,
-                color: AppColors.muted,
+                color: AppColors.warmDark,
               ),
             ),
           ],
@@ -611,9 +611,9 @@ class FamilyQuoteCard extends StatelessWidget {
     return RepaintBoundary(
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.parchment,
+          color: AppColors.paper,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border, width: 1.0),
+          border: Border.all(color: AppColors.cardOutline, width: 1.4),
           boxShadow: [
             BoxShadow(
               color: AppColors.warmDark.withValues(alpha: 0.04),
@@ -689,7 +689,7 @@ class FamilyQuoteCard extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
-                    color: AppColors.muted,
+                    color: AppColors.warmDark,
                   ),
                 ),
               ),

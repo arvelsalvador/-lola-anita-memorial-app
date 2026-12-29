@@ -152,8 +152,8 @@ class _MemberDetailSheet extends StatelessWidget {
 
   const _MemberDetailSheet({required this.member});
 
-  static const Color _cardFill = AppColors.parchment;
-  static const Color _cardBorder = AppColors.border;
+  static const Color _cardFill = AppColors.paper;
+  static const Color _cardBorder = AppColors.cardOutline;
   static const Color _dividerColor = AppColors.border;
   static const Color _mutedInk = AppColors.muted;
   static const Color _accentSienna = AppColors.sienna;
@@ -178,8 +178,8 @@ class _MemberDetailSheet extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: _cardFill,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _cardBorder, width: 1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _cardBorder, width: 1.4),
       ),
       child: child,
     );
@@ -417,7 +417,7 @@ class _MemberDetailSheet extends StatelessWidget {
                   fontFamily: 'Inter',
                   fontSize: 14,
                   height: 1.6,
-                  color: AppColors.textDark,
+                  color: AppColors.warmDark,
                 ),
               ),
             ),
@@ -444,8 +444,7 @@ class _MemberDetailSheet extends StatelessWidget {
                   fontFamily: 'Inter',
                   fontSize: 13.5,
                   height: 1.55,
-                  fontStyle: FontStyle.italic,
-                  color: AppColors.textDark,
+                  color: AppColors.warmDark,
                 ),
               ),
             ),
@@ -619,7 +618,7 @@ class _SheetRow extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 13.5,
                 fontWeight: FontWeight.w400,
-                color: AppColors.muted,
+                color: AppColors.warmDark,
               ),
             ),
           ),

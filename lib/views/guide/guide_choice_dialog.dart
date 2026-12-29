@@ -59,9 +59,9 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: AppColors.parchment,
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: AppColors.border, width: 1.2),
+                color: AppColors.paper,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.cardOutline, width: 1.4),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.warmDark.withValues(alpha: 0.18),
@@ -164,7 +164,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: isCompact ? 12 : 13.5,
-                                    color: AppColors.warmMid,
+                                    color: AppColors.warmDark,
                                     height: 1.4,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -239,7 +239,7 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                                         fontFamily: 'Inter',
                                         fontSize: isCompact ? 12.5 : 13.5,
                                         fontWeight: FontWeight.w500,
-                                        color: AppColors.warmMid,
+                                        color: AppColors.warmDark,
                                       ),
                                     ),
                                   ),
