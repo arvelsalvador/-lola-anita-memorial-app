@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
 
 /// Section heading used across the Story page ("HER WORDS", "HER
 /// JOURNEY", etc.) — clean spaced-caps label.

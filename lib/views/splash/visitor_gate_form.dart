@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/data/visitors/visitor_repository.dart';
-import 'package:nita/views/condolences/candle_section.dart';
-import 'package:nita/widgets/ornament_divider.dart';
-import 'package:nita/widgets/pressable_scale.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/data/visitors/visitor_repository.dart';
+import 'package:nanay_anita/views/condolences/candle_section.dart';
+import 'package:nanay_anita/widgets/ornament_divider.dart';
+import 'package:nanay_anita/widgets/pressable_scale.dart';
 
 /// Required visitor gate shown over the splash: name + full address.
 ///

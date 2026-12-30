@@ -1,16 +1,16 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/controllers/condolences_controller.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/core/utils/navigation.dart';
-import 'package:nita/data/guide/guide_repository.dart';
-import 'package:nita/views/condolences/candle_section.dart';
-import 'package:nita/views/guide/guide_page.dart';
-import 'package:nita/widgets/reveal_on_appear.dart';
+import 'package:nanay_anita/controllers/condolences_controller.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/core/utils/navigation.dart';
+import 'package:nanay_anita/data/guide/guide_repository.dart';
+import 'package:nanay_anita/views/condolences/candle_section.dart';
+import 'package:nanay_anita/views/guide/guide_page.dart';
+import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 
 /// The Pakikiramay (condolences) tab: the visitor lights a virtual candle
 /// in Nanay's memory and leaves a private condolence message for the family.

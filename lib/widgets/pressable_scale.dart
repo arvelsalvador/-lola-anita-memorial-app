@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:nita/core/utils/motion.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
 
 /// Subtle tactile press feedback (`scale(0.97)` on pointer down) aligned with
 /// Emil Kowalski's design-engineering philosophy:

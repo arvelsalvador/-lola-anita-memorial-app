@@ -1,5 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:nita/core/constants/app_timeouts.dart';
+import 'package:nanay_anita/core/constants/app_timeouts.dart';
 
 /// Local-only visitor log for the splash gate: name + address, stored on
 /// this device via [SharedPreferences] so the visitor is greeted by name

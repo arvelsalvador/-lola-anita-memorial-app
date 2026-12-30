@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nita/data/condolences/condolence_repository.dart';
+import 'package:nanay_anita/data/condolences/condolence_repository.dart';
 
 void main() {
   test('validateMessage rejects empty and too-long input', () {

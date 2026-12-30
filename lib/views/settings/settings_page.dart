@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/controllers/install_prompt_controller.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/core/utils/image_decode.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/utils/motion.dart';
-import 'package:nita/core/utils/navigation.dart';
-import 'package:nita/widgets/app_brand_bar.dart';
-import 'package:nita/widgets/app_vector_icons.dart';
-import 'package:nita/widgets/install_app_dialog.dart';
-import 'package:nita/widgets/pressable_scale.dart';
-import 'package:nita/widgets/reveal_on_appear.dart';
+import 'package:nanay_anita/controllers/install_prompt_controller.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/core/utils/image_decode.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/core/utils/navigation.dart';
+import 'package:nanay_anita/widgets/app_brand_bar.dart';
+import 'package:nanay_anita/widgets/app_vector_icons.dart';
+import 'package:nanay_anita/widgets/install_app_dialog.dart';
+import 'package:nanay_anita/widgets/pressable_scale.dart';
+import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 
 part 'settings_about.dart';
 part 'settings_developer.dart';
@@ -381,25 +381,33 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(width: 32),
                       Expanded(
                         child: AnimatedSwitcher(
-                          duration: AppMotion.tab,
-                          reverseDuration: AppMotion.tabExit,
+                          duration: AppMotion.pageEnter,
+                          reverseDuration: Duration.zero,
                           switchInCurve: AppMotion.easeOut,
-                          switchOutCurve: AppMotion.easeOut,
+                          switchOutCurve: Curves.linear,
                           transitionBuilder: (child, animation) {
+                            if (animation.status == AnimationStatus.reverse) {
+                              return const SizedBox.shrink();
+                            }
                             if (AppMotion.reduceMotion(context)) {
                               return FadeTransition(
                                 opacity: animation,
                                 child: child,
                               );
                             }
-                            final slide = Tween<Offset>(
-                              begin: const Offset(0, 0.018),
-                              end: Offset.zero,
-                            ).animate(animation);
                             return FadeTransition(
                               opacity: animation,
-                              child: SlideTransition(
-                                position: slide,
+                              child: AnimatedBuilder(
+                                animation: animation,
+                                builder: (context, child) =>
+                                    Transform.translate(
+                                      offset: Offset(
+                                        0,
+                                        (1.0 - animation.value) *
+                                            AppMotion.pageEnterOffsetY,
+                                      ),
+                                      child: child,
+                                    ),
                                 child: child,
                               ),
                             );

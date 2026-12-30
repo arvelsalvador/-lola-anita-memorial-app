@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/core/constants/app_routes.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/theme/app_theme.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/views/splash/entry_page.dart';
-import 'package:nita/views/splash/splash_page.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/core/constants/app_routes.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/theme/app_theme.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/views/splash/entry_page.dart';
+import 'package:nanay_anita/views/splash/splash_page.dart';
 
-class LolaApp extends StatelessWidget {
+class NanayAnitaApp extends StatelessWidget {
   final GuideController? guideController;
 
-  const LolaApp({super.key, this.guideController});
+  const NanayAnitaApp({super.key, this.guideController});
 
   @override
   Widget build(BuildContext context) {

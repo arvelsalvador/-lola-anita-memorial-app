@@ -1,24 +1,15 @@
 part of 'home_page.dart';
 
-/// Smooth, interruptible enter/exit tab switcher that preserves the full state
-/// and scroll position of every visited tab (just like [IndexedStack]), while
-/// animating both the outgoing tab and the incoming tab cleanly:
-/// - Asymmetric timing: 200ms enter ([AppMotion.tab]), 150ms exit ([AppMotion.tabExit]).
-/// - Symmetric GPU-composited path: fade + subtle 8px vertical shift + 0.99 scale.
-/// - First visits to lazily-mounted tabs animate in cleanly instead of popping.
-/// - Rapid tab taps retarget mid-flight without restarting or leaving ghosts.
-/// - Keyboard-initiated tab jumps (`instant: true`) switch with zero animation.
-/// - Reduced motion drops transform/scale and uses a gentle opacity crossfade.
+/// Smooth, fast, entrance-only tab switcher that preserves the full state and
+/// scroll position of every visited tab (just like [IndexedStack]).
 ///
-/// Glitch-safety rules:
-/// - The widget tree around each tab is structurally identical in every
-///   frame (transforms collapse to identity instead of being removed), so a
-///   tab's subtree is never unmounted/remounted at the start or end of a
-///   transition.
-/// - The incoming tab is always painted on top of the outgoing one.
-/// - The outgoing tab fades out fast from the start (flipped curve) instead
-///   of lingering fully opaque and then popping away.
-/// - A tab's scroll reset happens while it is hidden ([onTabHidden]), never
+/// - No outgoing/exit transition: the previous tab hides immediately so pages
+///   never slide across or double-expose over each other.
+/// - Every visit to a tab plays a crisp, modern GPU-composited in-animation
+///   ([AppMotion.tabSwitchEnter] fade + subtle vertical settle).
+/// - Keyboard-initiated tab jumps (`instant: true`) switch with zero animation.
+/// - Reduced motion drops vertical movement and uses a gentle opacity fade-in.
+/// - A tab's scroll reset happens while it is offstage ([onTabHidden]), never
 ///   on a visible frame.
 class _AnimatedTabStack extends StatefulWidget {
   final int selectedIndex;
@@ -47,19 +38,14 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     widget.tabCount,
     null,
   );
-  // Opacity and directional slide use separate curves: incoming opacity starts
-  // almost immediately for snappy responsiveness, while the subtle horizontal
-  // glide follows tab-bar direction and stays continuous if interrupted.
   late final List<CurvedAnimation?> _fade = List.filled(
     widget.tabCount,
     null,
   );
-  late final List<CurvedAnimation?> _slide = List.filled(
+  late final List<CurvedAnimation?> _rise = List.filled(
     widget.tabCount,
     null,
   );
-  // +1 slides from/toward right, -1 slides from/toward left.
-  late final List<double> _slideSign = List.filled(widget.tabCount, 0.0);
 
   @override
   void initState() {
@@ -72,32 +58,16 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     final ctrl = AnimationController(
       vsync: this,
       duration: AppMotion.tabSwitchEnter,
-      reverseDuration: AppMotion.tabSwitchExit,
       value: initialValue,
     );
-    ctrl.addStatusListener((status) {
-      if (status == AnimationStatus.dismissed && mounted) {
-        setState(() {});
-        // Reset after the tab has gone offstage so the jump is never seen
-        // (and never runs during a build phase).
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          final c = _controllers[index];
-          if (c == null || !c.isDismissed) return;
-          widget.onTabHidden?.call(index);
-        });
-      }
-    });
     _controllers[index] = ctrl;
     _fade[index] = CurvedAnimation(
       parent: ctrl,
-      curve: const Interval(0.05, 1.0, curve: Curves.easeOutCubic),
-      reverseCurve: Curves.easeOutCubic.flipped,
+      curve: Curves.easeOutCubic,
     );
-    _slide[index] = CurvedAnimation(
+    _rise[index] = CurvedAnimation(
       parent: ctrl,
       curve: AppMotion.easeOut,
-      reverseCurve: AppMotion.easeOut.flipped,
     );
   }
 
@@ -108,36 +78,34 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     final prev = oldWidget.selectedIndex;
     if (next == prev) return;
 
-    final isFirstVisit = _controllers[next] == null;
     final instant = widget.instant;
     _ensureController(next, initialValue: instant ? 1.0 : 0.0);
 
-    if (instant) {
-      for (int i = 0; i < widget.tabCount; i++) {
-        final c = _controllers[i];
-        if (c == null) continue;
-        c.value = i == next ? 1.0 : 0.0;
-      }
-      return;
-    }
-
-    final dir = next > prev ? 1.0 : -1.0;
+    // Hide all inactive tabs immediately (no exit transition) and reset the
+    // previous tab's scroll while it is offstage.
     for (int i = 0; i < widget.tabCount; i++) {
+      if (i == next) continue;
       final c = _controllers[i];
-      if (c == null) continue;
-      if (i == next) {
-        _slideSign[i] = dir;
-        c.forward(from: isFirstVisit ? 0.0 : null);
-      } else if (c.value > 0.0) {
-        _slideSign[i] = -dir;
-        c.reverse();
+      if (c != null && c.value != 0.0) {
+        c.value = 0.0;
       }
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.selectedIndex == prev) return;
+      widget.onTabHidden?.call(prev);
+    });
+
+    final nextCtrl = _controllers[next]!;
+    if (instant) {
+      nextCtrl.value = 1.0;
+    } else {
+      nextCtrl.forward(from: 0.0);
     }
   }
 
   @override
   void dispose() {
-    for (final c in [..._fade, ..._slide]) {
+    for (final c in [..._fade, ..._rise]) {
       c?.dispose();
     }
     for (final c in _controllers) {
@@ -152,8 +120,6 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     Widget slot(int i) => widget.visitedTabs.contains(i)
         ? _buildTabSlot(context, i, reduce)
         : SizedBox.shrink(key: ValueKey('tab-slot-$i'));
-    // Active tab last so it paints above the fading-out tab. Slots are keyed,
-    // so reordering moves them without losing state.
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -169,30 +135,25 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
       index,
       initialValue: index == widget.selectedIndex ? 1.0 : 0.0,
     );
-    final ctrl = _controllers[index]!;
     final fade = _fade[index]!;
-    final slide = _slide[index]!;
+    final rise = _rise[index]!;
     final isActive = index == widget.selectedIndex;
-    final isOffstage = !isActive && ctrl.isDismissed;
 
     return Offstage(
       key: ValueKey('tab-slot-$index'),
-      offstage: isOffstage,
+      offstage: !isActive,
       child: IgnorePointer(
         ignoring: !isActive,
         child: FadeTransition(
           opacity: fade,
           child: AnimatedBuilder(
-            animation: slide,
+            animation: rise,
             builder: (context, child) {
-              // Subtle directional horizontal glide matching tab order.
-              // Using the same travel distance for enter and exit keeps
-              // mid-flight reversals mathematically continuous with zero jump.
-              final dx = reduce
+              final dy = reduce
                   ? 0.0
-                  : (1.0 - slide.value) * 14.0 * _slideSign[index];
+                  : (1.0 - rise.value) * AppMotion.pageEnterOffsetY;
               return Transform.translate(
-                offset: Offset(dx, 0),
+                offset: Offset(0, dy),
                 child: child,
               );
             },

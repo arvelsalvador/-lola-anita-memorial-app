@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/controllers/home_controller.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/views/home/home_page.dart';
+import 'package:nanay_anita/controllers/home_controller.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
 
 /// The Story tab must render the long-form Tagalog copy in full on a narrow
 /// window: the quote, the 1940/1958 timeline entries, and the expanded About

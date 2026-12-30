@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:nita/core/constants/app_timeouts.dart';
-import 'package:nita/core/constants/pakikiramay_config.dart';
+import 'package:nanay_anita/core/constants/app_timeouts.dart';
+import 'package:nanay_anita/core/constants/pakikiramay_config.dart';
 
 /// Write-only saver for Pakikiramay messages: sends `name` (from the local
 /// splash gate) + `message` to a Google Apps Script Web App, which appends

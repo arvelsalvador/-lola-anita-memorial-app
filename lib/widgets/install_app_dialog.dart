@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/controllers/install_prompt_controller.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/utils/motion.dart';
-import 'package:nita/widgets/qr_code_box.dart';
+import 'package:nanay_anita/controllers/install_prompt_controller.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/widgets/qr_code_box.dart';
 
 /// Pause before the download pop-up appears after opening the site.
 const Duration _installPromptDelay = Duration(seconds: 2);

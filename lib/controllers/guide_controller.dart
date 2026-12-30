@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
-import 'package:nita/core/constants/app_timeouts.dart';
+import 'package:nanay_anita/core/constants/app_timeouts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Global controller managing onboarding guide visibility, auto-start delays,

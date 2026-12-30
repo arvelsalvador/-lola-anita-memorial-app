@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "nita" "\0"
+            VALUE "FileDescription", "Nanay-Anita" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "nita" "\0"
+            VALUE "InternalName", "Nanay-Anita" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "nita.exe" "\0"
-            VALUE "ProductName", "nita" "\0"
+            VALUE "OriginalFilename", "Nanay-Anita.exe" "\0"
+            VALUE "ProductName", "Nanay-Anita" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

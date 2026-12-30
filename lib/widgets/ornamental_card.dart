@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/theme/app_design_tokens.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 
 /// The app's standard white rounded card shell: soft fill, a hairline
 /// tinted border, and a warm shadow. Parameterized so every card in the

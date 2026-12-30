@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/views/guide/guide_choice_dialog.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/views/guide/guide_choice_dialog.dart';
 
 /// The guide-choice popup puts its close button in a floating overlay at the
 /// card's top-right corner. These tests lock in the gutter that keeps it from

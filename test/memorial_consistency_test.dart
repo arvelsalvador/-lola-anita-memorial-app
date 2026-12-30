@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nita/controllers/family_controller.dart';
-import 'package:nita/controllers/home_controller.dart';
-import 'package:nita/core/constants/memorial.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/utils/display_utils.dart';
+import 'package:nanay_anita/controllers/family_controller.dart';
+import 'package:nanay_anita/controllers/home_controller.dart';
+import 'package:nanay_anita/core/constants/memorial.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/utils/display_utils.dart';
 
 void main() {
   group('Memorial dates stay consistent', () {

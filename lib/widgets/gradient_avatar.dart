@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
 
 /// Circular rose-to-gold gradient badge with a gold hairline ring, used
 /// for initials avatars and photo-like thumbnail placeholders.

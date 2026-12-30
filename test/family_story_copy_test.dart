@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/controllers/family_controller.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/localization/translations_tl.dart';
-import 'package:nita/views/family/family_page.dart';
+import 'package:nanay_anita/controllers/family_controller.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/localization/translations_tl.dart';
+import 'package:nanay_anita/views/family/family_page.dart';
 
 /// Copy + layout guard for the Tagalog member stories shown in the Pamilya
 /// detail sheet. The sheet is the only place these strings render; the cards

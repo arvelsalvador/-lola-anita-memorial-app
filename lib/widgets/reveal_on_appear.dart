@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:nita/core/utils/motion.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
 
-const int kRevealInitialDelayMs = 20;
-const int kRevealStaggerStepMs = 80;
-const int kRevealMaxDelayMs = 480;
+const int kRevealInitialDelayMs = 0;
+const int kRevealStaggerStepMs = 30;
+const int kRevealMaxDelayMs = 150;
 const Duration kRevealDuration = AppMotion.reveal;
 
 /// Subtle, non-blocking entrance animation (opacity + 8px rise) using Emil
@@ -98,7 +98,7 @@ class _RevealOnAppearState extends State<RevealOnAppear>
     }
 
     final offset = widget.beginOffset ??
-        Offset(0, widget.floatUp ? 26.0 : 18.0);
+        Offset(0, widget.floatUp ? 12.0 : 8.0);
     final beginScale = widget.beginScale;
 
     return FadeTransition(

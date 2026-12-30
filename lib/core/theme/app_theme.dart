@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/theme/app_design_tokens.dart';
-import 'package:nita/core/utils/motion.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
 
 /// Single shared Material theme for the entire memorial app.
 ///

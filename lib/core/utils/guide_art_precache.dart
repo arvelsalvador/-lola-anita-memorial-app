@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/utils/image_decode.dart';
-import 'package:nita/views/guide/guide_content.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/utils/image_decode.dart';
+import 'package:nanay_anita/views/guide/guide_content.dart';
 
 /// Decodes every bundled guide pose into Flutter's image cache.
 ///
@@ -23,7 +23,7 @@ Future<void> precacheGuideArt(BuildContext context) async {
 }
 
 /// Pre-decodes the homepage hero portrait at the exact [ResizeImage] key used
-/// by `LolaHeroHeader`, so the portrait renders synchronously on frame 0 of
+/// by `NanayAnitaHeroHeader`, so the portrait renders synchronously on frame 0 of
 /// the splash → homepage transition with zero decode hitch or late pop-in.
 Future<void> precacheHomeHeroArt(BuildContext context) async {
   try {

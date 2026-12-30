@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/controllers/condolences_controller.dart';
-import 'package:nita/views/condolences/candle_section.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/controllers/condolences_controller.dart';
+import 'package:nanay_anita/views/condolences/candle_section.dart';
 
 /// CandleSection is now message-first: splash owns the visitor name,
 /// Pakikiramay only asks "Mensahe para kay Nanay" before lighting and

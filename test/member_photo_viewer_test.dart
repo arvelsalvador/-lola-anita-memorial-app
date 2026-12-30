@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/models/family_model.dart';
-import 'package:nita/views/family/family_page.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/models/family_model.dart';
+import 'package:nanay_anita/views/family/family_page.dart';
 
 /// Tests for the member-DP fullscreen viewer: only the large portrait in
 /// the member detail sheet opens it, with pinch-to-zoom and dismiss that

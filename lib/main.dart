@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/app.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/app.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,5 +21,5 @@ void main() async {
     LanguageProvider.debugCheckTranslationKeysMatch();
   }
   final guideController = await GuideController.create();
-  runApp(LolaApp(guideController: guideController));
+  runApp(NanayAnitaApp(guideController: guideController));
 }

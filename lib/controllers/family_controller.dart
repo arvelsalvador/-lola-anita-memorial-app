@@ -1,5 +1,5 @@
-import 'package:nita/core/constants/memorial.dart';
-import 'package:nita/models/family_model.dart';
+import 'package:nanay_anita/core/constants/memorial.dart';
+import 'package:nanay_anita/models/family_model.dart';
 
 class FamilyController {
   static const FamilyModel data = FamilyModel(

@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/controllers/home_controller.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/core/utils/guide_art_precache.dart';
-import 'package:nita/core/utils/motion.dart';
-import 'package:nita/core/utils/navigation.dart';
-import 'package:nita/views/guide/guide_choice_dialog.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/views/splash/visitor_gate_form.dart';
-import 'package:nita/widgets/app_brand_bar.dart';
-import 'package:nita/widgets/install_app_dialog.dart';
-import 'package:nita/widgets/reveal_on_appear.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/controllers/home_controller.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/core/utils/guide_art_precache.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/core/utils/navigation.dart';
+import 'package:nanay_anita/views/guide/guide_choice_dialog.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/views/splash/visitor_gate_form.dart';
+import 'package:nanay_anita/widgets/app_brand_bar.dart';
+import 'package:nanay_anita/widgets/install_app_dialog.dart';
+import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 
 /// The entry screen shown once to new visitors: collects name and address,
 /// and upon submission presents the Guide-choice popup on the same page
@@ -99,7 +99,7 @@ class _EntryPageState extends State<EntryPage> {
                                     duration: AppMotion.mount,
                                     child: SizedBox(
                                       height: 520,
-                                      child: LolaHeroHeader(
+                                      child: NanayAnitaHeroHeader(
                                         model: grandmother,
                                         showBackdrop: false,
                                       ),

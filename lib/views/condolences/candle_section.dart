@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/controllers/condolences_controller.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/constants/pakikiramay_config.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/data/condolences/condolence_repository.dart';
-import 'package:nita/data/visitors/visitor_repository.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/widgets/candle_widget.dart';
-import 'package:nita/widgets/pressable_scale.dart';
+import 'package:nanay_anita/controllers/condolences_controller.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/constants/pakikiramay_config.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/data/condolences/condolence_repository.dart';
+import 'package:nanay_anita/data/visitors/visitor_repository.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/widgets/candle_widget.dart';
+import 'package:nanay_anita/widgets/pressable_scale.dart';
 
 /// The "Sindihan ang kandila" card: a video of a candle being lit in
 /// Nanay's memory, with a local session counter (Firebase paused).

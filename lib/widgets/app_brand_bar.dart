@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/core/utils/motion.dart';
-import 'package:nita/widgets/app_bottom_nav.dart';
-import 'package:nita/widgets/language_toggle.dart';
-import 'package:nita/widgets/nav_bar_icons.dart';
-import 'package:nita/widgets/pressable_scale.dart';
-import 'package:nita/widgets/top_bar_icons.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/widgets/app_bottom_nav.dart';
+import 'package:nanay_anita/widgets/language_toggle.dart';
+import 'package:nanay_anita/widgets/nav_bar_icons.dart';
+import 'package:nanay_anita/widgets/pressable_scale.dart';
+import 'package:nanay_anita/widgets/top_bar_icons.dart';
 
 /// Shared top bar: "Nanay Anita" + optional visitor greeting on the left,
 /// optional desktop tab navigation in the center, and softly raised circular

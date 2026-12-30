@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
 
 /// Shared UI design tokens extracted from the Homepage (single source of truth)
 /// so every page and component uses one consistent set of radii, borders,

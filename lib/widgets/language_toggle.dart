@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/core/utils/display_utils.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/core/utils/motion.dart';
-import 'package:nita/widgets/pressable_scale.dart';
-import 'package:nita/widgets/top_bar_icons.dart';
+import 'package:nanay_anita/core/utils/display_utils.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/widgets/pressable_scale.dart';
+import 'package:nanay_anita/widgets/top_bar_icons.dart';
 
 /// Circular warm-ivory language switcher with a thin-stroke globe icon;
 /// opens a modal sheet with the app's three languages.

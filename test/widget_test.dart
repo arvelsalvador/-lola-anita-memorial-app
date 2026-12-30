@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nita/app.dart';
-import 'package:nita/views/family/family_page.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/views/settings/settings_page.dart';
-import 'package:nita/views/splash/splash_page.dart';
-import 'package:nita/views/words/words_page.dart';
-import 'package:nita/widgets/app_bottom_nav.dart';
+import 'package:nanay_anita/app.dart';
+import 'package:nanay_anita/views/family/family_page.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/views/settings/settings_page.dart';
+import 'package:nanay_anita/views/splash/splash_page.dart';
+import 'package:nanay_anita/views/words/words_page.dart';
+import 'package:nanay_anita/widgets/app_bottom_nav.dart';
 
 void main() {
   // Each test starts as a first-time visitor: clear the remembered
@@ -101,8 +101,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LolaApp());
-    expect(find.byType(LolaApp), findsOneWidget);
+    await tester.pumpWidget(const NanayAnitaApp());
+    expect(find.byType(NanayAnitaApp), findsOneWidget);
     expect(find.byType(SplashPage), findsOneWidget);
     await tester.pump(const Duration(seconds: 8));
   });
@@ -114,7 +114,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
     // Past the entrance choreography (the hint fades in last).
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 2200));
@@ -142,7 +142,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     // Fresh device: the splash comes first, with no form on screen yet.
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(SplashPage), findsOneWidget);
@@ -170,7 +170,7 @@ void main() {
     // pumpWidget alone would keep the existing route stack.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(SplashPage), findsOneWidget);
@@ -196,7 +196,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
 
     // Splash -> visitor gate -> Home (splash has an infinite petal
     // animation, so use fixed-duration pumps instead of pumpAndSettle).
@@ -221,7 +221,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
 
     // Splash -> Home (Tagalog by default).
     await passGate(tester);
@@ -263,7 +263,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
     await passGate(tester);
 
     // Home/Story tab
@@ -310,7 +310,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
     await passGate(tester);
 
     // Switch to English.
@@ -353,7 +353,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
     await passGate(tester);
 
     // Switch to Bicol via the language toggle.
@@ -385,7 +385,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LolaApp());
+    await tester.pumpWidget(const NanayAnitaApp());
     await passGate(tester);
     expect(find.byType(HomePage), findsOneWidget);
 

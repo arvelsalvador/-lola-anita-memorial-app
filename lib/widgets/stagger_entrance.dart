@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/utils/motion.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
 
 /// Staggered fade + rise entrance: fades a child in over the [begin]-[end]
 /// slice of a shared parent animation, optionally rising from [offset].

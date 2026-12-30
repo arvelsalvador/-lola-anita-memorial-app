@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/views/family/family_page.dart';
-import 'package:nita/widgets/ornamental_card.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/views/family/family_page.dart';
+import 'package:nanay_anita/widgets/ornamental_card.dart';
 
 void main() {
   // Common phone widths — the family member grid must stay centered,

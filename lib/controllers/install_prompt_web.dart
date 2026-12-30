@@ -179,7 +179,7 @@ class InstallPromptPlatform {
     final installedListener = ((JSAny _) {
       _installedInSession = true;
       _deferredPrompt = null;
-      _window['__lolaInstallPrompt'] = null;
+      _window['__nanayAnitaInstallPrompt'] = null;
       _onAvailable?.call();
     }).toJS;
     _installedListener = installedListener;
@@ -195,7 +195,7 @@ class InstallPromptPlatform {
     // A beforeinstallprompt event can only be used once.
     _deferredPrompt = null;
     // Drop the early-captured copy too, so it can never be reused.
-    _window['__lolaInstallPrompt'] = null;
+    _window['__nanayAnitaInstallPrompt'] = null;
     try {
       await promptEvent.prompt().toDart;
       return true;
@@ -227,7 +227,7 @@ class InstallPromptPlatform {
   /// event during the Flutter boot screen.
   void _adoptCapturedPrompt() {
     if (_deferredPrompt != null) return;
-    final captured = _window['__lolaInstallPrompt'];
+    final captured = _window['__nanayAnitaInstallPrompt'];
     if (captured.isA<JSObject>()) {
       _deferredPrompt = _BeforeInstallPromptEvent._(captured as JSObject);
     }

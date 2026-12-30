@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/views/home/home_page.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
 
 /// Short landscape viewports (640x360 and similar) used to overflow the
 /// Home body: the memorial hero kept its 460px floor inside a non-scrolling

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:nita/core/constants/app_timeouts.dart';
-import 'package:nita/core/utils/gallery_assets.dart';
-import 'package:nita/models/gallery_model.dart';
+import 'package:nanay_anita/core/constants/app_timeouts.dart';
+import 'package:nanay_anita/core/utils/gallery_assets.dart';
+import 'package:nanay_anita/models/gallery_model.dart';
 
 /// Data-layer mapping for gallery assets.
 ///

@@ -1,21 +1,21 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/core/utils/image_decode.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/utils/display_utils.dart';
-import 'package:nita/core/utils/motion.dart';
-import 'package:nita/core/utils/navigation.dart';
-import 'package:nita/controllers/words_controller.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/data/guide/guide_repository.dart';
-import 'package:nita/models/words_model.dart';
-import 'package:nita/views/guide/guide_page.dart';
-import 'package:nita/widgets/gradient_avatar.dart';
-import 'package:nita/widgets/pressable_scale.dart';
-import 'package:nita/widgets/reveal_on_appear.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/core/utils/image_decode.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/utils/display_utils.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/core/utils/navigation.dart';
+import 'package:nanay_anita/controllers/words_controller.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/data/guide/guide_repository.dart';
+import 'package:nanay_anita/models/words_model.dart';
+import 'package:nanay_anita/views/guide/guide_page.dart';
+import 'package:nanay_anita/widgets/gradient_avatar.dart';
+import 'package:nanay_anita/widgets/pressable_scale.dart';
+import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 
 /// Words tab — the family's words for Lola Anita, redesigned to match the
 /// new mockup: a serif title + italic subtitle, filter chips (Lahat /

@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/data/visitors/visitor_repository.dart';
-import 'package:nita/views/splash/visitor_gate_form.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/data/visitors/visitor_repository.dart';
+import 'package:nanay_anita/views/splash/visitor_gate_form.dart';
 
 class _ControlledRepo extends VisitorRepository {
   final List<String> calls = <String>[];

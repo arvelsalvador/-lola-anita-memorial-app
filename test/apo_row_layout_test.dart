@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/views/family/family_page.dart';
-import 'package:nita/models/family_model.dart';
-import 'package:nita/controllers/family_controller.dart';
-import 'package:nita/widgets/ornamental_card.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/views/family/family_page.dart';
+import 'package:nanay_anita/models/family_model.dart';
+import 'package:nanay_anita/controllers/family_controller.dart';
+import 'package:nanay_anita/widgets/ornamental_card.dart';
 
 /// Regression tests for the Mga Apo grid layout: grandchildren must be
 /// stacked into vertical columns by their parent branch (one column per

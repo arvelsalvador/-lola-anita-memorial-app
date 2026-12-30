@@ -3,20 +3,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/utils/navigation.dart';
-import 'package:nita/controllers/gallery_controller.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/data/guide/guide_repository.dart';
-import 'package:nita/models/gallery_model.dart';
-import 'package:nita/views/family/family_page.dart';
-import 'package:nita/views/gallery/gallery_page.dart';
-import 'package:nita/views/guide/guide_content.dart';
-import 'package:nita/views/guide/guide_page.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/widgets/app_bottom_nav.dart';
-import 'package:nita/widgets/app_brand_bar.dart';
-import 'package:nita/widgets/language_toggle.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/utils/navigation.dart';
+import 'package:nanay_anita/controllers/gallery_controller.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/data/guide/guide_repository.dart';
+import 'package:nanay_anita/models/gallery_model.dart';
+import 'package:nanay_anita/views/family/family_page.dart';
+import 'package:nanay_anita/views/gallery/gallery_page.dart';
+import 'package:nanay_anita/views/guide/guide_content.dart';
+import 'package:nanay_anita/views/guide/guide_page.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/widgets/app_bottom_nav.dart';
+import 'package:nanay_anita/widgets/app_brand_bar.dart';
+import 'package:nanay_anita/widgets/language_toggle.dart';
 
 void main() {
   setUp(() {

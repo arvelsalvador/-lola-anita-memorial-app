@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/controllers/home_controller.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/widgets/balanced_justify_text.dart';
+import 'package:nanay_anita/controllers/home_controller.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/widgets/balanced_justify_text.dart';
 
 /// Lays [text] out exactly like the card does (same style, maxLines,
 /// ellipsis, and the width the widget actually renders at) and asserts the

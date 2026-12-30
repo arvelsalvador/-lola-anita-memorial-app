@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'package:nita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
 
 /// The Huling Araw candle: a wax pillar with drips on a golden saucer.
 ///

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:nita/core/constants/memorial.dart';
-import 'package:nita/models/home_model.dart';
+import 'package:nanay_anita/core/constants/memorial.dart';
+import 'package:nanay_anita/models/home_model.dart';
 
 class HomeController extends ChangeNotifier {
   static const int tabCount = 5;

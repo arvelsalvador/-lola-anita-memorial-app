@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nita/models/words_model.dart';
+import 'package:nanay_anita/models/words_model.dart';
 
 /// Quotes for the Words tab only (matches words_page.dart).
 /// Candle state lives in CondolencesController so each page owns its logic.

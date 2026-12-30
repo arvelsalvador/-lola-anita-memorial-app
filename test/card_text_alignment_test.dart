@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/controllers/home_controller.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/widgets/balanced_justify_text.dart';
+import 'package:nanay_anita/controllers/home_controller.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/widgets/balanced_justify_text.dart';
 
 void main() {
   testWidgets('story card copy is justified', (tester) async {

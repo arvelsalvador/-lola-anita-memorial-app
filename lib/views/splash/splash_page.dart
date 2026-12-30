@@ -2,20 +2,20 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/constants/app_routes.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/core/utils/guide_art_precache.dart';
-import 'package:nita/core/utils/motion.dart';
-import 'package:nita/core/utils/navigation.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/controllers/home_controller.dart';
-import 'package:nita/models/home_model.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/views/splash/entry_page.dart';
-import 'package:nita/data/visitors/visitor_repository.dart';
-import 'package:nita/widgets/language_toggle.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/constants/app_routes.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/core/utils/guide_art_precache.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/core/utils/navigation.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/controllers/home_controller.dart';
+import 'package:nanay_anita/models/home_model.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/views/splash/entry_page.dart';
+import 'package:nanay_anita/data/visitors/visitor_repository.dart';
+import 'package:nanay_anita/widgets/language_toggle.dart';
 
 /// Splash screen shown on app launch. Always the first screen: after
 /// [_autoAdvanceDelay] it advances on its own to the visitor form (name +

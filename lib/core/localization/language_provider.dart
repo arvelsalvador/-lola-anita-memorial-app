@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/constants/app_timeouts.dart';
-import 'package:nita/core/localization/translations_en.dart';
-import 'package:nita/core/localization/translations_tl.dart';
-import 'package:nita/core/localization/translations_bi.dart';
+import 'package:nanay_anita/core/constants/app_timeouts.dart';
+import 'package:nanay_anita/core/localization/translations_en.dart';
+import 'package:nanay_anita/core/localization/translations_tl.dart';
+import 'package:nanay_anita/core/localization/translations_bi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppLanguage { english, tagalog, bicol }

@@ -4,20 +4,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nita/controllers/condolences_controller.dart';
-import 'package:nita/controllers/gallery_controller.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/controllers/home_controller.dart';
-import 'package:nita/controllers/words_controller.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/models/gallery_model.dart';
-import 'package:nita/views/condolences/condolences_page.dart';
-import 'package:nita/views/family/family_page.dart';
-import 'package:nita/views/gallery/gallery_page.dart';
-import 'package:nita/views/guide/guide_page.dart';
-import 'package:nita/views/home/home_page.dart';
-import 'package:nita/views/words/words_page.dart';
-import 'package:nita/widgets/app_bottom_nav.dart';
+import 'package:nanay_anita/controllers/condolences_controller.dart';
+import 'package:nanay_anita/controllers/gallery_controller.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/controllers/home_controller.dart';
+import 'package:nanay_anita/controllers/words_controller.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/models/gallery_model.dart';
+import 'package:nanay_anita/views/condolences/condolences_page.dart';
+import 'package:nanay_anita/views/family/family_page.dart';
+import 'package:nanay_anita/views/gallery/gallery_page.dart';
+import 'package:nanay_anita/views/guide/guide_page.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
+import 'package:nanay_anita/views/words/words_page.dart';
+import 'package:nanay_anita/widgets/app_bottom_nav.dart';
 
 void main() {
   setUp(() {

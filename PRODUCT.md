@@ -7,12 +7,12 @@ web
 ## Users
 
 - Her family — children, grandchildren, siblings, and relatives who want a lasting place to remember her, revisit her story, and see photos of her life.
-- Anyone who knew Lola Anita Daiz Lumbao ("Nanay Nita") and wishes to pay respects — the memorial is public, so extended family, friends, and community visitors should all be able to experience it without an account.
+- Anyone who knew Nanay Anita Daiz Lumbao ("Nanay Anita") and wishes to pay respects — the memorial is public, so extended family, friends, and community visitors should all be able to experience it without an account.
 - Visitors open the app across devices equally (phones, tablets, desktops) and it is distributed as a hosted website rather than an app-store install.
 
 ## Product Purpose
 
-A permanent digital memorial for Lola Anita Daiz Lumbao: a place to keep her story, her words, her family, and her photographs alive. Success means a visitor can honor her memory — light a candle, read about her life, browse the family, and leave feeling her presence and the family's love.
+A permanent digital memorial for Nanay Anita Daiz Lumbao: a place to keep her story, her words, her family, and her photographs alive. Success means a visitor can honor her memory — light a candle, read about her life, browse the family, and leave feeling her presence and the family's love.
 
 ## Positioning
 
@@ -41,7 +41,7 @@ A family-authored, trilingual (English, Tagalog, Bicol) memorial that combines a
 
 ## Brand Commitments
 
-- Subject: Lola Anita Daiz Lumbao, called "Nanay Nita."
+- Subject: Nanay Anita Daiz Lumbao, called "Nanay Anita."
 - Titles and taglines already in use: "In Loving Memory" / "Sa Mahal na Alaala" (app title), "Beloved grandmother, keeper of stories."
 - Her husband: Lolo Salvador V. Lumbao (54 years of marriage, six children raised together).
 - The existing visual language in code (warm cream/rose/gold palette, Georgia serif) is incumbent implementation, not a confirmed brand commitment; changing it is allowed but should be a deliberate decision.

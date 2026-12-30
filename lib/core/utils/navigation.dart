@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/utils/motion.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
 
 /// Consistent page route used for pushed views and full-screen overlays.
 ///
-/// Uses Emil Kowalski's crisp ease-out curve with asymmetric enter/exit timing
-/// (240ms enter, 180ms exit) and a subtle fade + gentle rise (or pure fade for
-/// non-opaque overlays / reduced-motion users).
+/// Uses a fast, modern entrance-only animation ([AppMotion.pageEnter] fade +
+/// gentle upward settle, with no outgoing/reverse transition). Non-opaque
+/// overlays and reduced-motion users get a clean opacity fade-in.
 Route<T> fadeRoute<T>(
   Widget page, {
   Duration duration = AppMotion.pageEnter,
@@ -68,7 +68,7 @@ Route<T> splashHandoffRoute<T>(
       return FadeTransition(opacity: curved, child: child);
     },
     transitionDuration: animate ? duration : Duration.zero,
-    reverseTransitionDuration: animate ? AppMotion.pageExit : Duration.zero,
+    reverseTransitionDuration: Duration.zero,
   );
 }
 

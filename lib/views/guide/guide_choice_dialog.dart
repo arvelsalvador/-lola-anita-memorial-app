@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/utils/guide_art_precache.dart';
-import 'package:nita/core/utils/motion.dart';
-import 'package:nita/views/guide/guide_content.dart';
-import 'package:nita/widgets/pressable_scale.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/utils/guide_art_precache.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/views/guide/guide_content.dart';
+import 'package:nanay_anita/widgets/pressable_scale.dart';
 
 /// Shows the guide-choice popup as a modal dialog with a dark scrim,
 /// cream ornamental card, waving mascot on the left, left-aligned title & body,

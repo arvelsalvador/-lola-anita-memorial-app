@@ -5,18 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/core/ui/responsive.dart';
-import 'package:nita/core/utils/guide_art_precache.dart';
-import 'package:nita/data/guide/guide_repository.dart';
-import 'package:nita/data/visitors/visitor_repository.dart';
-import 'package:nita/views/guide/guide_content.dart';
-import 'package:nita/widgets/app_bottom_nav.dart';
-import 'package:nita/widgets/app_brand_bar.dart';
-import 'package:nita/widgets/app_vector_icons.dart';
-import 'package:nita/widgets/top_bar_icons.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/ui/responsive.dart';
+import 'package:nanay_anita/core/utils/guide_art_precache.dart';
+import 'package:nanay_anita/data/guide/guide_repository.dart';
+import 'package:nanay_anita/data/visitors/visitor_repository.dart';
+import 'package:nanay_anita/views/guide/guide_content.dart';
+import 'package:nanay_anita/widgets/app_bottom_nav.dart';
+import 'package:nanay_anita/widgets/app_brand_bar.dart';
+import 'package:nanay_anita/widgets/app_vector_icons.dart';
+import 'package:nanay_anita/widgets/top_bar_icons.dart';
 
 /// Which tour a [GuidePage] runs.
 enum GuideTour {

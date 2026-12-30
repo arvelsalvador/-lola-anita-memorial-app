@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/views/family/family_page.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/views/family/family_page.dart';
 
 /// Regression tests for the family page localization bug: the English map
 /// used to carry Tagalog values for the group labels ("Mga Anak", "Mga

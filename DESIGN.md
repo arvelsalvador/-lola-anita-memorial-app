@@ -1,6 +1,6 @@
 ---
-name: In Loving Memory — A Memorial for Lola Anita
-description: A trilingual memorial for Lola Anita Daiz Lumbao — cream ground, rose ruled lines, gold diamonds, paper cards, Playfair Display headings with Inter body text throughout.
+name: In Loving Memory — A Memorial for Nanay Anita
+description: A trilingual memorial for Nanay Anita Daiz Lumbao — cream ground, rose ruled lines, gold diamonds, paper cards, Playfair Display headings with Inter body text throughout.
 colors:
   warm-dark: "#2E1F17"
   warm-mid: "#6B4C3B"
@@ -104,7 +104,7 @@ components:
     padding: "12px 8px"
 ---
 
-# Design System: In Loving Memory — A Memorial for Lola Anita
+# Design System: In Loving Memory — A Memorial for Nanay Anita
 
 ## Overview
 

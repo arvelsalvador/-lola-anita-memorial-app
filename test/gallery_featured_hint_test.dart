@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nita/controllers/gallery_controller.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/models/gallery_model.dart';
-import 'package:nita/views/gallery/gallery_page.dart';
+import 'package:nanay_anita/controllers/gallery_controller.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/models/gallery_model.dart';
+import 'package:nanay_anita/views/gallery/gallery_page.dart';
 
 /// The featured card is the entry point to the highlights slideshow. It must
 /// say so in words, not only with a play badge and chevron, and the hint has

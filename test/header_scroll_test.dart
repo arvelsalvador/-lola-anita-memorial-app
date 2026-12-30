@@ -2,13 +2,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:nita/core/localization/language_provider.dart';
-import 'package:nita/controllers/gallery_controller.dart';
-import 'package:nita/controllers/home_controller.dart';
-import 'package:nita/controllers/words_controller.dart';
-import 'package:nita/controllers/condolences_controller.dart';
-import 'package:nita/controllers/guide_controller.dart';
-import 'package:nita/views/home/home_page.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/controllers/gallery_controller.dart';
+import 'package:nanay_anita/controllers/home_controller.dart';
+import 'package:nanay_anita/controllers/words_controller.dart';
+import 'package:nanay_anita/controllers/condolences_controller.dart';
+import 'package:nanay_anita/controllers/guide_controller.dart';
+import 'package:nanay_anita/views/home/home_page.dart';
 
 void _noop(int _) {}
 
@@ -65,7 +65,7 @@ void main() {
     // At rest the hero is fully expanded, below the fixed top bar.
     final brandBefore = tester.getTopLeft(find.text('nanay anita')).dy;
     final heroTopBefore = tester
-        .getTopLeft(find.byType(LolaHeroHeader, skipOffstage: false))
+        .getTopLeft(find.byType(NanayAnitaHeroHeader, skipOffstage: false))
         .dy;
     expect(_heroHeight(tester), greaterThan(0));
     expect(heroTopBefore, greaterThan(brandBefore));
@@ -231,7 +231,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     // The new drag recognizer must not swallow the portrait's tap.
-    await tester.tap(find.byType(LolaHeroHeader).first);
+    await tester.tap(find.byType(NanayAnitaHeroHeader).first);
     await tester.pump();
 
     expect(openedTab, 1);

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
 
 void main() {
   test('EN, TL and BI maps contain exactly the same keys', () {

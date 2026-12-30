@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
 
 /// Centerpiece of an [OrnamentDivider]: a small gold diamond (default),
 /// a dot, or a rotated leaf.

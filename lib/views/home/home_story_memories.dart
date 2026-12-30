@@ -99,7 +99,7 @@ class StoryPage extends StatelessWidget {
         SliverToBoxAdapter(
           child: SizedBox(
             height: heroHeight,
-            child: LolaHeroHeader(
+            child: NanayAnitaHeroHeader(
               model: HomeController.grandmother,
               entrance: entrance,
             ),

@@ -1,4 +1,4 @@
-import 'package:nita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/localization/language_provider.dart';
 
 /// Pure display formatting helpers.
 ///

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:nita/core/constants/app_timeouts.dart';
-import 'package:nita/data/gallery/gallery_repository.dart';
-import 'package:nita/models/gallery_model.dart';
+import 'package:nanay_anita/core/constants/app_timeouts.dart';
+import 'package:nanay_anita/data/gallery/gallery_repository.dart';
+import 'package:nanay_anita/models/gallery_model.dart';
 
 /// Thin state holder for the gallery tab.
 ///

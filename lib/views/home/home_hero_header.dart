@@ -6,8 +6,8 @@ part of 'home_page.dart';
 /// Nanay Anita flanked by symmetrical white lilies and olive sprigs,
 /// PlayfairDisplay name, olive-outlined `1940 • 2025` pill, heart divider,
 /// two-line italic memorial quote, and diamond divider.
-class LolaHeroHeader extends StatelessWidget {
-  const LolaHeroHeader({
+class NanayAnitaHeroHeader extends StatelessWidget {
+  const NanayAnitaHeroHeader({
     super.key,
     required this.model,
     this.onTap,

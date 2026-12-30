@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nita/data/visitors/visitor_repository.dart';
+import 'package:nanay_anita/data/visitors/visitor_repository.dart';
 
 void main() {
   setUp(() {

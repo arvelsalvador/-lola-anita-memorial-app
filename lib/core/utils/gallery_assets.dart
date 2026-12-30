@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-import 'package:nita/core/constants/app_timeouts.dart';
+import 'package:nanay_anita/core/constants/app_timeouts.dart';
 
 /// Support assets that happen to live in the gallery folder but are not
 /// gallery photos: hero header background, memorial frame, profile photo,

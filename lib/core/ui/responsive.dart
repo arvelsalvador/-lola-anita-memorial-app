@@ -1,8 +1,8 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
-import 'package:nita/core/constants/app_constants.dart';
-import 'package:nita/core/utils/motion.dart';
+import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
 
 /// Shared responsive breakpoints, spacing helpers, and adaptive modal helper
 /// so the memorial scales cleanly across phones, tablets, and desktop web

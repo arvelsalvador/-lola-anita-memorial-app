@@ -1,6 +1,6 @@
-# nita
+# Nanay-Anita
 
-Flutter memorial app for Lola Anita.
+Flutter memorial app for Nanay Anita.
 
 ## Connect Supabase
 
@@ -13,7 +13,7 @@ Credentials are never stored in code — they are read at build time.
   - `SUPABASE_DB_URL` — the **Session pooler** Postgres URI (`postgresql://postgres.mpvkblyvfizjiatsrkck:PASSWORD@aws-0-....pooler.supabase.com:5432/postgres`) from Supabase **Connect → Connection string → URI → Session pooler**. Used only by GitHub Actions to run database migrations; never baked into the web app.
 
   The workflow in `.github/workflows/database.yml` applies pending database migrations and runs a database health check, and `.github/workflows/keep-alive.yml` keeps the free Supabase project awake.
-- **VS Code:** copy `env.example.json` to `env.json`, fill in the two values, then pick the **"nita (Windows + Supabase)"** launch config. `env.json` is git-ignored.
+- **VS Code:** copy `env.example.json` to `env.json`, fill in the two values, then pick the **"Nanay-Anita (Windows + Supabase)"** launch config. `env.json` is git-ignored.
 - **Terminal:**
   ```
   flutter run --dart-define=SUPABASE_URL=https://REF.supabase.co \

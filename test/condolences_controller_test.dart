@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nita/controllers/condolences_controller.dart';
+import 'package:nanay_anita/controllers/condolences_controller.dart';
 
 void main() {
   test('displayCount falls back to 124 seed before remote loads', () {

@@ -48,22 +48,22 @@ abstract final class AppMotion {
   static const Duration tab = Duration(milliseconds: 420);
   static const Duration tabExit = Duration(milliseconds: 120);
 
-  /// Main page (bottom-nav tab) switch: fast, modern directional glide + fade.
-  static const Duration tabSwitchEnter = Duration(milliseconds: 210);
-  static const Duration tabSwitchExit = Duration(milliseconds: 120);
+  /// Main page (bottom-nav tab) switch: fast, modern entrance-only glide + fade.
+  static const Duration tabSwitchEnter = Duration(milliseconds: 220);
+  static const Duration tabSwitchExit = Duration.zero;
 
   /// Subtle app/view mount entrance duration (non-blocking).
-  static const Duration mount = Duration(milliseconds: 280);
+  static const Duration mount = Duration(milliseconds: 220);
 
   /// Gentle opacity-only duration used under OS reduced-motion preferences.
   static const Duration reducedFade = Duration(milliseconds: 160);
 
-  /// Page transition enter / exit (asymmetric: exit faster than enter).
-  static const Duration pageEnter = Duration(milliseconds: 460);
-  static const Duration pageExit = Duration(milliseconds: 300);
+  /// Page entrance-only timing (no outgoing/reverse transition).
+  static const Duration pageEnter = Duration(milliseconds: 220);
+  static const Duration pageExit = Duration.zero;
 
-  /// Seamless shared-ground cross-dissolve leaving the splash / entry screen.
-  static const Duration splashHandoff = Duration(milliseconds: 520);
+  /// Fast shared-ground fade-in leaving the splash / entry screen.
+  static const Duration splashHandoff = Duration(milliseconds: 240);
 
   /// Single unified first-visit choreography for the homepage hero & fold.
   static const Duration homeEntrance = Duration(milliseconds: 1300);
@@ -81,7 +81,10 @@ abstract final class AppMotion {
   static const Duration sheetExit = Duration(milliseconds: 240);
 
   /// Subtle content entrance duration (non-blocking).
-  static const Duration reveal = Duration(milliseconds: 520);
+  static const Duration reveal = Duration(milliseconds: 260);
+
+  /// Subtle vertical settle distance (in logical pixels) for page entrances.
+  static const double pageEnterOffsetY = 10.0;
 
   /// Default active-press scale for interactive buttons and cards.
   static const double pressScale = 0.97;
@@ -171,87 +174,36 @@ abstract final class AppMotion {
     beginScale: 0.96,
   );
 
-  /// Coordinated page enter/exit transition using [easeOut] and GPU-composited
-  /// transforms/opacity only:
-  /// - Incoming route (`animation`): fades in, rises subtly (`Offset(0, 0.024)`),
-  ///   and settles from [pageBeginScale] (`0.985`) to `1.0`.
-  /// - Outgoing route underneath (`secondaryAnimation`): recedes softly
-  ///   (`opacity 1.0 → 0.88`, `scale 1.0 → 0.98`, `Offset(0, -0.014)`), and
-  ///   glides back into place when the upper route pops.
-  /// - Under reduced motion, drops positional/scale transforms and keeps a
-  ///   gentle opacity crossfade.
+  /// Fast, modern entrance-only page animation using [easeOut] and
+  /// GPU-composited transforms/opacity only:
+  /// - Incoming route (`animation`): fades in and settles gently upward
+  ///   ([pageEnterOffsetY] → `0`), with no outgoing/receding transition on the
+  ///   previous route.
+  /// - Under reduced motion, drops positional movement and keeps a crisp
+  ///   opacity fade-in.
   static Widget pageTransitionBuilder(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final primaryCurved = CurvedAnimation(
-      parent: animation,
-      curve: easeOut,
-      reverseCurve: easeOut,
-    );
-    final secondaryCurved = CurvedAnimation(
-      parent: secondaryAnimation,
-      curve: easeOut,
-      reverseCurve: easeOut,
-    );
+    final fade = animation.drive(CurveTween(curve: Curves.easeOutCubic));
 
     if (reduceMotion(context)) {
-      final outgoingOpacity = Tween<double>(
-        begin: 1.0,
-        end: 0.92,
-      ).animate(secondaryCurved);
-      return FadeTransition(
-        opacity: primaryCurved,
-        child: FadeTransition(
-          opacity: outgoingOpacity,
-          child: child,
-        ),
-      );
+      return FadeTransition(opacity: fade, child: child);
     }
 
-    final enterSlide = Tween<Offset>(
-      begin: const Offset(0, 0.06),
-      end: Offset.zero,
-    ).animate(primaryCurved);
-    final enterScale = Tween<double>(
-      begin: pageBeginScale,
-      end: 1.0,
-    ).animate(primaryCurved);
-
-    final exitOpacity = Tween<double>(
-      begin: 1.0,
-      end: 0.88,
-    ).animate(secondaryCurved);
-    final exitSlide = Tween<Offset>(
-      begin: Offset.zero,
-      end: const Offset(0, -0.014),
-    ).animate(secondaryCurved);
-    final exitScale = Tween<double>(
-      begin: 1.0,
-      end: pageRecedeScale,
-    ).animate(secondaryCurved);
+    final glide = animation.drive(CurveTween(curve: easeOut));
 
     return FadeTransition(
-      opacity: primaryCurved,
-      child: SlideTransition(
-        position: enterSlide,
-        child: ScaleTransition(
-          scale: enterScale,
-          alignment: Alignment.center,
-          child: FadeTransition(
-            opacity: exitOpacity,
-            child: SlideTransition(
-              position: exitSlide,
-              child: ScaleTransition(
-                scale: exitScale,
-                alignment: Alignment.center,
-                child: child,
-              ),
-            ),
-          ),
+      opacity: fade,
+      child: AnimatedBuilder(
+        animation: glide,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, (1.0 - glide.value) * pageEnterOffsetY),
+          child: child,
         ),
+        child: child,
       ),
     );
   }
