@@ -28,7 +28,7 @@ const Map<String, String> translationsTl = {
   'visitor_address_required': 'Pakilagay ang iyong address upang magpatuloy.',
   'visitor_address_invalid': 'Pakilagay ang kumpletong address (min 3 letra).',
   'visitor_privacy_private': 'Pribado ang iyong address at mensahe',
-  'header_greeting': 'Kumusta, {name}',
+  'header_greeting': 'Musta, {name}',
   'hero_portrait_label': 'Larawan ni {name}',
   'hero_years_label': 'Nabuhay mula {birth} hanggang {passing}',
   'section_her_words': 'Kanyang mga salita',

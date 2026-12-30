@@ -5,11 +5,13 @@ import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/core/localization/language_provider.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/app_vector_icons.dart';
 import 'package:nita/widgets/install_app_dialog.dart';
 import 'package:nita/widgets/pressable_scale.dart';
+import 'package:nita/widgets/reveal_on_appear.dart';
 
 part 'settings_about.dart';
 part 'settings_developer.dart';
@@ -378,12 +380,38 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                       const SizedBox(width: 32),
                       Expanded(
-                        child: selectedEntry == null
-                            ? const SizedBox.shrink()
-                            : SingleChildScrollView(
-                                padding: const EdgeInsets.only(bottom: 32),
-                                child: selectedEntry.detailContent(context),
+                        child: AnimatedSwitcher(
+                          duration: AppMotion.tab,
+                          reverseDuration: AppMotion.tabExit,
+                          switchInCurve: AppMotion.easeOut,
+                          switchOutCurve: AppMotion.easeOut,
+                          transitionBuilder: (child, animation) {
+                            if (AppMotion.reduceMotion(context)) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              );
+                            }
+                            final slide = Tween<Offset>(
+                              begin: const Offset(0, 0.018),
+                              end: Offset.zero,
+                            ).animate(animation);
+                            return FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: slide,
+                                child: child,
                               ),
+                            );
+                          },
+                          child: selectedEntry == null
+                              ? const SizedBox.shrink(key: ValueKey('empty'))
+                              : SingleChildScrollView(
+                                  key: ValueKey(selectedEntry.titleKey),
+                                  padding: const EdgeInsets.only(bottom: 32),
+                                  child: selectedEntry.detailContent(context),
+                                ),
+                        ),
                       ),
                     ],
                   ),
@@ -405,14 +433,18 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         child: Column(
                           children: [
-                            _SearchBar(
-                              controller: _searchController,
-                              hint: lang.t('settings_search_hint'),
-                              onChanged: (v) => setState(() => _query = v),
-                              onClear: () {
-                                _searchController.clear();
-                                setState(() => _query = '');
-                              },
+                            RevealOnAppear(
+                              id: 'settings-search',
+                              index: 0,
+                              child: _SearchBar(
+                                controller: _searchController,
+                                hint: lang.t('settings_search_hint'),
+                                onChanged: (v) => setState(() => _query = v),
+                                onClear: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                              ),
                             ),
                             const SizedBox(height: 16),
                             if (visible.isEmpty)
@@ -431,7 +463,12 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                               )
                             else
-                              buildMenuCard(masterDetail: false),
+                              RevealOnAppear(
+                                id: 'settings-menu-card',
+                                index: 1,
+                                beginScale: 0.99,
+                                child: buildMenuCard(masterDetail: false),
+                              ),
                             const SizedBox(height: 32),
                             const SizedBox(height: 24),
                             footer,

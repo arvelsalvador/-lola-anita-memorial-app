@@ -71,6 +71,8 @@ class _InteractiveFamilyTreeView extends StatefulWidget {
   final GlobalKey viewportKey;
   final GlobalKey firstMemberKey;
   final GlobalKey zoomPillKey;
+  final _TreeFocus activeFocus;
+  final ValueChanged<_TreeFocus>? onFocusChanged;
   final ValueNotifier<int>? activeTab;
   final bool locked;
   final bool suppressIdleHint;
@@ -80,6 +82,8 @@ class _InteractiveFamilyTreeView extends StatefulWidget {
     required this.viewportKey,
     required this.firstMemberKey,
     required this.zoomPillKey,
+    this.activeFocus = _TreeFocus.lola,
+    this.onFocusChanged,
     this.activeTab,
     required this.locked,
     this.suppressIdleHint = false,
@@ -112,7 +116,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
 
   Size _viewportSize = Size.zero;
   bool _didInitialFrame = false;
-  _TreeFocus _activeFocus = _TreeFocus.lola;
+  late _TreeFocus _activeFocus = widget.activeFocus;
 
   static const int _familyTab = 2;
   static const Duration _idleDelay = Duration(seconds: 10);
@@ -453,7 +457,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
     if (_viewportSize.isEmpty) return;
     final isWide = _viewportSize.width >= Responsive.desktopBreakpoint;
     final padH = isWide ? 36.0 : 6.0;
-    final padTop = isWide ? 68.0 : 62.0;
+    final padTop = isWide ? 28.0 : 20.0;
     final padBottom = isWide ? 48.0 : 96.0;
     final availW = (_viewportSize.width - padH * 2).clamp(120.0, 2000.0);
     final availH = (_viewportSize.height - padTop - padBottom).clamp(
@@ -485,21 +489,32 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
 
     _matrixAnim = Matrix4Tween(begin: _transform.value.clone(), end: target)
         .animate(
-          CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+          CurvedAnimation(parent: _animController, curve: AppMotion.easeOut),
         );
     _animController.forward(from: 0);
   }
 
-  void resetToLineage() {
+  void resetToLineage({bool animate = false}) {
+    if (animate) {
+      _onCanvasMoved();
+    }
     if (_activeFocus != _TreeFocus.lola) {
       setState(() => _activeFocus = _TreeFocus.lola);
     }
-    _fitRect(_lineageBounds, animate: false, maxScale: 1.2);
+    widget.onFocusChanged?.call(_TreeFocus.lola);
+    _fitRect(_lineageBounds, animate: animate, maxScale: 1.2);
+  }
+
+  void focusOn(_TreeFocus focus) {
+    _selectFocus(focus);
   }
 
   void _selectFocus(_TreeFocus focus) {
     _onCanvasMoved();
-    setState(() => _activeFocus = focus);
+    if (_activeFocus != focus) {
+      setState(() => _activeFocus = focus);
+    }
+    widget.onFocusChanged?.call(focus);
     switch (focus) {
       case _TreeFocus.lola:
         _fitRect(_lineageBounds, maxScale: 1.2);
@@ -538,92 +553,12 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
     final lang = context.watch<LanguageProvider>();
     final isDesktop = Responsive.isDesktop(context);
     final hPad = isDesktop ? 32.0 : 16.0;
-    final focusFilters = <Widget>[
-      _LegendItem(
-        label: 'Lola',
-        active: _activeFocus == _TreeFocus.lola,
-        onTap: () => _selectFocus(_TreeFocus.lola),
-        leading: Container(
-          width: isDesktop ? 26 : 22,
-          height: isDesktop ? 26 : 22,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppColors.paper,
-              width: 1.5,
-            ),
-          ),
-          child: ClipOval(
-            child: Image.asset(
-              FamilyController.data.rootMember.photoPath!,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.medium,
-              cacheWidth: ImageDecode.width(isDesktop ? 52 : 44, context),
-            ),
-          ),
-        ),
-      ),
-      _LegendItem(
-        label: lang.isEnglish ? 'Children' : 'Anak',
-        active: _activeFocus == _TreeFocus.anak,
-        onTap: () => _selectFocus(_TreeFocus.anak),
-        leading: Icon(
-          Icons.person_outline_rounded,
-          size: isDesktop ? 19 : 16,
-          color: _activeFocus == _TreeFocus.anak
-              ? AppColors.linen
-              : AppColors.warmDark,
-        ),
-      ),
-      _LegendItem(
-        label: lang.isEnglish ? 'Grandchildren' : 'Apo',
-        active: _activeFocus == _TreeFocus.apo,
-        onTap: () => _selectFocus(_TreeFocus.apo),
-        leading: Icon(
-          Icons.people_outline_rounded,
-          size: isDesktop ? 19 : 16,
-          color: _activeFocus == _TreeFocus.apo
-              ? AppColors.linen
-              : AppColors.warmDark,
-        ),
-      ),
-      _LegendItem(
-        label: lang.isEnglish ? 'Siblings' : 'Kapatid',
-        active: _activeFocus == _TreeFocus.kapatid,
-        onTap: () => _selectFocus(_TreeFocus.kapatid),
-        leading: AppKapatidIcon(
-          size: isDesktop ? 19 : 16,
-          color: _activeFocus == _TreeFocus.kapatid
-              ? AppColors.linen
-              : AppColors.warmDark,
-        ),
-      ),
-    ];
-
-    final filterPill = isDesktop
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < focusFilters.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                focusFilters[i],
-              ],
-            ],
-          )
-        : SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            padding: const EdgeInsets.only(top: 2, bottom: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < focusFilters.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  focusFilters[i],
-                ],
-              ],
-            ),
-          );
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final resetTooltip = lang.isEnglish
+        ? 'Reset canvas focus'
+        : (lang.isBicol
+              ? 'Ibalik sa puon an pokus'
+              : 'Ibalik sa simula ang pokus');
 
     return Padding(
       key: widget.viewportKey,
@@ -777,22 +712,26 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
                   ),
                 ],
 
-                // Floating top-center focus filter pill inside the canvas.
-                Positioned(
-                  top: 12,
-                  left: 16,
-                  right: 16,
-                  child: Center(child: filterPill),
-                ),
-
                 // Top-right floating vertical + / - zoom pill.
                 Positioned(
                   right: 16,
-                  top: isDesktop ? 14 : 62,
+                  top: 14,
                   child: _VerticalZoomPill(
                     key: widget.zoomPillKey,
                     onZoomIn: () => _zoomBy(1.22),
                     onZoomOut: () => _zoomBy(0.82),
+                  ),
+                ),
+
+                // Bottom-right floating reset button inside the canvas to
+                // smoothly recenter the default lineage focus if lost.
+                Positioned(
+                  right: 16,
+                  bottom: isDesktop ? 16 : 98 + bottomInset,
+                  child: _CanvasResetButton(
+                    label: 'Reset',
+                    tooltip: resetTooltip,
+                    onTap: () => resetToLineage(animate: true),
                   ),
                 ),
               ],
@@ -1191,6 +1130,109 @@ class _OrganicTreePainter extends CustomPainter {
       !identical(oldDelegate.peerEdges, peerEdges);
 }
 
+/// Compact horizontal focus filter bar aligned to the exact width of the
+/// Family search bar, outside the interactive tree canvas.
+class _FamilyFocusFilterBar extends StatelessWidget {
+  final _TreeFocus activeFocus;
+  final ValueChanged<_TreeFocus> onSelect;
+
+  const _FamilyFocusFilterBar({
+    required this.activeFocus,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
+    final isEn = lang.isEnglish;
+
+    final items = <({int flex, Widget child})>[
+      (
+        flex: isEn ? 9 : 10,
+        child: _LegendItem(
+          label: 'Lola',
+          active: activeFocus == _TreeFocus.lola,
+          onTap: () => onSelect(_TreeFocus.lola),
+          leading: Container(
+            width: isDesktop ? 22 : 19,
+            height: isDesktop ? 22 : 19,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.paper,
+                width: 1.4,
+              ),
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                FamilyController.data.rootMember.photoPath!,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+                cacheWidth: ImageDecode.width(isDesktop ? 44 : 38, context),
+              ),
+            ),
+          ),
+        ),
+      ),
+      (
+        flex: isEn ? 11 : 10,
+        child: _LegendItem(
+          label: isEn ? 'Children' : 'Anak',
+          active: activeFocus == _TreeFocus.anak,
+          onTap: () => onSelect(_TreeFocus.anak),
+          leading: Icon(
+            Icons.person_outline_rounded,
+            size: isDesktop ? 17 : 15,
+            color: activeFocus == _TreeFocus.anak
+                ? AppColors.linen
+                : AppColors.warmDark,
+          ),
+        ),
+      ),
+      (
+        flex: isEn ? 14 : 9,
+        child: _LegendItem(
+          label: isEn ? 'Grandchildren' : 'Apo',
+          active: activeFocus == _TreeFocus.apo,
+          onTap: () => onSelect(_TreeFocus.apo),
+          leading: Icon(
+            Icons.people_outline_rounded,
+            size: isDesktop ? 17 : 15,
+            color: activeFocus == _TreeFocus.apo
+                ? AppColors.linen
+                : AppColors.warmDark,
+          ),
+        ),
+      ),
+      (
+        flex: isEn ? 11 : 12,
+        child: _LegendItem(
+          label: isEn ? 'Siblings' : 'Kapatid',
+          active: activeFocus == _TreeFocus.kapatid,
+          onTap: () => onSelect(_TreeFocus.kapatid),
+          leading: AppKapatidIcon(
+            size: isDesktop ? 17 : 15,
+            color: activeFocus == _TreeFocus.kapatid
+                ? AppColors.linen
+                : AppColors.warmDark,
+          ),
+        ),
+      ),
+    ];
+
+    final gap = isDesktop ? 8.0 : 6.0;
+    return Row(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) SizedBox(width: gap),
+          Expanded(flex: items[i].flex, child: items[i].child),
+        ],
+      ],
+    );
+  }
+}
+
 class _LegendItem extends StatelessWidget {
   final Widget leading;
   final String label;
@@ -1207,24 +1249,25 @@ class _LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = Responsive.isDesktop(context);
-    final pillRadius = BorderRadius.circular(12);
+    final pillRadius = BorderRadius.circular(11);
     return AnimatedContainer(
       duration: AppMotion.fast,
       curve: AppMotion.easeOut,
+      height: isDesktop ? 38 : 34,
       decoration: BoxDecoration(
         color: active ? AppColors.botanicalGreen : AppColors.paper,
         borderRadius: pillRadius,
         boxShadow: [
           BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.08),
-            blurRadius: 14,
+            color: AppColors.warmDark.withValues(alpha: 0.07),
+            blurRadius: 12,
             spreadRadius: -2,
-            offset: const Offset(0, 6),
+            offset: const Offset(0, 4),
           ),
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            blurRadius: 4,
+            offset: const Offset(0, 1.5),
           ),
         ],
       ),
@@ -1237,25 +1280,29 @@ class _LegendItem extends StatelessWidget {
           mouseCursor: SystemMouseCursors.click,
           onTap: onTap,
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? 14 : 12,
-              vertical: isDesktop ? 7 : 6,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                leading,
-                SizedBox(width: isDesktop ? 7 : 5),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: isDesktop ? 13.5 : 12.5,
-                    fontWeight: active ? FontWeight.w500 : FontWeight.w400,
-                    color: active ? AppColors.linen : AppColors.warmDark,
-                  ),
+            padding: EdgeInsets.symmetric(horizontal: isDesktop ? 10 : 6),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    leading,
+                    SizedBox(width: isDesktop ? 6 : 4),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: isDesktop ? 13 : 12,
+                        fontWeight: active ? FontWeight.w500 : FontWeight.w400,
+                        color: active ? AppColors.linen : AppColors.warmDark,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -1327,6 +1374,86 @@ class _VerticalZoomPill extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Floating reset pill inside the family tree canvas that smoothly recenters
+/// the default lineage focus whenever the visitor pans or zooms away.
+class _CanvasResetButton extends StatelessWidget {
+  final String label;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _CanvasResetButton({
+    required this.label,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(12);
+    return PressableScale(
+      child: Tooltip(
+        message: tooltip,
+        child: Semantics(
+          button: true,
+          label: tooltip,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.paper,
+              borderRadius: radius,
+              border: Border.all(
+                color: AppColors.cardOutline.withValues(alpha: 0.7),
+                width: 1.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warmDark.withValues(alpha: 0.10),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: radius,
+                mouseCursor: SystemMouseCursors.click,
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.restart_alt_rounded,
+                        size: 18,
+                        color: AppColors.warmDark,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.warmDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -188,13 +188,11 @@ class _WordsPageState extends State<WordsPage> {
     final rect = topLeft & box.size;
     final screen = Offset.zero & MediaQuery.sizeOf(context);
     if (rect.top < 0 || rect.bottom > screen.height) return null;
-    // Trim the vertical shadow headroom (top: 2, bottom: 12) inside
-    // _FilterChips so the spotlight outline hugs the 36px chips evenly.
     return Rect.fromLTRB(
-      rect.left - 10,
-      rect.top + 2 - 5,
-      rect.right + 10,
-      rect.bottom - 12 + 5,
+      rect.left - 8,
+      rect.top - 4,
+      rect.right + 8,
+      rect.bottom + 4,
     );
   }
 
@@ -277,11 +275,17 @@ class _WordsPageState extends State<WordsPage> {
                   id: 'words-filter-pills',
                   index: 1,
                   child: Center(
-                    child: KeyedSubtree(
-                      key: _filterPillsKey,
-                      child: _FilterChips(
-                        active: _filter,
-                        onSelected: (group) => setState(() => _filter = group),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: isDesktop ? 680 : double.infinity,
+                      ),
+                      child: KeyedSubtree(
+                        key: _filterPillsKey,
+                        child: _FilterChips(
+                          active: _filter,
+                          onSelected: (group) =>
+                              setState(() => _filter = group),
+                        ),
                       ),
                     ),
                   ),
@@ -398,65 +402,69 @@ class _WordsPageState extends State<WordsPage> {
   }
 }
 
-/// The horizontal "Lahat / Mga anak / Mga apo / Mga kapamilya" chip row.
-/// Tapping the active chip again returns to "Lahat".
+/// Compact horizontal "Lahat / Mga anak / Mga apo / Mga kapatid" chip row
+/// aligned flush to the content width. Tapping the active chip again returns
+/// to "Lahat".
 class _FilterChips extends StatelessWidget {
   final QuoteGroup? active;
   final ValueChanged<QuoteGroup?> onSelected;
 
   const _FilterChips({required this.active, required this.onSelected});
 
+  static int _flexFor(String label) {
+    final weighted = label.length + 5;
+    return weighted < 9 ? 9 : weighted;
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final isDesktop = Responsive.isDesktop(context);
+    final gap = isDesktop ? 8.0 : 6.0;
 
-    Widget chip({
-      required String label,
-      required bool selected,
-      VoidCallback? onTap,
-    }) {
-      return _FilterChip(label: label, selected: selected, onTap: onTap);
-    }
+    final entries = <({String label, bool selected, VoidCallback? onTap})>[
+      (
+        label: lang.t('words_filter_all'),
+        selected: active == null,
+        onTap: active == null ? null : () => onSelected(null),
+      ),
+      (
+        label: lang.t('words_filter_children'),
+        selected: active == QuoteGroup.children,
+        onTap: () => onSelected(
+          active == QuoteGroup.children ? null : QuoteGroup.children,
+        ),
+      ),
+      (
+        label: lang.t('words_filter_grandchildren'),
+        selected: active == QuoteGroup.grandchildren,
+        onTap: () => onSelected(
+          active == QuoteGroup.grandchildren ? null : QuoteGroup.grandchildren,
+        ),
+      ),
+      (
+        label: lang.t('words_filter_siblings'),
+        selected: active == QuoteGroup.siblings,
+        onTap: () => onSelected(
+          active == QuoteGroup.siblings ? null : QuoteGroup.siblings,
+        ),
+      ),
+    ];
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      padding: const EdgeInsets.only(top: 2, bottom: 12),
-      child: Row(
-        children: [
-          chip(
-            label: lang.t('words_filter_all'),
-            selected: active == null,
-            onTap: active == null ? null : () => onSelected(null),
-          ),
-          const SizedBox(width: 8),
-          chip(
-            label: lang.t('words_filter_children'),
-            selected: active == QuoteGroup.children,
-            onTap: () => onSelected(
-              active == QuoteGroup.children ? null : QuoteGroup.children,
-            ),
-          ),
-          const SizedBox(width: 8),
-          chip(
-            label: lang.t('words_filter_grandchildren'),
-            selected: active == QuoteGroup.grandchildren,
-            onTap: () => onSelected(
-              active == QuoteGroup.grandchildren
-                  ? null
-                  : QuoteGroup.grandchildren,
-            ),
-          ),
-          const SizedBox(width: 8),
-          chip(
-            label: lang.t('words_filter_siblings'),
-            selected: active == QuoteGroup.siblings,
-            onTap: () => onSelected(
-              active == QuoteGroup.siblings ? null : QuoteGroup.siblings,
+    return Row(
+      children: [
+        for (var i = 0; i < entries.length; i++) ...[
+          if (i > 0) SizedBox(width: gap),
+          Expanded(
+            flex: _flexFor(entries[i].label),
+            child: _FilterChip(
+              label: entries[i].label,
+              selected: entries[i].selected,
+              onTap: entries[i].onTap,
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -470,11 +478,12 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = Responsive.isDesktop(context);
     const activeFill = AppColors.botanicalGreen;
     const activeText = AppColors.linen;
     const unselectedBg = AppColors.paper;
     const unselectedText = AppColors.warmDark;
-    final pillRadius = BorderRadius.circular(12);
+    final pillRadius = BorderRadius.circular(11);
 
     return HoverBuilder(
       enabled: onTap != null,
@@ -492,9 +501,9 @@ class _FilterChip extends StatelessWidget {
             child: AnimatedContainer(
               duration: AppMotion.fast,
               curve: AppMotion.easeOut,
-              constraints: const BoxConstraints(minHeight: 36),
+              height: isDesktop ? 38 : 34,
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 10 : 6),
               decoration: BoxDecoration(
                 color: selected
                     ? activeFill
@@ -503,29 +512,34 @@ class _FilterChip extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.warmDark.withValues(
-                      alpha: hovered ? 0.12 : 0.08,
+                      alpha: hovered ? 0.11 : 0.07,
                     ),
-                    blurRadius: hovered ? 20 : 14,
+                    blurRadius: hovered ? 16 : 12,
                     spreadRadius: -2,
-                    offset: Offset(0, hovered ? 8 : 6),
+                    offset: Offset(0, hovered ? 6 : 4),
                   ),
                   BoxShadow(
                     color: AppColors.warmDark.withValues(
                       alpha: hovered ? 0.06 : 0.04,
                     ),
-                    blurRadius: hovered ? 8 : 6,
-                    offset: const Offset(0, 2),
+                    blurRadius: hovered ? 6 : 4,
+                    offset: const Offset(0, 1.5),
                   ),
                 ],
               ),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
-                  height: 1.2,
-                  color: selected ? activeText : unselectedText,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: isDesktop ? 13 : 12,
+                    fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                    height: 1.2,
+                    color: selected ? activeText : unselectedText,
+                  ),
                 ),
               ),
             ),

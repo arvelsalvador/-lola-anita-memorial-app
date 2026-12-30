@@ -219,6 +219,17 @@ class _HomeShellState extends State<HomeShell> {
   late final List<ScrollController> _controllers;
   late final Set<int> _visitedTabs = {widget.selectedTab};
   GuideController? _guideController;
+  bool _instantNextTabSwitch = false;
+
+  void _selectTabFromKeyboard(int index) {
+    _instantNextTabSwitch = true;
+    widget.onTabChanged(index);
+  }
+
+  void _selectTabInteractive(int index) {
+    _instantNextTabSwitch = false;
+    widget.onTabChanged(index);
+  }
 
   @override
   void initState() {
@@ -246,7 +257,7 @@ class _HomeShellState extends State<HomeShell> {
     return switch (index) {
       0 => StoryPage(
         controller: _controllers[0],
-        onOpenGallery: () => widget.onTabChanged(1),
+        onOpenGallery: () => _selectTabInteractive(1),
         homeController: widget.homeController,
       ),
       1 => GalleryPage(
@@ -346,6 +357,7 @@ class _HomeShellState extends State<HomeShell> {
       // down the last time it was visited.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        _instantNextTabSwitch = false;
         // Guide bookkeeping notifies its listeners, so it must run after the
         // build phase — notifying during this widget's update marks provider
         // dependents dirty mid-build.
@@ -371,11 +383,17 @@ class _HomeShellState extends State<HomeShell> {
     final overlayTopBar = onCondolencesTab && !isDesktop;
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
 
-    final topBar = _TopBar(
-      selectedTab: widget.selectedTab,
-      onOpenFamily: () => widget.onTabChanged(2),
-      onOpenTab: widget.onTabChanged,
-      onOpenGuide: _openGuideForActiveTab,
+    final topBar = RevealOnAppear(
+      id: 'home-top-bar',
+      delay: Duration.zero,
+      beginOffset: const Offset(0, -8),
+      duration: AppMotion.mount,
+      child: _TopBar(
+        selectedTab: widget.selectedTab,
+        onOpenFamily: () => _selectTabInteractive(2),
+        onOpenTab: _selectTabInteractive,
+        onOpenGuide: _openGuideForActiveTab,
+      ),
     );
 
     final shell = CallbackShortcuts(
@@ -383,15 +401,15 @@ class _HomeShellState extends State<HomeShell> {
           ? const <ShortcutActivator, VoidCallback>{}
           : <ShortcutActivator, VoidCallback>{
               const SingleActivator(LogicalKeyboardKey.digit1, alt: true): () =>
-                  widget.onTabChanged(0),
+                  _selectTabFromKeyboard(0),
               const SingleActivator(LogicalKeyboardKey.digit2, alt: true): () =>
-                  widget.onTabChanged(1),
+                  _selectTabFromKeyboard(1),
               const SingleActivator(LogicalKeyboardKey.digit3, alt: true): () =>
-                  widget.onTabChanged(2),
+                  _selectTabFromKeyboard(2),
               const SingleActivator(LogicalKeyboardKey.digit4, alt: true): () =>
-                  widget.onTabChanged(3),
+                  _selectTabFromKeyboard(3),
               const SingleActivator(LogicalKeyboardKey.digit5, alt: true): () =>
-                  widget.onTabChanged(4),
+                  _selectTabFromKeyboard(4),
             },
       child: Focus(
         autofocus: false,
@@ -415,41 +433,23 @@ class _HomeShellState extends State<HomeShell> {
                           child: Container(
                             width: double.infinity,
                             color: AppColors.cream,
-                            child: IndexedStack(
-                              index: widget.selectedTab,
-                              children: [
-                                for (int i = 0; i < 5; i++)
-                                  // Mount each tab lazily on first visit, then
-                                  // keep it alive in IndexedStack so scroll
-                                  // state stays preserved without paying the
-                                  // startup cost of mounting all 5 tabs at
-                                  // once (e.g. Gallery asset precaching).
-                                  if (!_visitedTabs.contains(i))
-                                    SizedBox.shrink(
-                                      key: ValueKey('tab-placeholder-$i'),
-                                    )
-                                  else
-                                    TickerMode(
-                                      key: ValueKey('tab-ticker-$i'),
-                                      enabled: i == widget.selectedTab,
-                                      child: _TabTransitionPane(
-                                        active: i == widget.selectedTab,
-                                        child: i == 0
-                                            ? _buildTabBody(i)
-                                            : Center(
-                                                child: ConstrainedBox(
-                                                  constraints: BoxConstraints(
-                                                    maxWidth:
-                                                        Responsive.contentMaxWidth(
-                                                          context,
-                                                        ),
-                                                  ),
-                                                  child: _buildTabBody(i),
-                                                ),
-                                              ),
+                            child: _AnimatedTabStack(
+                              selectedIndex: widget.selectedTab,
+                              tabCount: 5,
+                              visitedTabs: _visitedTabs,
+                              instant: _instantNextTabSwitch,
+                              itemBuilder: (i) => i == 0
+                                  ? _buildTabBody(i)
+                                  : Center(
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxWidth: Responsive.contentMaxWidth(
+                                            context,
+                                          ),
+                                        ),
+                                        child: _buildTabBody(i),
                                       ),
                                     ),
-                              ],
                             ),
                           ),
                         ),
@@ -461,9 +461,15 @@ class _HomeShellState extends State<HomeShell> {
                             left: 0,
                             right: 0,
                             bottom: 0,
-                            child: AppBottomNav(
-                              selectedIndex: widget.selectedTab,
-                              onTap: widget.onTabChanged,
+                            child: RevealOnAppear(
+                              id: 'home-bottom-nav',
+                              delay: const Duration(milliseconds: 40),
+                              beginOffset: const Offset(0, 10),
+                              duration: AppMotion.mount,
+                              child: AppBottomNav(
+                                selectedIndex: widget.selectedTab,
+                                onTap: _selectTabInteractive,
+                              ),
                             ),
                           ),
                       ],

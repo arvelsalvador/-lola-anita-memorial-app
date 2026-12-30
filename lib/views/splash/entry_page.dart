@@ -7,12 +7,14 @@ import 'package:nita/controllers/home_controller.dart';
 import 'package:nita/core/constants/app_constants.dart';
 import 'package:nita/core/ui/responsive.dart';
 import 'package:nita/core/utils/guide_art_precache.dart';
+import 'package:nita/core/utils/motion.dart';
 import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/views/guide/guide_choice_dialog.dart';
 import 'package:nita/views/home/home_page.dart';
 import 'package:nita/views/splash/visitor_gate_form.dart';
 import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/install_app_dialog.dart';
+import 'package:nita/widgets/reveal_on_appear.dart';
 
 /// The entry screen shown once to new visitors: collects name and address,
 /// and upon submission presents the Guide-choice popup on the same page
@@ -88,11 +90,18 @@ class _EntryPageState extends State<EntryPage> {
                               const Expanded(
                                 child: Padding(
                                   padding: EdgeInsets.only(right: 40),
-                                  child: SizedBox(
-                                    height: 520,
-                                    child: LolaHeroHeader(
-                                      model: grandmother,
-                                      showBackdrop: false,
+                                  child: RevealOnAppear(
+                                    id: 'entry-hero',
+                                    delay: Duration.zero,
+                                    beginOffset: Offset(0, 12),
+                                    beginScale: AppMotion.pageBeginScale,
+                                    duration: AppMotion.mount,
+                                    child: SizedBox(
+                                      height: 520,
+                                      child: LolaHeroHeader(
+                                        model: grandmother,
+                                        showBackdrop: false,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -101,8 +110,15 @@ class _EntryPageState extends State<EntryPage> {
                                 constraints: const BoxConstraints(
                                   maxWidth: 440,
                                 ),
-                                child: VisitorGateForm(
-                                  onEntered: _handleEntered,
+                                child: RevealOnAppear(
+                                  id: 'entry-form',
+                                  delay: const Duration(milliseconds: 50),
+                                  beginOffset: const Offset(0, 14),
+                                  beginScale: 0.98,
+                                  duration: AppMotion.mount,
+                                  child: VisitorGateForm(
+                                    onEntered: _handleEntered,
+                                  ),
                                 ),
                               ),
                             ],
@@ -110,8 +126,15 @@ class _EntryPageState extends State<EntryPage> {
                         )
                       : ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 420),
-                          child: VisitorGateForm(
-                            onEntered: _handleEntered,
+                          child: RevealOnAppear(
+                            id: 'entry-form',
+                            delay: Duration.zero,
+                            beginOffset: const Offset(0, 12),
+                            beginScale: 0.985,
+                            duration: AppMotion.mount,
+                            child: VisitorGateForm(
+                              onEntered: _handleEntered,
+                            ),
                           ),
                         ),
                 ),

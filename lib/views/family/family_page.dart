@@ -45,6 +45,7 @@ import 'package:nita/models/family_model.dart';
 import 'package:nita/views/guide/guide_page.dart';
 import 'package:nita/widgets/app_vector_icons.dart';
 import 'package:nita/widgets/ornamental_card.dart';
+import 'package:nita/widgets/pressable_scale.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 
 part 'family_search_bar.dart';
@@ -127,6 +128,22 @@ class _FamilyPageState extends State<FamilyPage> {
   /// Allows the guide to frame the main lineage before measuring [_memberKey].
   final GlobalKey<_InteractiveFamilyTreeViewState> _treeKey =
       GlobalKey<_InteractiveFamilyTreeViewState>();
+
+  /// Currently selected focus filter shown below the search bar.
+  _TreeFocus _activeFocus = _TreeFocus.lola;
+
+  void _handleFocusSelected(_TreeFocus focus) {
+    if (_activeFocus != focus) {
+      setState(() => _activeFocus = focus);
+    }
+    _treeKey.currentState?.focusOn(focus);
+  }
+
+  void _handleTreeFocusChanged(_TreeFocus focus) {
+    if (mounted && _activeFocus != focus) {
+      setState(() => _activeFocus = focus);
+    }
+  }
 
   /// Published to the guide so each stop's hole tracks the live layout.
   final ValueNotifier<Rect?> _panRect = ValueNotifier<Rect?>(null);
@@ -459,7 +476,7 @@ class _FamilyPageState extends State<FamilyPage> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 10),
+              padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 8),
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
@@ -469,12 +486,28 @@ class _FamilyPageState extends State<FamilyPage> {
                 ),
               ),
             ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(hPad, 0, hPad, isDesktop ? 8 : 6),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 680 : double.infinity,
+                  ),
+                  child: _FamilyFocusFilterBar(
+                    activeFocus: _activeFocus,
+                    onSelect: _handleFocusSelected,
+                  ),
+                ),
+              ),
+            ),
             Expanded(
               child: _InteractiveFamilyTreeView(
                 key: _treeKey,
                 viewportKey: _treeViewportKey,
                 firstMemberKey: _memberKey,
                 zoomPillKey: _zoomPillKey,
+                activeFocus: _activeFocus,
+                onFocusChanged: _handleTreeFocusChanged,
                 activeTab: widget.activeTab,
                 locked: locked,
                 suppressIdleHint: suppressIdleHint,

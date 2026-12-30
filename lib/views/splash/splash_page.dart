@@ -160,27 +160,27 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
 
     _crestFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.00, 0.28, curve: Curves.easeOutCubic),
+      curve: const Interval(0.00, 0.24, curve: AppMotion.easeOut),
     );
     _titleFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.10, 0.34, curve: Curves.easeOutCubic),
+      curve: const Interval(0.06, 0.30, curve: AppMotion.easeOut),
     );
     _nameFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.16, 0.40, curve: Curves.easeOutCubic),
+      curve: const Interval(0.11, 0.35, curve: AppMotion.easeOut),
     );
     _yearsFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.22, 0.46, curve: Curves.easeOutCubic),
+      curve: const Interval(0.16, 0.40, curve: AppMotion.easeOut),
     );
     _loaderFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.26, 0.50, curve: Curves.easeOutCubic),
+      curve: const Interval(0.20, 0.44, curve: AppMotion.easeOut),
     );
     _progressFill = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.06, 0.98, curve: Curves.easeInOutCubic),
+      curve: const Interval(0.06, 0.98, curve: AppMotion.easeInOut),
     );
 
     if (animationsDisabled()) {
@@ -197,23 +197,36 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
   }
 
   Widget _fadeRise({
+    required BuildContext context,
     required Animation<double> animation,
     required Widget child,
     double offsetY = 10,
+    double beginScale = 1.0,
   }) {
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        final t = animation.value;
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
+    if (AppMotion.reduceMotion(context)) {
+      return FadeTransition(opacity: animation, child: child);
+    }
+    return FadeTransition(
+      opacity: animation,
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) {
+          final t = animation.value;
+          Widget result = Transform.translate(
             offset: Offset(0, (1.0 - t) * offsetY),
             child: child,
-          ),
-        );
-      },
-      child: child,
+          );
+          if (beginScale != 1.0) {
+            result = Transform.scale(
+              scale: beginScale + (1.0 - beginScale) * t,
+              alignment: Alignment.center,
+              child: result,
+            );
+          }
+          return result;
+        },
+        child: child,
+      ),
     );
   }
 
@@ -282,8 +295,10 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                           children: [
                             // ── Botanical NA Monogram Crest ──────────────
                             _fadeRise(
+                              context: context,
                               animation: _crestFade,
                               offsetY: 12,
+                              beginScale: 0.97,
                               child: _SplashBotanicalCrest(
                                 size: crestSize,
                                 arcText: arcTitle,
@@ -294,6 +309,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
 
                             // ── App Name ─────────────────────────────────
                             _fadeRise(
+                              context: context,
                               animation: _titleFade,
                               offsetY: 10,
                               child: Semantics(
@@ -322,6 +338,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
 
                             // ── Full Name ────────────────────────────────
                             _fadeRise(
+                              context: context,
                               animation: _nameFade,
                               offsetY: 8,
                               child: Text(
@@ -342,6 +359,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
 
                             // ── Soft Years Pill (1940 ♥ 2025) ────────────
                             _fadeRise(
+                              context: context,
                               animation: _yearsFade,
                               offsetY: 8,
                               child: Semantics(
@@ -409,6 +427,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
 
                             // ── Loading Label + Synced Progress Bar ──────
                             _fadeRise(
+                              context: context,
                               animation: _loaderFade,
                               offsetY: 6,
                               child: Column(

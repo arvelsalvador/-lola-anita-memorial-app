@@ -44,12 +44,19 @@ abstract final class AppMotion {
   /// Hover states, chips, pills, and small micro-interactions.
   static const Duration fast = Duration(milliseconds: 180);
 
-  /// Tab cross-fades and compact state transitions.
+  /// Tab cross-fades and compact state transitions (asymmetric enter / exit).
   static const Duration tab = Duration(milliseconds: 200);
+  static const Duration tabExit = Duration(milliseconds: 150);
 
-  /// Page transition enter / exit.
-  static const Duration pageEnter = Duration(milliseconds: 240);
-  static const Duration pageExit = Duration(milliseconds: 180);
+  /// Subtle app/view mount entrance duration (non-blocking).
+  static const Duration mount = Duration(milliseconds: 280);
+
+  /// Gentle opacity-only duration used under OS reduced-motion preferences.
+  static const Duration reducedFade = Duration(milliseconds: 160);
+
+  /// Page transition enter / exit (asymmetric: exit faster than enter).
+  static const Duration pageEnter = Duration(milliseconds: 260);
+  static const Duration pageExit = Duration(milliseconds: 190);
 
   /// Centered modal / dialog enter / exit.
   static const Duration modalEnter = Duration(milliseconds: 240);
@@ -71,6 +78,10 @@ abstract final class AppMotion {
 
   /// Modal / dialog starting scale (never 0).
   static const double modalBeginScale = 0.95;
+
+  /// Subtle page enter / exit scale factors (never 0; GPU-composited only).
+  static const double pageBeginScale = 0.985;
+  static const double pageRecedeScale = 0.98;
 
   /// Bottom-sheet animation style using the iOS drawer curve.
   static AnimationStyle sheetAnimationStyle(BuildContext context) {
@@ -150,30 +161,88 @@ abstract final class AppMotion {
     beginScale: 0.96,
   );
 
-  /// Standard page transition: crisp fade + subtle 14px-equivalent vertical
-  /// rise (`Offset(0, 0.02)`) using [easeOut]. Under reduced motion, opacity
-  /// only.
+  /// Coordinated page enter/exit transition using [easeOut] and GPU-composited
+  /// transforms/opacity only:
+  /// - Incoming route (`animation`): fades in, rises subtly (`Offset(0, 0.024)`),
+  ///   and settles from [pageBeginScale] (`0.985`) to `1.0`.
+  /// - Outgoing route underneath (`secondaryAnimation`): recedes softly
+  ///   (`opacity 1.0 → 0.88`, `scale 1.0 → 0.98`, `Offset(0, -0.014)`), and
+  ///   glides back into place when the upper route pops.
+  /// - Under reduced motion, drops positional/scale transforms and keeps a
+  ///   gentle opacity crossfade.
   static Widget pageTransitionBuilder(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final curved = CurvedAnimation(
+    final primaryCurved = CurvedAnimation(
       parent: animation,
       curve: easeOut,
       reverseCurve: easeOut,
     );
+    final secondaryCurved = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: easeOut,
+      reverseCurve: easeOut,
+    );
+
     if (reduceMotion(context)) {
-      return FadeTransition(opacity: curved, child: child);
+      final outgoingOpacity = Tween<double>(
+        begin: 1.0,
+        end: 0.92,
+      ).animate(secondaryCurved);
+      return FadeTransition(
+        opacity: primaryCurved,
+        child: FadeTransition(
+          opacity: outgoingOpacity,
+          child: child,
+        ),
+      );
     }
-    final slide = Tween<Offset>(
-      begin: const Offset(0, 0.02),
+
+    final enterSlide = Tween<Offset>(
+      begin: const Offset(0, 0.024),
       end: Offset.zero,
-    ).animate(curved);
+    ).animate(primaryCurved);
+    final enterScale = Tween<double>(
+      begin: pageBeginScale,
+      end: 1.0,
+    ).animate(primaryCurved);
+
+    final exitOpacity = Tween<double>(
+      begin: 1.0,
+      end: 0.88,
+    ).animate(secondaryCurved);
+    final exitSlide = Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(0, -0.014),
+    ).animate(secondaryCurved);
+    final exitScale = Tween<double>(
+      begin: 1.0,
+      end: pageRecedeScale,
+    ).animate(secondaryCurved);
+
     return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(position: slide, child: child),
+      opacity: primaryCurved,
+      child: SlideTransition(
+        position: enterSlide,
+        child: ScaleTransition(
+          scale: enterScale,
+          alignment: Alignment.center,
+          child: FadeTransition(
+            opacity: exitOpacity,
+            child: SlideTransition(
+              position: exitSlide,
+              child: ScaleTransition(
+                scale: exitScale,
+                alignment: Alignment.center,
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

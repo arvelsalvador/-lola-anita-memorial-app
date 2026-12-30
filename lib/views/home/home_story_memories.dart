@@ -88,9 +88,16 @@ class StoryPage extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: RepaintBoundary(
-            child: SizedBox(
-              height: heroHeight,
-              child: LolaHeroHeader(model: HomeController.grandmother),
+            child: RevealOnAppear(
+              id: 'home-hero-header',
+              delay: Duration.zero,
+              beginOffset: const Offset(0, 12),
+              beginScale: AppMotion.pageBeginScale,
+              duration: AppMotion.mount,
+              child: SizedBox(
+                height: heroHeight,
+                child: LolaHeroHeader(model: HomeController.grandmother),
+              ),
             ),
           ),
         ),

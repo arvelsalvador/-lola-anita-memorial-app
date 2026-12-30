@@ -4,11 +4,10 @@ part of 'gallery_page.dart';
 /// photos.
 ///
 /// Styled in the unified warm-parchment & botanical-sage editorial voice:
-/// subtle tone-on-tone silk waves, corner white-lily sprays, top back button,
-/// italic serif remembrance message, pillar candle flanked by white lilies
-/// with a curved `"Pindutin po"` sage pill, and a bottom heart divider.
-/// Tapping anywhere
-/// lights the flame and opens the photos.
+/// clean parchment ground, top back button, italic serif remembrance message,
+/// pillar candle flanked by white lilies with a curved `"Pindutin po"` sage
+/// pill, and a bottom heart divider. Tapping anywhere lights the flame and
+/// opens the photos.
 class CandleGate extends StatefulWidget {
   const CandleGate({super.key});
 
@@ -92,16 +91,7 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        // 1. Warm parchment ground + layered bottom silk waves.
-                        const Positioned.fill(
-                          child: IgnorePointer(
-                            child: CustomPaint(
-                              painter: _GateParchmentBackdropPainter(),
-                            ),
-                          ),
-                        ),
-
-                        // 2. Soft warm golden radiance blooming over the scene once lit.
+                        // 1. Soft warm golden radiance blooming over the scene once lit.
                         AnimatedBuilder(
                           animation: _bloomCurve,
                           builder: (context, _) => IgnorePointer(
@@ -455,69 +445,6 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
       ],
     );
   }
-}
-
-/// Warm parchment backdrop with layered tone-on-tone silk waves along the
-/// sides and bottom edge.
-class _GateParchmentBackdropPainter extends CustomPainter {
-  const _GateParchmentBackdropPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.cream);
-
-    // Subtle upper-right diagonal silk wash.
-    final rightSwell = Path()
-      ..moveTo(w * 0.52, h)
-      ..cubicTo(w * 0.76, h * 0.88, w * 0.92, h * 0.66, w, h * 0.42)
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(
-      rightSwell,
-      Paint()..color = AppColors.sandBorder.withValues(alpha: 0.46),
-    );
-
-    // Subtle left corner silk swell.
-    final leftSwell = Path()
-      ..moveTo(0, h * 0.62)
-      ..cubicTo(w * 0.16, h * 0.72, w * 0.28, h * 0.86, w * 0.40, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      leftSwell,
-      Paint()..color = AppColors.sandBorder.withValues(alpha: 0.36),
-    );
-
-    // Gentle layered champagne waves sweeping across the bottom.
-    final backWave = Path()
-      ..moveTo(0, h * 0.90)
-      ..cubicTo(w * 0.28, h * 0.97, w * 0.68, h * 0.88, w, h * 0.82)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      backWave,
-      Paint()..color = AppColors.archChampagne.withValues(alpha: 0.24),
-    );
-
-    final frontWave = Path()
-      ..moveTo(0, h * 0.93)
-      ..cubicTo(w * 0.34, h * 0.99, w * 0.72, h * 0.94, w, h * 0.88)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      frontWave,
-      Paint()..color = AppColors.archChampagne.withValues(alpha: 0.36),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _GateParchmentBackdropPainter oldDelegate) =>
-      false;
 }
 
 /// Symmetrical left/right white lily & olive-sprig clusters used around the

@@ -28,7 +28,7 @@ const Map<String, String> translationsBi = {
   'visitor_address_required': 'Pakisabi an saimong address tanganing makalaog.',
   'visitor_address_invalid': 'Pakisabi an kompletong address (min 3 letra).',
   'visitor_privacy_private': 'Pribado an saimong address asin mensahe',
-  'header_greeting': 'Kumusta, {name}',
+  'header_greeting': 'Musta, {name}',
   'hero_portrait_label': 'Ladawan ni {name}',
   'hero_years_label': 'Nabuhay puon {birth} sagkod {passing}',
   'section_her_words': 'An saiyang mga tataramon',

@@ -17,29 +17,29 @@ class StaggerEntrance extends StatelessWidget {
     required this.begin,
     required this.end,
     this.offset = Offset.zero,
-    this.curve = Curves.easeOut,
+    this.curve = AppMotion.easeOut,
     required this.child,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (AppMotion.reduceMotion(context)) {
-      return child;
-    }
     final animation = CurvedAnimation(
       parent: controller,
       curve: Interval(begin, end, curve: curve),
     );
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        final v = animation.value;
-        return Opacity(
-          opacity: v,
-          child: Transform.translate(offset: offset * (1 - v), child: child),
-        );
-      },
-      child: child,
+    if (AppMotion.reduceMotion(context)) {
+      return FadeTransition(opacity: animation, child: child);
+    }
+    return FadeTransition(
+      opacity: animation,
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) {
+          final v = animation.value;
+          return Transform.translate(offset: offset * (1 - v), child: child);
+        },
+        child: child,
+      ),
     );
   }
 }

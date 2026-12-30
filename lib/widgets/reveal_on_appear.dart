@@ -22,6 +22,7 @@ class RevealOnAppear extends StatefulWidget {
   final bool floatUp;
   final Duration? delay;
   final Offset? beginOffset;
+  final double beginScale;
   final Duration duration;
   final bool animate;
 
@@ -33,6 +34,7 @@ class RevealOnAppear extends StatefulWidget {
     this.floatUp = false,
     this.delay,
     this.beginOffset,
+    this.beginScale = 1.0,
     this.duration = kRevealDuration,
     this.animate = true,
   });
@@ -49,14 +51,19 @@ class _RevealOnAppearState extends State<RevealOnAppear>
   @override
   void initState() {
     super.initState();
-    if (!widget.animate || animationsDisabled()) return;
+    if (!widget.animate) return;
 
-    final delayMs = widget.delay?.inMilliseconds ??
-        math.min(
-          kRevealInitialDelayMs + widget.index * kRevealStaggerStepMs,
-          kRevealMaxDelayMs,
-        );
-    final animMs = widget.duration.inMilliseconds;
+    final reduced = animationsDisabled();
+    final delayMs = reduced
+        ? 0
+        : (widget.delay?.inMilliseconds ??
+              math.min(
+                kRevealInitialDelayMs + widget.index * kRevealStaggerStepMs,
+                kRevealMaxDelayMs,
+              ));
+    final animMs = reduced
+        ? AppMotion.reducedFade.inMilliseconds
+        : widget.duration.inMilliseconds;
     final totalMs = math.max(1, delayMs + animMs);
     final beginInterval = (delayMs / totalMs).clamp(0.0, 0.85);
 
@@ -80,26 +87,41 @@ class _RevealOnAppearState extends State<RevealOnAppear>
   @override
   Widget build(BuildContext context) {
     final progress = _progress;
-    if (progress == null || AppMotion.reduceMotion(context)) {
+    if (progress == null) {
       return widget.child;
+    }
+
+    // Under reduced motion, drop positional/scale movement while keeping a
+    // gentle GPU-composited opacity fade for visual continuity.
+    if (AppMotion.reduceMotion(context)) {
+      return FadeTransition(opacity: progress, child: widget.child);
     }
 
     final offset = widget.beginOffset ??
         Offset(0, widget.floatUp ? 10.0 : 6.0);
+    final beginScale = widget.beginScale;
 
-    return AnimatedBuilder(
-      animation: progress,
-      builder: (context, child) {
-        final v = progress.value;
-        return Opacity(
-          opacity: v,
-          child: Transform.translate(
+    return FadeTransition(
+      opacity: progress,
+      child: AnimatedBuilder(
+        animation: progress,
+        builder: (context, child) {
+          final v = progress.value;
+          Widget transformed = Transform.translate(
             offset: offset * (1.0 - v),
             child: child,
-          ),
-        );
-      },
-      child: widget.child,
+          );
+          if (beginScale != 1.0) {
+            transformed = Transform.scale(
+              scale: beginScale + (1.0 - beginScale) * v,
+              alignment: Alignment.center,
+              child: transformed,
+            );
+          }
+          return transformed;
+        },
+        child: widget.child,
+      ),
     );
   }
 }
