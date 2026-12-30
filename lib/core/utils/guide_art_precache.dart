@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:nita/core/constants/app_constants.dart';
+import 'package:nita/core/utils/image_decode.dart';
 import 'package:nita/views/guide/guide_content.dart';
 
 /// Decodes every bundled guide pose into Flutter's image cache.
@@ -17,6 +19,24 @@ Future<void> precacheGuideArt(BuildContext context) async {
   } catch (e) {
     // Missing artwork must never block the visitor from entering the guide.
     debugPrint('Guide art precache skipped: $e');
+  }
+}
+
+/// Pre-decodes the homepage hero portrait at the exact [ResizeImage] key used
+/// by `LolaHeroHeader`, so the portrait renders synchronously on frame 0 of
+/// the splash → homepage transition with zero decode hitch or late pop-in.
+Future<void> precacheHomeHeroArt(BuildContext context) async {
+  try {
+    final targetWidth = ImageDecode.width(206, context);
+    await precacheImage(
+      ResizeImage(
+        const AssetImage(AppAssets.nanayHeroCutout),
+        width: targetWidth,
+      ),
+      context,
+    );
+  } catch (e) {
+    debugPrint('Hero art precache skipped: $e');
   }
 }
 

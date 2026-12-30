@@ -197,7 +197,11 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell>
+    with SingleTickerProviderStateMixin {
+  // Single shared timeline driving the homepage's post-splash entrance wave
+  // (chrome, hero medallion, hero typography, and above-the-fold story card).
+  late final AnimationController _entranceController;
   // Tells the gallery when the user switches tabs, so its "featured"
   // glows can reset when they come back to the gallery.
   final ValueNotifier<int> _activeTab = ValueNotifier<int>(0);
@@ -234,6 +238,12 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: animationsDisabled()
+          ? AppMotion.reducedFade
+          : AppMotion.homeEntrance,
+    )..forward();
     _controllers = List.generate(5, (_) => ScrollController());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -259,6 +269,7 @@ class _HomeShellState extends State<HomeShell> {
         controller: _controllers[0],
         onOpenGallery: () => _selectTabInteractive(1),
         homeController: widget.homeController,
+        entrance: _entranceController,
       ),
       1 => GalleryPage(
         controller: _controllers[1],
@@ -326,6 +337,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    _entranceController.dispose();
     _activeTab.dispose();
     _galleryGuideRequest.dispose();
     _familyGuideRequest.dispose();
@@ -353,8 +365,9 @@ class _HomeShellState extends State<HomeShell> {
       _visitedTabs.add(widget.selectedTab);
       _activeTab.value = widget.selectedTab;
       final tabId = _tabIdFor(widget.selectedTab);
-      // The new tab always starts at the very top, even if it was scrolled
-      // down the last time it was visited.
+      // The new tab always starts at the very top: each tab's scroll is reset
+      // while it is hidden (see `_AnimatedTabStack.onTabHidden`), so there's
+      // no visible jump on the first frame of the transition.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _instantNextTabSwitch = false;
@@ -364,10 +377,6 @@ class _HomeShellState extends State<HomeShell> {
         context.read<GuideController>()
           ..setCurrentTab(tabId)
           ..maybeAutoStart(tabId);
-        final controller = _controllers[widget.selectedTab];
-        if (controller.hasClients) {
-          controller.jumpTo(0);
-        }
       });
     }
   }
@@ -383,11 +392,11 @@ class _HomeShellState extends State<HomeShell> {
     final overlayTopBar = onCondolencesTab && !isDesktop;
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
 
-    final topBar = RevealOnAppear(
-      id: 'home-top-bar',
-      delay: Duration.zero,
-      beginOffset: const Offset(0, -8),
-      duration: AppMotion.mount,
+    final topBar = _HomeEntranceBeat(
+      animation: _entranceController,
+      begin: 0.08,
+      end: 0.54,
+      offsetY: -6,
       child: _TopBar(
         selectedTab: widget.selectedTab,
         onOpenFamily: () => _selectTabInteractive(2),
@@ -438,6 +447,12 @@ class _HomeShellState extends State<HomeShell> {
                               tabCount: 5,
                               visitedTabs: _visitedTabs,
                               instant: _instantNextTabSwitch,
+                              onTabHidden: (i) {
+                                final c = _controllers[i];
+                                if (c.hasClients && c.offset != 0) {
+                                  c.jumpTo(0);
+                                }
+                              },
                               itemBuilder: (i) => i == 0
                                   ? _buildTabBody(i)
                                   : Center(
@@ -461,11 +476,11 @@ class _HomeShellState extends State<HomeShell> {
                             left: 0,
                             right: 0,
                             bottom: 0,
-                            child: RevealOnAppear(
-                              id: 'home-bottom-nav',
-                              delay: const Duration(milliseconds: 40),
-                              beginOffset: const Offset(0, 10),
-                              duration: AppMotion.mount,
+                            child: _HomeEntranceBeat(
+                              animation: _entranceController,
+                              begin: 0.10,
+                              end: 0.56,
+                              offsetY: 6,
                               child: AppBottomNav(
                                 selectedIndex: widget.selectedTab,
                                 onTap: _selectTabInteractive,
@@ -546,7 +561,9 @@ class _TopBarState extends State<_TopBar> {
   final VisitorRepository _visitorRepo = const VisitorRepository();
 
   /// Null = still loading, '' = no visitor, otherwise first name.
-  String? _firstName;
+  /// Seeded synchronously from [VisitorRepository.cachedFirstName] so the top
+  /// bar never jumps from 1-line to 2-line mid-entrance after the splash gate.
+  String? _firstName = VisitorRepository.cachedFirstName;
 
   @override
   void initState() {

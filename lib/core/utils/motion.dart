@@ -45,8 +45,8 @@ abstract final class AppMotion {
   static const Duration fast = Duration(milliseconds: 180);
 
   /// Tab cross-fades and compact state transitions (asymmetric enter / exit).
-  static const Duration tab = Duration(milliseconds: 200);
-  static const Duration tabExit = Duration(milliseconds: 150);
+  static const Duration tab = Duration(milliseconds: 420);
+  static const Duration tabExit = Duration(milliseconds: 120);
 
   /// Subtle app/view mount entrance duration (non-blocking).
   static const Duration mount = Duration(milliseconds: 280);
@@ -55,8 +55,14 @@ abstract final class AppMotion {
   static const Duration reducedFade = Duration(milliseconds: 160);
 
   /// Page transition enter / exit (asymmetric: exit faster than enter).
-  static const Duration pageEnter = Duration(milliseconds: 260);
-  static const Duration pageExit = Duration(milliseconds: 190);
+  static const Duration pageEnter = Duration(milliseconds: 460);
+  static const Duration pageExit = Duration(milliseconds: 300);
+
+  /// Seamless shared-ground cross-dissolve leaving the splash / entry screen.
+  static const Duration splashHandoff = Duration(milliseconds: 520);
+
+  /// Single unified first-visit choreography for the homepage hero & fold.
+  static const Duration homeEntrance = Duration(milliseconds: 1300);
 
   /// Centered modal / dialog enter / exit.
   static const Duration modalEnter = Duration(milliseconds: 240);
@@ -71,7 +77,7 @@ abstract final class AppMotion {
   static const Duration sheetExit = Duration(milliseconds: 240);
 
   /// Subtle content entrance duration (non-blocking).
-  static const Duration reveal = Duration(milliseconds: 260);
+  static const Duration reveal = Duration(milliseconds: 520);
 
   /// Default active-press scale for interactive buttons and cards.
   static const double pressScale = 0.97;
@@ -80,7 +86,7 @@ abstract final class AppMotion {
   static const double modalBeginScale = 0.95;
 
   /// Subtle page enter / exit scale factors (never 0; GPU-composited only).
-  static const double pageBeginScale = 0.985;
+  static const double pageBeginScale = 0.96;
   static const double pageRecedeScale = 0.98;
 
   /// Bottom-sheet animation style using the iOS drawer curve.
@@ -202,7 +208,7 @@ abstract final class AppMotion {
     }
 
     final enterSlide = Tween<Offset>(
-      begin: const Offset(0, 0.024),
+      begin: const Offset(0, 0.06),
       end: Offset.zero,
     ).animate(primaryCurved);
     final enterScale = Tween<double>(

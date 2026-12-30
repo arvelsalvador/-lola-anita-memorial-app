@@ -38,6 +38,7 @@ class _EntryPageState extends State<EntryPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       precacheGuideArt(context);
+      precacheHomeHeroArt(context);
       unawaited(showInstallPromptIfEligible(context));
     });
   }
@@ -55,9 +56,9 @@ class _EntryPageState extends State<EntryPage> {
 
     if (!mounted) return;
 
-    // Both buttons close popup and go to Home immediately.
+    // Both buttons close popup and dissolve seamlessly into Home.
     Navigator.of(context).pushAndRemoveUntil(
-      fadeRoute(const HomePage()),
+      splashHandoffRoute(const HomePage()),
       (route) => false,
     );
   }

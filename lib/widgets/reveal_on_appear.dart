@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:nita/core/utils/motion.dart';
 
 const int kRevealInitialDelayMs = 20;
-const int kRevealStaggerStepMs = 36;
-const int kRevealMaxDelayMs = 210;
+const int kRevealStaggerStepMs = 80;
+const int kRevealMaxDelayMs = 480;
 const Duration kRevealDuration = AppMotion.reveal;
 
 /// Subtle, non-blocking entrance animation (opacity + 8px rise) using Emil
@@ -98,7 +98,7 @@ class _RevealOnAppearState extends State<RevealOnAppear>
     }
 
     final offset = widget.beginOffset ??
-        Offset(0, widget.floatUp ? 10.0 : 6.0);
+        Offset(0, widget.floatUp ? 26.0 : 18.0);
     final beginScale = widget.beginScale;
 
     return FadeTransition(

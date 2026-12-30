@@ -12,11 +12,17 @@ class LolaHeroHeader extends StatelessWidget {
     required this.model,
     this.onTap,
     this.showBackdrop = false,
+    this.entrance,
   });
 
   final HomeModel model;
   final VoidCallback? onTap;
   final bool showBackdrop;
+
+  /// Optional shared homepage entrance animation. When provided, the hero's
+  /// medallion, identity, and quote settle in as one coordinated wave; when
+  /// omitted (e.g. on [EntryPage] or standalone tests), renders immediately.
+  final Animation<double>? entrance;
 
   static const _serifFallback = ['Times New Roman', 'serif'];
 
@@ -85,183 +91,213 @@ class LolaHeroHeader extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                // ── Curved arc header + double-rimmed lily arch ──
-                                SizedBox(
-                                  width: 344,
-                                  height: 256,
-                                  child: Stack(
-                                    clipBehavior: Clip.none,
-                                    alignment: Alignment.topCenter,
-                                    children: [
-                                      Positioned(
-                                        top: 0,
-                                        child: _CurvedHeroArcText(
-                                          text: arcTitle,
-                                          color: AppColors.sage,
+                                // ── Lead: curved arc header + lily arch ────────
+                                _HomeEntranceBeat(
+                                  animation: entrance,
+                                  begin: 0.06,
+                                  end: 0.68,
+                                  offsetY: 30,
+                                  beginScale: 0.9,
+                                  child: SizedBox(
+                                    width: 344,
+                                    height: 256,
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      alignment: Alignment.topCenter,
+                                      children: [
+                                        Positioned(
+                                          top: 0,
+                                          child: _CurvedHeroArcText(
+                                            text: arcTitle,
+                                            color: AppColors.sage,
+                                          ),
                                         ),
-                                      ),
-                                      Positioned(
-                                        top: 28,
-                                        child: Semantics(
-                                          label: lang.t('hero_portrait_label', {
-                                            'name': model.name,
-                                          }),
-                                          image: true,
-                                          child:
-                                              const _ArchedPortraitWithLilies(),
+                                        Positioned(
+                                          top: 28,
+                                          child: Semantics(
+                                            label: lang.t('hero_portrait_label', {
+                                              'name': model.name,
+                                            }),
+                                            image: true,
+                                            child:
+                                                const _ArchedPortraitWithLilies(),
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
 
                                 const SizedBox(height: 12),
 
-                                // ── Bold serif full name ───────────────────────
-                                Semantics(
-                                  header: true,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      model.name,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 1,
-                                      style: const TextStyle(
-                                        fontFamily: 'PlayfairDisplay',
-                                        fontFamilyFallback: _serifFallback,
-                                        fontSize: 40,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.1,
-                                        letterSpacing: 0.1,
-                                        color: AppColors.warmDeep,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-
-                                const SizedBox(height: 14),
-
-                                // ── Olive-outlined years pill (1940 • 2025) ───
-                                Semantics(
-                                  label: lang.t('hero_years_label', {
-                                    'birth': '${model.birthYear}',
-                                    'passing': '${model.passingYear}',
-                                  }),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 30,
-                                      vertical: 7,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.paper,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: AppColors.cardOutline,
-                                        width: 1.4,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          '${model.birthYear}',
-                                          style: const TextStyle(
-                                            fontFamily: 'Inter',
-                                            fontSize: 21,
-                                            fontWeight: FontWeight.w500,
-                                            letterSpacing: 1.6,
-                                            height: 1.15,
-                                            color: AppColors.warmDark,
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 14,
-                                          ),
-                                          child: Container(
-                                            width: 5.5,
-                                            height: 5.5,
-                                            decoration: const BoxDecoration(
-                                              color: AppColors.sage,
-                                              shape: BoxShape.circle,
+                                // ── Support 1: bold serif name + years pill ────
+                                _HomeEntranceBeat(
+                                  animation: entrance,
+                                  begin: 0.24,
+                                  end: 0.82,
+                                  offsetY: 22,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Semantics(
+                                        header: true,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            model.name,
+                                            textAlign: TextAlign.center,
+                                            maxLines: 1,
+                                            style: const TextStyle(
+                                              fontFamily: 'PlayfairDisplay',
+                                              fontFamilyFallback:
+                                                  _serifFallback,
+                                              fontSize: 40,
+                                              fontWeight: FontWeight.w700,
+                                              height: 1.1,
+                                              letterSpacing: 0.1,
+                                              color: AppColors.warmDeep,
                                             ),
                                           ),
                                         ),
-                                        Text(
-                                          '${model.passingYear}',
-                                          style: const TextStyle(
-                                            fontFamily: 'Inter',
-                                            fontSize: 21,
-                                            fontWeight: FontWeight.w500,
-                                            letterSpacing: 1.6,
-                                            height: 1.15,
-                                            color: AppColors.warmDark,
+                                      ),
+
+                                      const SizedBox(height: 14),
+
+                                      // Olive-outlined years pill (1940 • 2025)
+                                      Semantics(
+                                        label: lang.t('hero_years_label', {
+                                          'birth': '${model.birthYear}',
+                                          'passing': '${model.passingYear}',
+                                        }),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 30,
+                                            vertical: 7,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.paper,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            border: Border.all(
+                                              color: AppColors.cardOutline,
+                                              width: 1.4,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${model.birthYear}',
+                                                style: const TextStyle(
+                                                  fontFamily: 'Inter',
+                                                  fontSize: 21,
+                                                  fontWeight: FontWeight.w500,
+                                                  letterSpacing: 1.6,
+                                                  height: 1.15,
+                                                  color: AppColors.warmDark,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 14,
+                                                    ),
+                                                child: Container(
+                                                  width: 5.5,
+                                                  height: 5.5,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                        color: AppColors.sage,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                ),
+                                              ),
+                                              Text(
+                                                '${model.passingYear}',
+                                                style: const TextStyle(
+                                                  fontFamily: 'Inter',
+                                                  fontSize: 21,
+                                                  fontWeight: FontWeight.w500,
+                                                  letterSpacing: 1.6,
+                                                  height: 1.15,
+                                                  color: AppColors.warmDark,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
 
                                 const SizedBox(height: 22),
 
-                                // ── Simple two-part memorial quote ────────────
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (quote.line1.isNotEmpty)
-                                        ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                            maxWidth: 320,
+                                // ── Support 2: two-part memorial quote ─────────
+                                _HomeEntranceBeat(
+                                  animation: entrance,
+                                  begin: 0.40,
+                                  end: 1.0,
+                                  offsetY: 18,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (quote.line1.isNotEmpty)
+                                          ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              maxWidth: 320,
+                                            ),
+                                            child: Text(
+                                              quote.line1,
+                                              textAlign: TextAlign.center,
+                                              style: const TextStyle(
+                                                fontFamily: 'PlayfairDisplay',
+                                                fontFamilyFallback:
+                                                    _serifFallback,
+                                                fontSize: 21,
+                                                fontWeight: FontWeight.w400,
+                                                height: 1.32,
+                                                color: AppColors.warmDark,
+                                              ),
+                                            ),
                                           ),
-                                          child: Text(
-                                            quote.line1,
+                                        if (quote.line1.isNotEmpty &&
+                                            quote.line2.isNotEmpty) ...[
+                                          const SizedBox(height: 12),
+                                          Container(
+                                            width: 22,
+                                            height: 1.6,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.sage.withValues(
+                                                alpha: 0.75,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(1),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 12),
+                                        ],
+                                        if (quote.line2.isNotEmpty)
+                                          Text(
+                                            quote.line2,
                                             textAlign: TextAlign.center,
                                             style: const TextStyle(
-                                              fontFamily: 'PlayfairDisplay',
-                                              fontFamilyFallback:
-                                                  _serifFallback,
-                                              fontSize: 21,
+                                              fontFamily: 'Inter',
+                                              fontSize: 14.5,
                                               fontWeight: FontWeight.w400,
-                                              height: 1.32,
-                                              color: AppColors.warmDark,
+                                              height: 1.35,
+                                              color: AppColors.warmMid,
                                             ),
                                           ),
-                                        ),
-                                      if (quote.line1.isNotEmpty &&
-                                          quote.line2.isNotEmpty) ...[
-                                        const SizedBox(height: 12),
-                                        Container(
-                                          width: 22,
-                                          height: 1.6,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.sage.withValues(
-                                              alpha: 0.75,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              1,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 12),
                                       ],
-                                      if (quote.line2.isNotEmpty)
-                                        Text(
-                                          quote.line2,
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            fontFamily: 'Inter',
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w400,
-                                            height: 1.35,
-                                            color: AppColors.warmMid,
-                                          ),
-                                        ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -474,66 +510,68 @@ class _ArchedPortraitWithLilies extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 336,
-      height: 224,
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: SizedBox(
-          width: 376,
-          height: 248,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.topCenter,
-            children: [
-              // 1. Complete double-rimmed champagne arch frame with closed base.
-              const Positioned(
-                top: 4,
-                child: CustomPaint(
-                  size: Size(224, 224),
-                  painter: _HeroArchNichePainter(),
+    return RepaintBoundary(
+      child: SizedBox(
+        width: 336,
+        height: 224,
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: SizedBox(
+            width: 376,
+            height: 248,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [
+                // 1. Complete double-rimmed champagne arch frame with closed base.
+                const Positioned(
+                  top: 4,
+                  child: CustomPaint(
+                    size: Size(224, 224),
+                    painter: _HeroArchNichePainter(),
+                  ),
                 ),
-              ),
 
-              // 2. Nanay Anita's portrait clipped cleanly inside the inner arch.
-              Positioned(
-                top: 13,
-                child: ClipPath(
-                  clipper: const _HeroInnerArchClipper(),
-                  child: SizedBox(
-                    width: 206,
-                    height: 206,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Image.asset(
-                        AppAssets.nanayHeroCutout,
-                        fit: BoxFit.contain,
-                        alignment: Alignment.bottomCenter,
-                        cacheWidth: ImageDecode.width(206, context),
-                        gaplessPlayback: true,
-                        filterQuality: FilterQuality.medium,
-                        errorBuilder: (_, _, _) => Image.asset(
-                          AppAssets.nanayPortrait,
-                          fit: BoxFit.cover,
-                          alignment: const Alignment(0, -0.22),
+                // 2. Nanay Anita's portrait clipped cleanly inside the inner arch.
+                Positioned(
+                  top: 13,
+                  child: ClipPath(
+                    clipper: const _HeroInnerArchClipper(),
+                    child: SizedBox(
+                      width: 206,
+                      height: 206,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Image.asset(
+                          AppAssets.nanayHeroCutout,
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomCenter,
                           cacheWidth: ImageDecode.width(206, context),
                           gaplessPlayback: true,
                           filterQuality: FilterQuality.medium,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          errorBuilder: (_, _, _) => Image.asset(
+                            AppAssets.nanayPortrait,
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(0, -0.22),
+                            cacheWidth: ImageDecode.width(206, context),
+                            gaplessPlayback: true,
+                            filterQuality: FilterQuality.medium,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
 
-              // 3. Symmetrical white lilies, buds, and rising olive leaf sprigs.
-              const Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(painter: SymmetricalArchLiliesPainter()),
+                // 3. Symmetrical white lilies, buds, and rising olive leaf sprigs.
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: SymmetricalArchLiliesPainter()),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

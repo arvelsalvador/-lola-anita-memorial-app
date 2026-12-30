@@ -12,11 +12,16 @@ class StoryPage extends StatelessWidget {
 
   final HomeController homeController;
 
+  /// Shared entrance animation owned by [HomeShell] so the hero and the
+  /// above-the-fold story cards unfold as one coordinated wave after splash.
+  final Animation<double>? entrance;
+
   const StoryPage({
     super.key,
     this.controller,
     this.onOpenGallery,
     required this.homeController,
+    this.entrance,
   });
 
   @override
@@ -27,48 +32,53 @@ class StoryPage extends StatelessWidget {
     final isDesktop = Responsive.isDesktop(context);
     final hPad = Responsive.horizontalPadding(context);
 
-    final wordsAndAbout = <Widget>[
-      RevealOnAppear(
-        id: 'label-her-words',
-        index: 0,
-        child: SectionLabel(lang.t('section_her_words')),
+    final wordsBlock = _HomeEntranceBeat(
+      animation: entrance,
+      begin: 0.36,
+      end: 0.94,
+      offsetY: 10,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionLabel(lang.t('section_her_words')),
+          const SizedBox(height: 12),
+          QuoteCard(
+            quote: lang.t(data.quoteKey),
+            attribution: lang.t(data.quoteAttributionKey),
+          ),
+        ],
       ),
-      const SizedBox(height: 12),
-      RevealOnAppear(
-        id: 'quote-card',
-        index: 1,
-        child: QuoteCard(
-          quote: lang.t(data.quoteKey),
-          attribution: lang.t(data.quoteAttributionKey),
-        ),
-      ),
-      const SizedBox(height: 28),
-      RevealOnAppear(
-        id: 'label-about-her',
-        index: 4,
-        child: SectionLabel(lang.t('section_about_her')),
-      ),
-      const SizedBox(height: 12),
-      RevealOnAppear(
-        id: 'about-card',
-        index: 5,
-        child: AboutCard(text: lang.t(data.aboutKey), onTap: onOpenGallery),
-      ),
-    ];
+    );
 
-    final journeyColumn = <Widget>[
-      RevealOnAppear(
-        id: 'label-her-journey',
-        index: 2,
-        child: SectionLabel(lang.t('section_her_journey')),
+    final journeyBlock = _HomeEntranceBeat(
+      animation: entrance,
+      begin: 0.42,
+      end: 1.0,
+      offsetY: 10,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionLabel(lang.t('section_her_journey')),
+          const SizedBox(height: 12),
+          TimelineWidget(events: data.timeline),
+        ],
       ),
-      const SizedBox(height: 12),
-      RevealOnAppear(
-        id: 'timeline',
-        index: 3,
-        child: TimelineWidget(events: data.timeline),
+    );
+
+    final aboutBlock = _HomeEntranceBeat(
+      animation: entrance,
+      begin: 0.42,
+      end: 1.0,
+      offsetY: 10,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionLabel(lang.t('section_about_her')),
+          const SizedBox(height: 12),
+          AboutCard(text: lang.t(data.aboutKey), onTap: onOpenGallery),
+        ],
       ),
-    ];
+    );
 
     final screenSize = MediaQuery.sizeOf(context);
     final heroHeight = isDesktop
@@ -87,22 +97,22 @@ class StoryPage extends StatelessWidget {
           : const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
-          child: RepaintBoundary(
-            child: RevealOnAppear(
-              id: 'home-hero-header',
-              delay: Duration.zero,
-              beginOffset: const Offset(0, 12),
-              beginScale: AppMotion.pageBeginScale,
-              duration: AppMotion.mount,
-              child: SizedBox(
-                height: heroHeight,
-                child: LolaHeroHeader(model: HomeController.grandmother),
-              ),
+          child: SizedBox(
+            height: heroHeight,
+            child: LolaHeroHeader(
+              model: HomeController.grandmother,
+              entrance: entrance,
             ),
           ),
         ),
-        const SliverToBoxAdapter(
-          child: _HomepageDownloadAppButton(),
+        SliverToBoxAdapter(
+          child: _HomeEntranceBeat(
+            animation: entrance,
+            begin: 0.28,
+            end: 0.84,
+            offsetY: 8,
+            child: const _HomepageDownloadAppButton(),
+          ),
         ),
         SliverToBoxAdapter(
           child: Center(
@@ -115,7 +125,7 @@ class StoryPage extends StatelessWidget {
                   hPad,
                   isDesktop ? 14 : 6,
                   hPad,
-                  Responsive.bottomNavClearance(context),
+                  0,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,74 +137,52 @@ class StoryPage extends StatelessWidget {
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: wordsAndAbout,
+                              children: [
+                                wordsBlock,
+                                const SizedBox(height: 28),
+                                aboutBlock,
+                              ],
                             ),
                           ),
                           const SizedBox(width: 24),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: journeyColumn,
-                            ),
-                          ),
+                          Expanded(child: journeyBlock),
                         ],
                       )
                     else ...[
-                      RevealOnAppear(
-                        id: 'label-her-words',
-                        index: 0,
-                        child: SectionLabel(lang.t('section_her_words')),
-                      ),
-                      const SizedBox(height: 12),
-                      RevealOnAppear(
-                        id: 'quote-card',
-                        index: 1,
-                        child: QuoteCard(
-                          quote: lang.t(data.quoteKey),
-                          attribution: lang.t(data.quoteAttributionKey),
-                        ),
-                      ),
+                      wordsBlock,
                       const SizedBox(height: 28),
-                      RevealOnAppear(
-                        id: 'label-her-journey',
-                        index: 2,
-                        child: SectionLabel(lang.t('section_her_journey')),
-                      ),
-                      const SizedBox(height: 12),
-                      RevealOnAppear(
-                        id: 'timeline',
-                        index: 3,
-                        child: TimelineWidget(events: data.timeline),
-                      ),
+                      journeyBlock,
                       const SizedBox(height: 28),
-                      RevealOnAppear(
-                        id: 'label-about-her',
-                        index: 4,
-                        child: SectionLabel(lang.t('section_about_her')),
-                      ),
-                      const SizedBox(height: 12),
-                      RevealOnAppear(
-                        id: 'about-card',
-                        index: 5,
-                        child: AboutCard(
-                          text: lang.t(data.aboutKey),
-                          onTap: onOpenGallery,
-                        ),
-                      ),
+                      aboutBlock,
                     ],
-                    SizedBox(height: isDesktop ? 44 : 32),
-                    RevealOnAppear(
-                      id: 'label-cherished-memories',
-                      index: 6,
-                      child: SectionLabel(lang.t('section_cherished_memories')),
-                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        // Kept in its own sliver so off-screen memory cards and their text
+        // measurements build lazily on scroll instead of blocking frame 1 of
+        // the post-splash homepage entrance.
+        SliverToBoxAdapter(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: Responsive.contentMaxWidth(context),
+              ),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  hPad,
+                  isDesktop ? 44 : 32,
+                  hPad,
+                  Responsive.bottomNavClearance(context),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionLabel(lang.t('section_cherished_memories')),
                     const SizedBox(height: 14),
-                    RevealOnAppear(
-                      id: 'memories-section',
-                      index: 7,
-                      floatUp: true,
-                      child: MemoriesSection(homeController: homeController),
-                    ),
+                    MemoriesSection(homeController: homeController),
                   ],
                 ),
               ),

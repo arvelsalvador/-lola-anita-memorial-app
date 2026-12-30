@@ -43,12 +43,13 @@ class _SplashPageState extends State<SplashPage> {
     super.initState();
     _autoAdvance();
 
-    // Warm the guide artwork while the visitor is still on the splash, so the
-    // choice dialog and the guide can paint the mascot on their first frame
-    // instead of showing an empty slot while the PNG decodes.
+    // Warm the guide and homepage hero artwork while the visitor is still on
+    // the splash, so the hero portrait and mascot paint synchronously on their
+    // first frame instead of hitching mid-transition.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       precacheGuideArt(context);
+      precacheHomeHeroArt(context);
     });
   }
 
@@ -94,7 +95,7 @@ class _SplashPageState extends State<SplashPage> {
     }
     final Widget target = hasEntered ? const HomePage() : const EntryPage();
 
-    Navigator.of(context).pushReplacement(fadeRoute(target));
+    Navigator.of(context).pushReplacement(splashHandoffRoute(target));
   }
 
   @override

@@ -12,18 +12,30 @@ class VisitorRepository {
   static const _kSavedAt = 'visitor_saved_at';
   static const _kTimeout = AppTimeouts.local;
 
+  /// In-memory mirror of the last checked/saved visitor name so the homepage
+  /// top bar can paint the greeting on frame 0 instead of jumping mid-entrance
+  /// while awaiting SharedPreferences a second time.
+  static String? _cachedName;
+
+  /// Synchronously available first name from the most recent check or save.
+  static String get cachedFirstName => firstName(_cachedName);
+
   /// True when this device already completed the gate once.
   Future<bool> hasVisitor() async {
     // Bounded: some in-app browsers stall local storage indefinitely.
     final prefs = await SharedPreferences.getInstance().timeout(_kTimeout);
     final name = prefs.getString(_kName)?.trim() ?? '';
     final address = prefs.getString(_kAddress)?.trim() ?? '';
-    return name.isNotEmpty && address.isNotEmpty;
+    final valid = name.isNotEmpty && address.isNotEmpty;
+    _cachedName = valid ? name : null;
+    return valid;
   }
 
   Future<String?> localName() async {
     final prefs = await SharedPreferences.getInstance().timeout(_kTimeout);
-    return prefs.getString(_kName);
+    final name = prefs.getString(_kName);
+    _cachedName = name;
+    return name;
   }
 
   /// First token of a full name for compact greetings ("Arvel Salvador"
@@ -38,6 +50,7 @@ class VisitorRepository {
   /// Testing/debug helper: wipes the remembered visitor so the splash
   /// gate shows again from a clean state.
   Future<void> clearVisitor() async {
+    _cachedName = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kName);
     await prefs.remove(_kAddress);
@@ -52,6 +65,7 @@ class VisitorRepository {
   }) async {
     final cleanName = name.trim();
     final cleanAddress = address.trim();
+    _cachedName = cleanName.isNotEmpty ? cleanName : null;
 
     // Never block the gate on storage: if it is unavailable the visitor is
     // still let in for this session (just not remembered next time).

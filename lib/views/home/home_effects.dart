@@ -9,12 +9,24 @@ part of 'home_page.dart';
 /// - Rapid tab taps retarget mid-flight without restarting or leaving ghosts.
 /// - Keyboard-initiated tab jumps (`instant: true`) switch with zero animation.
 /// - Reduced motion drops transform/scale and uses a gentle opacity crossfade.
+///
+/// Glitch-safety rules:
+/// - The widget tree around each tab is structurally identical in every
+///   frame (transforms collapse to identity instead of being removed), so a
+///   tab's subtree is never unmounted/remounted at the start or end of a
+///   transition.
+/// - The incoming tab is always painted on top of the outgoing one.
+/// - The outgoing tab fades out fast from the start (flipped curve) instead
+///   of lingering fully opaque and then popping away.
+/// - A tab's scroll reset happens while it is hidden ([onTabHidden]), never
+///   on a visible frame.
 class _AnimatedTabStack extends StatefulWidget {
   final int selectedIndex;
   final int tabCount;
   final Set<int> visitedTabs;
   final bool instant;
   final Widget Function(int index) itemBuilder;
+  final ValueChanged<int>? onTabHidden;
 
   const _AnimatedTabStack({
     required this.selectedIndex,
@@ -22,6 +34,7 @@ class _AnimatedTabStack extends StatefulWidget {
     required this.visitedTabs,
     required this.instant,
     required this.itemBuilder,
+    this.onTabHidden,
   });
 
   @override
@@ -56,13 +69,23 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     ctrl.addStatusListener((status) {
       if (status == AnimationStatus.dismissed && mounted) {
         setState(() {});
+        // Reset after the tab has gone offstage so the jump is never seen
+        // (and never runs during a build phase).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          final c = _controllers[index];
+          if (c == null || !c.isDismissed) return;
+          widget.onTabHidden?.call(index);
+        });
       }
     });
     _controllers[index] = ctrl;
     _curved[index] = CurvedAnimation(
       parent: ctrl,
       curve: AppMotion.easeOut,
-      reverseCurve: AppMotion.easeOut,
+      // Flipped so the outgoing tab drops opacity quickly at the start of
+      // its exit instead of staying opaque and vanishing on the last frame.
+      reverseCurve: AppMotion.easeOut.flipped,
     );
   }
 
@@ -111,14 +134,17 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
   @override
   Widget build(BuildContext context) {
     final reduce = AppMotion.reduceMotion(context);
+    Widget slot(int i) => widget.visitedTabs.contains(i)
+        ? _buildTabSlot(context, i, reduce)
+        : SizedBox.shrink(key: ValueKey('tab-slot-$i'));
+    // Active tab last so it paints above the fading-out tab. Slots are keyed,
+    // so reordering moves them without losing state.
     return Stack(
       fit: StackFit.expand,
       children: [
         for (int i = 0; i < widget.tabCount; i++)
-          if (!widget.visitedTabs.contains(i))
-            SizedBox.shrink(key: ValueKey('tab-slot-$i'))
-          else
-            _buildTabSlot(context, i, reduce),
+          if (i != widget.selectedIndex) slot(i),
+        slot(widget.selectedIndex),
       ],
     );
   }
@@ -140,30 +166,27 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
         ignoring: !isActive,
         child: FadeTransition(
           opacity: curved,
-          child: reduce
-              ? TickerMode(
-                  enabled: isActive,
-                  child: RepaintBoundary(child: widget.itemBuilder(index)),
-                )
-              : AnimatedBuilder(
-                  animation: curved,
-                  builder: (context, child) {
-                    final v = curved.value;
-                    if (v >= 0.999) return child!;
-                    return Transform.translate(
-                      offset: Offset(0, (1.0 - v) * 8.0),
-                      child: Transform.scale(
-                        scale: 0.99 + 0.01 * v,
-                        alignment: Alignment.topCenter,
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: TickerMode(
-                    enabled: isActive,
-                    child: RepaintBoundary(child: widget.itemBuilder(index)),
-                  ),
+          child: AnimatedBuilder(
+            animation: curved,
+            builder: (context, child) {
+              // Outgoing tab only fades (no movement); reduced motion keeps
+              // pure opacity. Transforms collapse to identity rather than
+              // being removed, so the subtree is never remounted.
+              final v = (reduce || !isActive) ? 1.0 : curved.value;
+              return Transform.translate(
+                offset: Offset(0, (1.0 - v) * 24.0),
+                child: Transform.scale(
+                  scale: 0.975 + 0.025 * v,
+                  alignment: Alignment.topCenter,
+                  child: child,
                 ),
+              );
+            },
+            child: TickerMode(
+              enabled: isActive,
+              child: RepaintBoundary(child: widget.itemBuilder(index)),
+            ),
+          ),
         ),
       ),
     );
@@ -218,4 +241,123 @@ class _StaggeredEntry extends StatelessWidget {
     animate: index < 6,
     child: child,
   );
+}
+
+/// One choreographed beat driven by a shared homepage entrance controller.
+///
+/// Places a [RepaintBoundary] *inside* the opacity and transform layers so
+/// complex painted children (botanical lilies, curved text, blurred bar
+/// shadows) rasterize once and animate purely on the GPU compositor. Strips
+/// its animation wrappers as soon as the parent controller completes, and
+/// collapses to a gentle simultaneous opacity fade under reduced motion.
+class _HomeEntranceBeat extends StatefulWidget {
+  final Animation<double>? animation;
+  final double begin;
+  final double end;
+  final double offsetY;
+  final double beginScale;
+  final Widget child;
+
+  const _HomeEntranceBeat({
+    required this.animation,
+    required this.begin,
+    required this.end,
+    this.offsetY = 0,
+    this.beginScale = 1.0,
+    required this.child,
+  });
+
+  @override
+  State<_HomeEntranceBeat> createState() => _HomeEntranceBeatState();
+}
+
+class _HomeEntranceBeatState extends State<_HomeEntranceBeat> {
+  CurvedAnimation? _curved;
+  CurvedAnimation? _reducedCurved;
+  bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _attach(widget.animation);
+  }
+
+  @override
+  void didUpdateWidget(covariant _HomeEntranceBeat oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation ||
+        oldWidget.begin != widget.begin ||
+        oldWidget.end != widget.end) {
+      _detach(oldWidget.animation);
+      _attach(widget.animation);
+    }
+  }
+
+  void _attach(Animation<double>? anim) {
+    if (anim == null || anim.status == AnimationStatus.completed) {
+      _done = true;
+      return;
+    }
+    _done = false;
+    anim.addStatusListener(_onStatus);
+    _curved = CurvedAnimation(
+      parent: anim,
+      curve: Interval(widget.begin, widget.end, curve: AppMotion.easeOut),
+    );
+    _reducedCurved = CurvedAnimation(
+      parent: anim,
+      curve: AppMotion.easeOut,
+    );
+  }
+
+  void _detach(Animation<double>? anim) {
+    anim?.removeStatusListener(_onStatus);
+    _curved?.dispose();
+    _curved = null;
+    _reducedCurved?.dispose();
+    _reducedCurved = null;
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && !_done && mounted) {
+      setState(() => _done = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _detach(widget.animation);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // One stable widget structure for the whole lifetime: when the entrance
+    // finishes the wrappers settle to identity instead of being stripped, so
+    // the child (top bar / bottom nav) is never remounted mid-session.
+    final reduce = AppMotion.reduceMotion(context);
+    final Animation<double> opacity = (_done || _curved == null)
+        ? kAlwaysCompleteAnimation
+        : (reduce ? _reducedCurved! : _curved!);
+    final moves = !reduce && (widget.offsetY != 0 || widget.beginScale != 1.0);
+
+    return FadeTransition(
+      opacity: opacity,
+      child: AnimatedBuilder(
+        animation: opacity,
+        builder: (context, child) {
+          final v = moves ? opacity.value : 1.0;
+          return Transform.translate(
+            offset: Offset(0, widget.offsetY * (1.0 - v)),
+            child: Transform.scale(
+              scale: widget.beginScale + (1.0 - widget.beginScale) * v,
+              alignment: Alignment.center,
+              child: child,
+            ),
+          );
+        },
+        child: RepaintBoundary(child: widget.child),
+      ),
+    );
+  }
 }
