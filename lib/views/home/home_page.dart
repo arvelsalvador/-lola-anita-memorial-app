@@ -30,6 +30,7 @@ import 'package:nanay_anita/widgets/balanced_justify_text.dart';
 
 import 'package:nanay_anita/widgets/app_brand_bar.dart';
 import 'package:nanay_anita/widgets/ornament_divider.dart';
+import 'package:nanay_anita/widgets/page_entrance_beat.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
 import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 import 'package:nanay_anita/widgets/section_label.dart';
@@ -197,11 +198,15 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell>
-    with SingleTickerProviderStateMixin {
-  // Single shared timeline driving the homepage's post-splash entrance wave
-  // (chrome, hero medallion, hero typography, and above-the-fold story card).
-  late final AnimationController _entranceController;
+class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+  // Runs once after splash to animate the persistent top bar & bottom nav.
+  late final AnimationController _chromeEntranceController;
+  // Per-tab entrance controllers so every page plays the same choreographed
+  // in-animation whenever it is opened (with no transition animation).
+  final List<AnimationController?> _tabEntranceControllers = List.filled(
+    5,
+    null,
+  );
   // Tells the gallery when the user switches tabs, so its "featured"
   // glows can reset when they come back to the gallery.
   final ValueNotifier<int> _activeTab = ValueNotifier<int>(0);
@@ -223,27 +228,38 @@ class _HomeShellState extends State<HomeShell>
   late final List<ScrollController> _controllers;
   late final Set<int> _visitedTabs = {widget.selectedTab};
   GuideController? _guideController;
-  bool _instantNextTabSwitch = false;
+
+  Duration get _entranceDuration => animationsDisabled()
+      ? AppMotion.reducedFade
+      : AppMotion.homeEntrance;
+
+  AnimationController _ensureTabEntrance(int index) {
+    final existing = _tabEntranceControllers[index];
+    if (existing != null) return existing;
+    final ctrl = AnimationController(
+      vsync: this,
+      duration: _entranceDuration,
+    );
+    _tabEntranceControllers[index] = ctrl;
+    return ctrl;
+  }
 
   void _selectTabFromKeyboard(int index) {
-    _instantNextTabSwitch = true;
     widget.onTabChanged(index);
   }
 
   void _selectTabInteractive(int index) {
-    _instantNextTabSwitch = false;
     widget.onTabChanged(index);
   }
 
   @override
   void initState() {
     super.initState();
-    _entranceController = AnimationController(
+    _chromeEntranceController = AnimationController(
       vsync: this,
-      duration: animationsDisabled()
-          ? AppMotion.reducedFade
-          : AppMotion.homeEntrance,
+      duration: _entranceDuration,
     )..forward();
+    _ensureTabEntrance(widget.selectedTab).forward();
     _controllers = List.generate(5, (_) => ScrollController());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -264,35 +280,40 @@ class _HomeShellState extends State<HomeShell>
   }
 
   Widget _buildTabBody(int index) {
+    final entrance = _ensureTabEntrance(index);
     return switch (index) {
       0 => StoryPage(
         controller: _controllers[0],
         onOpenGallery: () => _selectTabInteractive(1),
         homeController: widget.homeController,
-        entrance: _entranceController,
+        entrance: entrance,
       ),
       1 => GalleryPage(
         controller: _controllers[1],
         activeTab: _activeTab,
         guideRequests: _galleryGuideRequest,
         galleryController: widget.galleryController,
+        entrance: entrance,
       ),
       2 => FamilyPage(
         controller: _controllers[2],
         activeTab: _activeTab,
         guideRequests: _familyGuideRequest,
+        entrance: entrance,
       ),
       3 => WordsPage(
         controller: _controllers[3],
         activeTab: _activeTab,
         guideRequests: _wordsGuideRequest,
         wordsController: widget.wordsController,
+        entrance: entrance,
       ),
       _ => CondolencesPage(
         controller: _controllers[4],
         activeTab: _activeTab,
         guideRequests: _condolencesGuideRequest,
         condolencesController: widget.condolencesController,
+        entrance: entrance,
       ),
     };
   }
@@ -337,7 +358,10 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   void dispose() {
-    _entranceController.dispose();
+    _chromeEntranceController.dispose();
+    for (final c in _tabEntranceControllers) {
+      c?.dispose();
+    }
     _activeTab.dispose();
     _galleryGuideRequest.dispose();
     _familyGuideRequest.dispose();
@@ -364,13 +388,13 @@ class _HomeShellState extends State<HomeShell>
     if (widget.selectedTab != oldWidget.selectedTab) {
       _visitedTabs.add(widget.selectedTab);
       _activeTab.value = widget.selectedTab;
+      _ensureTabEntrance(widget.selectedTab).forward(from: 0.0);
       final tabId = _tabIdFor(widget.selectedTab);
       // The new tab always starts at the very top: each tab's scroll is reset
       // while it is hidden (see `_AnimatedTabStack.onTabHidden`), so there's
-      // no visible jump on the first frame of the transition.
+      // no visible jump on the first frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _instantNextTabSwitch = false;
         // Guide bookkeeping notifies its listeners, so it must run after the
         // build phase — notifying during this widget's update marks provider
         // dependents dirty mid-build.
@@ -387,8 +411,8 @@ class _HomeShellState extends State<HomeShell>
     final isDesktop = Responsive.isDesktop(context);
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
 
-    final topBar = _HomeEntranceBeat(
-      animation: _entranceController,
+    final topBar = PageEntranceBeat(
+      animation: _chromeEntranceController,
       begin: 0.08,
       end: 0.54,
       offsetY: -6,
@@ -440,7 +464,6 @@ class _HomeShellState extends State<HomeShell>
                               selectedIndex: widget.selectedTab,
                               tabCount: 5,
                               visitedTabs: _visitedTabs,
-                              instant: _instantNextTabSwitch,
                               onTabHidden: (i) {
                                 final c = _controllers[i];
                                 if (c.hasClients && c.offset != 0) {
@@ -470,8 +493,8 @@ class _HomeShellState extends State<HomeShell>
                             left: 0,
                             right: 0,
                             bottom: 0,
-                            child: _HomeEntranceBeat(
-                              animation: _entranceController,
+                            child: PageEntranceBeat(
+                              animation: _chromeEntranceController,
                               begin: 0.10,
                               end: 0.56,
                               offsetY: 6,

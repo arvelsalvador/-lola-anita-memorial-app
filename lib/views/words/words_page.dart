@@ -14,8 +14,8 @@ import 'package:nanay_anita/data/guide/guide_repository.dart';
 import 'package:nanay_anita/models/words_model.dart';
 import 'package:nanay_anita/views/guide/guide_page.dart';
 import 'package:nanay_anita/widgets/gradient_avatar.dart';
+import 'package:nanay_anita/widgets/page_entrance_beat.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
-import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 
 /// Words tab — the family's words for Lola Anita, redesigned to match the
 /// new mockup: a serif title + italic subtitle, filter chips (Lahat /
@@ -39,12 +39,16 @@ class WordsPage extends StatefulWidget {
   /// view never constructs or owns the controller.
   final WordsController wordsController;
 
+  /// Optional shared page entrance animation driven by the home shell.
+  final Animation<double>? entrance;
+
   const WordsPage({
     super.key,
     this.controller,
     this.activeTab,
     this.guideRequests,
     required this.wordsController,
+    this.entrance,
   });
 
   @override
@@ -211,14 +215,20 @@ class _WordsPageState extends State<WordsPage> {
     final isDesktop = Responsive.isDesktop(context);
     final hPad = isDesktop ? 32.0 : 18.0;
 
-    Widget quoteCard(int index) => RevealOnAppear(
-      key: ValueKey(quotes[index].quoteKey),
-      id: 'words-quote-${quotes[index].quoteKey}',
-      index: 3 + index,
-      floatUp: true,
-      animate: index < 6,
-      child: FamilyQuoteCard(quote: quotes[index]),
-    );
+    Widget quoteCard(int index) {
+      final card = FamilyQuoteCard(
+        key: ValueKey(quotes[index].quoteKey),
+        quote: quotes[index],
+      );
+      if (index >= 6) return card;
+      return PageEntranceBeat(
+        animation: widget.entrance,
+        begin: (0.36 + index * 0.04).clamp(0.0, 0.72),
+        end: (0.86 + index * 0.025).clamp(0.0, 1.0),
+        offsetY: 16,
+        child: card,
+      );
+    }
 
     return CustomScrollView(
       controller: widget.controller,
@@ -233,9 +243,12 @@ class _WordsPageState extends State<WordsPage> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // ── Centered bold Inter title + subtitle ──────────────
-                RevealOnAppear(
-                  id: 'words-header',
-                  index: 0,
+                PageEntranceBeat(
+                  animation: widget.entrance,
+                  begin: 0.06,
+                  end: 0.62,
+                  offsetY: 24,
+                  beginScale: 0.96,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -271,9 +284,11 @@ class _WordsPageState extends State<WordsPage> {
                 ),
                 const SizedBox(height: 14),
                 // ── Filter chips ───────────────────────────────────────
-                RevealOnAppear(
-                  id: 'words-filter-pills',
-                  index: 1,
+                PageEntranceBeat(
+                  animation: widget.entrance,
+                  begin: 0.18,
+                  end: 0.76,
+                  offsetY: 18,
                   child: Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
@@ -304,10 +319,12 @@ class _WordsPageState extends State<WordsPage> {
                   constraints: BoxConstraints(
                     maxWidth: isDesktop ? 820 : double.infinity,
                   ),
-                  child: RevealOnAppear(
-                    id: 'words-featured',
-                    index: 2,
-                    floatUp: true,
+                  child: PageEntranceBeat(
+                    animation: widget.entrance,
+                    begin: 0.28,
+                    end: 0.88,
+                    offsetY: 20,
+                    beginScale: 0.97,
                     child: _FeaturedQuoteCard(quote: data.featuredQuote),
                   ),
                 ),
@@ -385,13 +402,7 @@ class _WordsPageState extends State<WordsPage> {
                 (context, i) => Padding(
                   key: ValueKey(quotes[i].quoteKey),
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: RevealOnAppear(
-                    id: 'words-quote-${quotes[i].quoteKey}',
-                    index: 3 + i,
-                    floatUp: true,
-                    animate: i < 6,
-                    child: FamilyQuoteCard(quote: quotes[i]),
-                  ),
+                  child: quoteCard(i),
                 ),
                 childCount: quotes.length,
               ),

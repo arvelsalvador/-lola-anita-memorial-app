@@ -45,8 +45,8 @@ import 'package:nanay_anita/models/family_model.dart';
 import 'package:nanay_anita/views/guide/guide_page.dart';
 import 'package:nanay_anita/widgets/app_vector_icons.dart';
 import 'package:nanay_anita/widgets/ornamental_card.dart';
+import 'package:nanay_anita/widgets/page_entrance_beat.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
-import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 
 part 'family_search_bar.dart';
 part 'family_cards.dart';
@@ -97,11 +97,15 @@ class FamilyPage extends StatefulWidget {
   /// Bumped by the shell's top-bar `?` to replay the Family guide.
   final ValueListenable<int>? guideRequests;
 
+  /// Optional shared page entrance animation driven by the home shell.
+  final Animation<double>? entrance;
+
   const FamilyPage({
     super.key,
     this.controller,
     this.activeTab,
     this.guideRequests,
+    this.entrance,
   });
 
   @override
@@ -438,9 +442,12 @@ class _FamilyPageState extends State<FamilyPage> {
                 hPad,
                 10,
               ),
-              child: RevealOnAppear(
-                id: 'family-header',
-                index: 0,
+              child: PageEntranceBeat(
+                animation: widget.entrance,
+                begin: 0.06,
+                end: 0.62,
+                offsetY: 24,
+                beginScale: 0.96,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -477,40 +484,59 @@ class _FamilyPageState extends State<FamilyPage> {
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 8),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isDesktop ? 680 : double.infinity,
+              child: PageEntranceBeat(
+                animation: widget.entrance,
+                begin: 0.18,
+                end: 0.74,
+                offsetY: 18,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: isDesktop ? 680 : double.infinity,
+                    ),
+                    child: const FamilySearchBar(),
                   ),
-                  child: const FamilySearchBar(),
                 ),
               ),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(hPad, 0, hPad, isDesktop ? 8 : 6),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isDesktop ? 680 : double.infinity,
-                  ),
-                  child: _FamilyFocusFilterBar(
-                    activeFocus: _activeFocus,
-                    onSelect: _handleFocusSelected,
+              child: PageEntranceBeat(
+                animation: widget.entrance,
+                begin: 0.26,
+                end: 0.84,
+                offsetY: 16,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: isDesktop ? 680 : double.infinity,
+                    ),
+                    child: _FamilyFocusFilterBar(
+                      activeFocus: _activeFocus,
+                      onSelect: _handleFocusSelected,
+                    ),
                   ),
                 ),
               ),
             ),
             Expanded(
-              child: _InteractiveFamilyTreeView(
-                key: _treeKey,
-                viewportKey: _treeViewportKey,
-                firstMemberKey: _memberKey,
-                zoomPillKey: _zoomPillKey,
-                activeFocus: _activeFocus,
-                onFocusChanged: _handleTreeFocusChanged,
-                activeTab: widget.activeTab,
-                locked: locked,
-                suppressIdleHint: suppressIdleHint,
+              child: PageEntranceBeat(
+                animation: widget.entrance,
+                begin: 0.34,
+                end: 1.0,
+                offsetY: 20,
+                beginScale: 0.97,
+                child: _InteractiveFamilyTreeView(
+                  key: _treeKey,
+                  viewportKey: _treeViewportKey,
+                  firstMemberKey: _memberKey,
+                  zoomPillKey: _zoomPillKey,
+                  activeFocus: _activeFocus,
+                  onFocusChanged: _handleTreeFocusChanged,
+                  activeTab: widget.activeTab,
+                  locked: locked,
+                  suppressIdleHint: suppressIdleHint,
+                ),
               ),
             ),
           ],

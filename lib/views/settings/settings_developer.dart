@@ -15,15 +15,19 @@ class _AboutDeveloperPage extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
     return _DetailScaffold(
       title: lang.t('settings_about_dev_title'),
-      child: _AboutDeveloperContent(onViewFamily: onViewFamily),
+      builder: (_, entrance) => _AboutDeveloperContent(
+        onViewFamily: onViewFamily,
+        entrance: entrance,
+      ),
     );
   }
 }
 
 class _AboutDeveloperContent extends StatelessWidget {
-  const _AboutDeveloperContent({this.onViewFamily});
+  const _AboutDeveloperContent({this.onViewFamily, this.entrance});
 
   final VoidCallback? onViewFamily;
+  final Animation<double>? entrance;
 
   static const _photo = 'assets/images/family_dp/arvel.jpg';
 
@@ -61,66 +65,73 @@ class _AboutDeveloperContent extends StatelessWidget {
           child: Column(
             children: [
               // Soft botanical sage wash behind the developer portrait.
-              Container(
-                height: 152,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppColors.sage.withValues(alpha: 0.14),
-                      AppColors.sage.withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
-                child: Center(
-                  child: Container(
-                    width: 108,
-                    height: 108,
-                    padding: const EdgeInsets.all(3.5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.parchment,
-                      border: Border.all(
-                        color: AppColors.warmBorder.withValues(alpha: 0.75),
-                        width: 1.1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.warmDark.withValues(alpha: 0.12),
-                          blurRadius: 14,
-                          offset: const Offset(0, 4),
-                        ),
+              PageEntranceBeat(
+                animation: entrance,
+                begin: 0.06,
+                end: 0.66,
+                offsetY: 24,
+                beginScale: 0.94,
+                child: Container(
+                  height: 152,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        AppColors.sage.withValues(alpha: 0.14),
+                        AppColors.sage.withValues(alpha: 0.0),
                       ],
                     ),
+                  ),
+                  child: Center(
                     child: Container(
-                      padding: const EdgeInsets.all(2),
+                      width: 108,
+                      height: 108,
+                      padding: const EdgeInsets.all(3.5),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
+                        color: AppColors.parchment,
                         border: Border.all(
-                          color: AppColors.sage.withValues(alpha: 0.65),
-                          width: 1.4,
+                          color: AppColors.warmBorder.withValues(alpha: 0.75),
+                          width: 1.1,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.warmDark.withValues(alpha: 0.12),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          _photo,
-                          fit: BoxFit.cover,
-                          filterQuality: FilterQuality.high,
-                          cacheWidth: ImageDecode.width(108, context),
-                          errorBuilder: (_, _, _) => Container(
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.sage.withValues(alpha: 0.14),
-                            ),
-                            child: const Text(
-                              'AS',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 28,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.sage,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.sage.withValues(alpha: 0.65),
+                            width: 1.4,
+                          ),
+                        ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            _photo,
+                            fit: BoxFit.cover,
+                            filterQuality: FilterQuality.high,
+                            cacheWidth: ImageDecode.width(108, context),
+                            errorBuilder: (_, _, _) => Container(
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.sage.withValues(alpha: 0.14),
+                              ),
+                              child: const Text(
+                                'AS',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.sage,
+                                ),
                               ),
                             ),
                           ),
@@ -134,131 +145,169 @@ class _AboutDeveloperContent extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
                 child: Column(
                   children: [
-                    const Text(
-                      'Arvel Salvador',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'PlayfairDisplay',
-                        fontFamilyFallback: ['Times New Roman', 'serif'],
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.warmDark,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Divider(
-                            color: AppColors.border,
-                            thickness: 1,
+                    PageEntranceBeat(
+                      animation: entrance,
+                      begin: 0.18,
+                      end: 0.76,
+                      offsetY: 18,
+                      child: Column(
+                        children: [
+                          const Text(
+                            'Arvel Salvador',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'PlayfairDisplay',
+                              fontFamilyFallback: ['Times New Roman', 'serif'],
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.warmDark,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          lang.t('settings_about_dev_role'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.3,
-                            color: AppColors.sage,
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Divider(
+                                  color: AppColors.border,
+                                  thickness: 1,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                lang.t('settings_about_dev_role'),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
+                                  color: AppColors.sage,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Divider(
+                                  color: AppColors.border,
+                                  thickness: 1,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Divider(
-                            color: AppColors.border,
-                            thickness: 1,
+                          const SizedBox(height: 14),
+                          Text(
+                            lang.t('settings_about_dev_dedication'),
+                            textAlign: TextAlign.justify,
+                            style: AppTextStyles.bodyText.copyWith(
+                              color: AppColors.warmDark,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      lang.t('settings_about_dev_dedication'),
-                      textAlign: TextAlign.justify,
-                      style: AppTextStyles.bodyText.copyWith(
-                        color: AppColors.warmDark,
+                        ],
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Divider(
-                            color: AppColors.border,
-                            thickness: 1,
+                    PageEntranceBeat(
+                      animation: entrance,
+                      begin: 0.30,
+                      end: 0.88,
+                      offsetY: 16,
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Divider(
+                                  color: AppColors.border,
+                                  thickness: 1,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                lang
+                                    .t('settings_about_dev_built_with')
+                                    .toUpperCase(),
+                                style: AppTextStyles.sectionLabel.copyWith(
+                                  color: AppColors.sage,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Divider(
+                                  color: AppColors.border,
+                                  thickness: 1,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          lang
-                              .t('settings_about_dev_built_with')
-                              .toUpperCase(),
-                          style: AppTextStyles.sectionLabel.copyWith(
-                            color: AppColors.sage,
-                            fontWeight: FontWeight.w600,
+                          const SizedBox(height: 14),
+                          _StackGroup(
+                            label: lang.t('settings_stack_languages'),
+                            children: const [
+                              _TechChip(icon: Icons.web_rounded, label: 'HTML'),
+                              _TechChip(
+                                icon: Icons.palette_outlined,
+                                label: 'CSS',
+                              ),
+                              _TechChip(
+                                icon: Icons.javascript_rounded,
+                                label: 'JavaScript',
+                              ),
+                              _TechChip(icon: Icons.dns_outlined, label: 'PHP'),
+                              _TechChip(
+                                icon: Icons.terminal_rounded,
+                                label: 'Python',
+                              ),
+                              _TechChip(
+                                icon: Icons.window_outlined,
+                                label: 'VB.NET',
+                              ),
+                              _TechChip(
+                                icon: Icons.code_rounded,
+                                label: 'Dart',
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Divider(
-                            color: AppColors.border,
-                            thickness: 1,
+                          const SizedBox(height: 14),
+                          _StackGroup(
+                            label: lang.t('settings_stack_frameworks'),
+                            children: const [
+                              _TechChip(
+                                icon: Icons.hub_outlined,
+                                label: 'React',
+                              ),
+                              _TechChip(
+                                icon: Icons.flutter_dash,
+                                label: 'Flutter',
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    _StackGroup(
-                      label: lang.t('settings_stack_languages'),
-                      children: const [
-                        _TechChip(icon: Icons.web_rounded, label: 'HTML'),
-                        _TechChip(icon: Icons.palette_outlined, label: 'CSS'),
-                        _TechChip(
-                          icon: Icons.javascript_rounded,
-                          label: 'JavaScript',
-                        ),
-                        _TechChip(icon: Icons.dns_outlined, label: 'PHP'),
-                        _TechChip(
-                          icon: Icons.terminal_rounded,
-                          label: 'Python',
-                        ),
-                        _TechChip(
-                          icon: Icons.window_outlined,
-                          label: 'VB.NET',
-                        ),
-                        _TechChip(icon: Icons.code_rounded, label: 'Dart'),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    _StackGroup(
-                      label: lang.t('settings_stack_frameworks'),
-                      children: const [
-                        _TechChip(icon: Icons.hub_outlined, label: 'React'),
-                        _TechChip(icon: Icons.flutter_dash, label: 'Flutter'),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    _StackGroup(
-                      label: lang.t('settings_stack_tools'),
-                      children: const [
-                        _TechChip(
-                          icon: Icons.local_fire_department_rounded,
-                          label: 'Firebase',
-                        ),
-                        _TechChip(
-                          icon: Icons.source_outlined,
-                          label: 'GitHub',
-                        ),
-                      ],
+                          const SizedBox(height: 14),
+                          _StackGroup(
+                            label: lang.t('settings_stack_tools'),
+                            children: const [
+                              _TechChip(
+                                icon: Icons.local_fire_department_rounded,
+                                label: 'Firebase',
+                              ),
+                              _TechChip(
+                                icon: Icons.source_outlined,
+                                label: 'GitHub',
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 22),
-                    _FamilyButton(
-                      label: lang.t('settings_about_dev_view_family'),
-                      onTap: () => _openFamily(context),
+                    PageEntranceBeat(
+                      animation: entrance,
+                      begin: 0.42,
+                      end: 1.0,
+                      offsetY: 14,
+                      child: _FamilyButton(
+                        label: lang.t('settings_about_dev_view_family'),
+                        onTap: () => _openFamily(context),
+                      ),
                     ),
                   ],
                 ),

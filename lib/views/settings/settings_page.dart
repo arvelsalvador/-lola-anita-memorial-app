@@ -10,8 +10,8 @@ import 'package:nanay_anita/core/utils/navigation.dart';
 import 'package:nanay_anita/widgets/app_brand_bar.dart';
 import 'package:nanay_anita/widgets/app_vector_icons.dart';
 import 'package:nanay_anita/widgets/install_app_dialog.dart';
+import 'package:nanay_anita/widgets/page_entrance_beat.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
-import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 
 part 'settings_about.dart';
 part 'settings_developer.dart';
@@ -23,7 +23,8 @@ class _SettingEntry {
   final String titleKey;
   final String descKey;
   final WidgetBuilder page;
-  final WidgetBuilder detailContent;
+  final Widget Function(BuildContext context, Animation<double>? entrance)
+  detailContent;
 
   const _SettingEntry({
     required this.icon,
@@ -48,7 +49,10 @@ List<_SettingEntry> _entriesFor(
     titleKey: 'settings_about_dev_title',
     descKey: 'settings_desc_dev',
     page: (_) => _AboutDeveloperPage(onViewFamily: onViewFamily),
-    detailContent: (_) => _AboutDeveloperContent(onViewFamily: onViewFamily),
+    detailContent: (_, entrance) => _AboutDeveloperContent(
+      onViewFamily: onViewFamily,
+      entrance: entrance,
+    ),
   ),
   _SettingEntry(
     icon: Icons.info_outline_rounded,
@@ -56,7 +60,10 @@ List<_SettingEntry> _entriesFor(
     titleKey: 'settings_about_app_title',
     descKey: 'settings_desc_about',
     page: (_) => _AboutUsPage(onOpenTab: onOpenTab),
-    detailContent: (_) => _AboutUsContent(onOpenTab: onOpenTab),
+    detailContent: (_, entrance) => _AboutUsContent(
+      onOpenTab: onOpenTab,
+      entrance: entrance,
+    ),
   ),
 ];
 
@@ -79,13 +86,36 @@ class SettingsPage extends StatefulWidget {
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {
+class _SettingsPageState extends State<SettingsPage>
+    with TickerProviderStateMixin {
   String _query = '';
   final TextEditingController _searchController = TextEditingController();
   int _desktopSelectedIndex = 0;
 
+  late final AnimationController _entranceController;
+  late final AnimationController _detailEntranceController;
+
+  Duration get _entranceDuration => animationsDisabled()
+      ? AppMotion.reducedFade
+      : AppMotion.homeEntrance;
+
+  @override
+  void initState() {
+    super.initState();
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: _entranceDuration,
+    )..forward();
+    _detailEntranceController = AnimationController(
+      vsync: this,
+      duration: _entranceDuration,
+    )..forward();
+  }
+
   @override
   void dispose() {
+    _entranceController.dispose();
+    _detailEntranceController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -225,7 +255,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   horizontalTitleGap: 14,
                   onTap: () {
                     if (masterDetail) {
-                      setState(() => _desktopSelectedIndex = i);
+                      if (_desktopSelectedIndex != i) {
+                        setState(() => _desktopSelectedIndex = i);
+                        _detailEntranceController.forward(from: 0.0);
+                      }
                     } else {
                       Navigator.of(context).push(fadeRoute(entry.page(context)));
                     }
@@ -340,20 +373,26 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _SearchBar(
-                              controller: _searchController,
-                              hint: lang.t('settings_search_hint'),
-                              onChanged: (v) => setState(() {
-                                _query = v;
-                                _desktopSelectedIndex = 0;
-                              }),
-                              onClear: () {
-                                _searchController.clear();
-                                setState(() {
-                                  _query = '';
+                            PageEntranceBeat(
+                              animation: _entranceController,
+                              begin: 0.06,
+                              end: 0.62,
+                              offsetY: 20,
+                              child: _SearchBar(
+                                controller: _searchController,
+                                hint: lang.t('settings_search_hint'),
+                                onChanged: (v) => setState(() {
+                                  _query = v;
                                   _desktopSelectedIndex = 0;
-                                });
-                              },
+                                }),
+                                onClear: () {
+                                  _searchController.clear();
+                                  setState(() {
+                                    _query = '';
+                                    _desktopSelectedIndex = 0;
+                                  });
+                                },
+                              ),
                             ),
                             const SizedBox(height: 16),
                             if (visible.isEmpty)
@@ -372,54 +411,37 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                               )
                             else
-                              buildMenuCard(masterDetail: true),
+                              PageEntranceBeat(
+                                animation: _entranceController,
+                                begin: 0.18,
+                                end: 0.78,
+                                offsetY: 20,
+                                beginScale: 0.97,
+                                child: buildMenuCard(masterDetail: true),
+                              ),
                             const SizedBox(height: 24),
-                            footer,
+                            PageEntranceBeat(
+                              animation: _entranceController,
+                              begin: 0.34,
+                              end: 0.92,
+                              offsetY: 12,
+                              child: footer,
+                            ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 32),
                       Expanded(
-                        child: AnimatedSwitcher(
-                          duration: AppMotion.pageEnter,
-                          reverseDuration: Duration.zero,
-                          switchInCurve: AppMotion.easeOut,
-                          switchOutCurve: Curves.linear,
-                          transitionBuilder: (child, animation) {
-                            if (animation.status == AnimationStatus.reverse) {
-                              return const SizedBox.shrink();
-                            }
-                            if (AppMotion.reduceMotion(context)) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: child,
-                              );
-                            }
-                            return FadeTransition(
-                              opacity: animation,
-                              child: AnimatedBuilder(
-                                animation: animation,
-                                builder: (context, child) =>
-                                    Transform.translate(
-                                      offset: Offset(
-                                        0,
-                                        (1.0 - animation.value) *
-                                            AppMotion.pageEnterOffsetY,
-                                      ),
-                                      child: child,
-                                    ),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: selectedEntry == null
-                              ? const SizedBox.shrink(key: ValueKey('empty'))
-                              : SingleChildScrollView(
-                                  key: ValueKey(selectedEntry.titleKey),
-                                  padding: const EdgeInsets.only(bottom: 32),
-                                  child: selectedEntry.detailContent(context),
+                        child: selectedEntry == null
+                            ? const SizedBox.shrink(key: ValueKey('empty'))
+                            : SingleChildScrollView(
+                                key: ValueKey(selectedEntry.titleKey),
+                                padding: const EdgeInsets.only(bottom: 32),
+                                child: selectedEntry.detailContent(
+                                  context,
+                                  _detailEntranceController,
                                 ),
-                        ),
+                              ),
                       ),
                     ],
                   ),
@@ -441,9 +463,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         child: Column(
                           children: [
-                            RevealOnAppear(
-                              id: 'settings-search',
-                              index: 0,
+                            PageEntranceBeat(
+                              animation: _entranceController,
+                              begin: 0.06,
+                              end: 0.62,
+                              offsetY: 20,
                               child: _SearchBar(
                                 controller: _searchController,
                                 hint: lang.t('settings_search_hint'),
@@ -471,15 +495,23 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                               )
                             else
-                              RevealOnAppear(
-                                id: 'settings-menu-card',
-                                index: 1,
-                                beginScale: 0.99,
+                              PageEntranceBeat(
+                                animation: _entranceController,
+                                begin: 0.18,
+                                end: 0.78,
+                                offsetY: 20,
+                                beginScale: 0.97,
                                 child: buildMenuCard(masterDetail: false),
                               ),
                             const SizedBox(height: 32),
                             const SizedBox(height: 24),
-                            footer,
+                            PageEntranceBeat(
+                              animation: _entranceController,
+                              begin: 0.34,
+                              end: 0.92,
+                              offsetY: 12,
+                              child: footer,
+                            ),
                           ],
                         ),
                       ),
@@ -688,19 +720,45 @@ class _SearchBar extends StatelessWidget {
   }
 }
 
-/// Detail scaffold shared by the two pages: same dark centered
-/// app bar, one centered content card below.
-class _DetailScaffold extends StatelessWidget {
+/// Detail scaffold shared by the two pages: same centered app bar and a
+/// shared entrance animation controller driving the page's in-animation.
+class _DetailScaffold extends StatefulWidget {
   final String title;
-  final Widget child;
-  const _DetailScaffold({required this.title, required this.child});
+  final Widget Function(BuildContext context, Animation<double> entrance)
+  builder;
+  const _DetailScaffold({required this.title, required this.builder});
+
+  @override
+  State<_DetailScaffold> createState() => _DetailScaffoldState();
+}
+
+class _DetailScaffoldState extends State<_DetailScaffold>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _entranceController;
+
+  @override
+  void initState() {
+    super.initState();
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: animationsDisabled()
+          ? AppMotion.reducedFade
+          : AppMotion.homeEntrance,
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _entranceController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: _SettingsAppBar(
-        title: title,
+        title: widget.title,
         height: AppBrandBar.barHeightFor(context),
       ),
       body: SingleChildScrollView(
@@ -709,7 +767,7 @@ class _DetailScaffold extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 640),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-              child: child,
+              child: widget.builder(context, _entranceController),
             ),
           ),
         ),

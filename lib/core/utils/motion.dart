@@ -48,8 +48,9 @@ abstract final class AppMotion {
   static const Duration tab = Duration(milliseconds: 420);
   static const Duration tabExit = Duration(milliseconds: 120);
 
-  /// Main page (bottom-nav tab) switch: fast, modern entrance-only glide + fade.
-  static const Duration tabSwitchEnter = Duration(milliseconds: 220);
+  /// Main page (bottom-nav tab) switch: instant (pages run their own
+  /// choreographed in-animation instead of a tab transition).
+  static const Duration tabSwitchEnter = Duration.zero;
   static const Duration tabSwitchExit = Duration.zero;
 
   /// Subtle app/view mount entrance duration (non-blocking).
@@ -58,23 +59,23 @@ abstract final class AppMotion {
   /// Gentle opacity-only duration used under OS reduced-motion preferences.
   static const Duration reducedFade = Duration(milliseconds: 160);
 
-  /// Page entrance-only timing (no outgoing/reverse transition).
-  static const Duration pageEnter = Duration(milliseconds: 220);
+  /// Route transitions are disabled — pages play their own in-animation.
+  static const Duration pageEnter = Duration.zero;
   static const Duration pageExit = Duration.zero;
 
-  /// Fast shared-ground fade-in leaving the splash / entry screen.
-  static const Duration splashHandoff = Duration(milliseconds: 240);
+  /// Instant handoff leaving the splash / entry screen.
+  static const Duration splashHandoff = Duration.zero;
 
-  /// Single unified first-visit choreography for the homepage hero & fold.
+  /// Single unified entrance choreography shared by the homepage and all pages.
   static const Duration homeEntrance = Duration(milliseconds: 1300);
 
   /// Centered modal / dialog enter / exit.
   static const Duration modalEnter = Duration(milliseconds: 240);
   static const Duration modalExit = Duration(milliseconds: 180);
 
-  /// Full-screen photo/lightbox overlay enter / exit.
-  static const Duration overlayEnter = Duration(milliseconds: 220);
-  static const Duration overlayExit = Duration(milliseconds: 170);
+  /// Full-screen photo/lightbox overlay enter / exit (no transition animation).
+  static const Duration overlayEnter = Duration.zero;
+  static const Duration overlayExit = Duration.zero;
 
   /// Mobile/tablet bottom-sheet slide enter / exit.
   static const Duration sheetEnter = Duration(milliseconds: 340);
@@ -160,51 +161,20 @@ abstract final class AppMotion {
     beginScale: modalBeginScale,
   );
 
-  /// Overlay/photo-viewer transition: fades in while scaling subtly from
-  /// `0.96` to `1.0` with [easeOut].
+  /// Overlay/photo-viewer transition: instant (no transition animation).
   static Widget overlayTransitionBuilder(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _scaleFadeTransitionBuilder(
-    context,
-    animation,
-    child,
-    beginScale: 0.96,
-  );
+  ) => child;
 
-  /// Fast, modern entrance-only page animation using [easeOut] and
-  /// GPU-composited transforms/opacity only:
-  /// - Incoming route (`animation`): fades in and settles gently upward
-  ///   ([pageEnterOffsetY] → `0`), with no outgoing/receding transition on the
-  ///   previous route.
-  /// - Under reduced motion, drops positional movement and keeps a crisp
-  ///   opacity fade-in.
+  /// Page route transition: instant (no transition animation; pages run their
+  /// own choreographed in-animation instead).
   static Widget pageTransitionBuilder(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) {
-    final fade = animation.drive(CurveTween(curve: Curves.easeOutCubic));
-
-    if (reduceMotion(context)) {
-      return FadeTransition(opacity: fade, child: child);
-    }
-
-    final glide = animation.drive(CurveTween(curve: easeOut));
-
-    return FadeTransition(
-      opacity: fade,
-      child: AnimatedBuilder(
-        animation: glide,
-        builder: (context, child) => Transform.translate(
-          offset: Offset(0, (1.0 - glide.value) * pageEnterOffsetY),
-          child: child,
-        ),
-        child: child,
-      ),
-    );
-  }
+  ) => child;
 }

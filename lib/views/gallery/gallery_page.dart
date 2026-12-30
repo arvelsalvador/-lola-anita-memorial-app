@@ -20,8 +20,8 @@ import 'package:nanay_anita/models/gallery_model.dart';
 import 'package:nanay_anita/views/guide/guide_page.dart';
 import 'package:nanay_anita/widgets/candle_widget.dart';
 import 'package:nanay_anita/widgets/ornamental_card.dart';
+import 'package:nanay_anita/widgets/page_entrance_beat.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
-import 'package:nanay_anita/widgets/reveal_on_appear.dart';
 import 'package:nanay_anita/widgets/stagger_entrance.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
@@ -46,12 +46,16 @@ class GalleryPage extends StatefulWidget {
   /// view never constructs or owns the controller.
   final GalleryController galleryController;
 
+  /// Optional shared page entrance animation driven by the home shell.
+  final Animation<double>? entrance;
+
   const GalleryPage({
     super.key,
     this.controller,
     this.activeTab,
     this.guideRequests,
     required this.galleryController,
+    this.entrance,
   });
 
   @override
@@ -177,6 +181,7 @@ class _GalleryPageState extends State<GalleryPage> {
       activeTab: widget.activeTab,
       guideRequests: widget.guideRequests,
       galleryController: widget.galleryController,
+      entrance: widget.entrance,
     );
   }
 }

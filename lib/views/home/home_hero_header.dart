@@ -92,7 +92,7 @@ class NanayAnitaHeroHeader extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 // ── Lead: curved arc header + lily arch ────────
-                                _HomeEntranceBeat(
+                                PageEntranceBeat(
                                   animation: entrance,
                                   begin: 0.06,
                                   end: 0.68,
@@ -131,7 +131,7 @@ class NanayAnitaHeroHeader extends StatelessWidget {
                                 const SizedBox(height: 12),
 
                                 // ── Support 1: bold serif name + years pill ────
-                                _HomeEntranceBeat(
+                                PageEntranceBeat(
                                   animation: entrance,
                                   begin: 0.24,
                                   end: 0.82,
@@ -237,7 +237,7 @@ class NanayAnitaHeroHeader extends StatelessWidget {
                                 const SizedBox(height: 22),
 
                                 // ── Support 2: two-part memorial quote ─────────
-                                _HomeEntranceBeat(
+                                PageEntranceBeat(
                                   animation: entrance,
                                   begin: 0.40,
                                   end: 1.0,

@@ -10,7 +10,7 @@ import 'package:nanay_anita/core/utils/navigation.dart';
 import 'package:nanay_anita/data/guide/guide_repository.dart';
 import 'package:nanay_anita/views/condolences/candle_section.dart';
 import 'package:nanay_anita/views/guide/guide_page.dart';
-import 'package:nanay_anita/widgets/reveal_on_appear.dart';
+import 'package:nanay_anita/widgets/page_entrance_beat.dart';
 
 /// The Pakikiramay (condolences) tab: the visitor lights a virtual candle
 /// in Nanay's memory and leaves a private condolence message for the family.
@@ -28,12 +28,16 @@ class CondolencesPage extends StatefulWidget {
   /// and injected here.
   final CondolencesController condolencesController;
 
+  /// Optional shared page entrance animation driven by the home shell.
+  final Animation<double>? entrance;
+
   const CondolencesPage({
     super.key,
     this.controller,
     this.activeTab,
     this.guideRequests,
     required this.condolencesController,
+    this.entrance,
   });
 
   @override
@@ -249,38 +253,42 @@ class _CondolencesPageState extends State<CondolencesPage> {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 520),
-                      child: RevealOnAppear(
-                        id: 'condolences-hero',
-                        index: 0,
-                        child: _PakikiramayHeroContainer(
-                          topPadding: 8,
-                          roundedAll: true,
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  24,
-                                  20,
-                                  24,
-                                  14,
-                                ),
+                      child: _PakikiramayHeroContainer(
+                        topPadding: 8,
+                        roundedAll: true,
+                        child: Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                20,
+                                24,
+                                14,
+                              ),
+                              child: PageEntranceBeat(
+                                animation: widget.entrance,
+                                begin: 0.06,
+                                end: 0.64,
+                                offsetY: 24,
+                                beginScale: 0.96,
                                 child: _PakikiramayHeader(
                                   title: lang.t('nav_condolences'),
                                   subtitle: lang.t('condolences_subtitle'),
                                 ),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                ),
-                                child: CandleSection(
-                                  condolencesController:
-                                      widget.condolencesController,
-                                  privateMessageKey: _privateMessageKey,
-                                ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
                               ),
-                            ],
-                          ),
+                              child: CandleSection(
+                                condolencesController:
+                                    widget.condolencesController,
+                                privateMessageKey: _privateMessageKey,
+                                entrance: widget.entrance,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -290,30 +298,33 @@ class _CondolencesPageState extends State<CondolencesPage> {
             ]
           : [
               SliverToBoxAdapter(
-                child: RevealOnAppear(
-                  id: 'condolences-hero',
-                  index: 0,
-                  child: _PakikiramayHeroContainer(
-                    topPadding: 0,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                child: _PakikiramayHeroContainer(
+                  topPadding: 0,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                        child: PageEntranceBeat(
+                          animation: widget.entrance,
+                          begin: 0.06,
+                          end: 0.64,
+                          offsetY: 24,
+                          beginScale: 0.96,
                           child: _PakikiramayHeader(
                             title: lang.t('nav_condolences'),
                             subtitle: lang.t('condolences_subtitle'),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: CandleSection(
-                            condolencesController:
-                                widget.condolencesController,
-                            privateMessageKey: _privateMessageKey,
-                          ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: CandleSection(
+                          condolencesController: widget.condolencesController,
+                          privateMessageKey: _privateMessageKey,
+                          entrance: widget.entrance,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

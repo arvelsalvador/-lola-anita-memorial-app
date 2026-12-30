@@ -11,6 +11,7 @@ class GalleryGridView extends StatefulWidget {
   final ValueListenable<int>? guideRequests;
 
   final GalleryController galleryController;
+  final Animation<double>? entrance;
   const GalleryGridView({
     super.key,
     required this.images,
@@ -18,6 +19,7 @@ class GalleryGridView extends StatefulWidget {
     this.activeTab,
     this.guideRequests,
     required this.galleryController,
+    this.entrance,
   });
 
   @override
@@ -797,25 +799,32 @@ class _GalleryGridViewState extends State<GalleryGridView> {
       cacheExtent: 600,
       slivers: [
         SliverToBoxAdapter(
-          child: RevealOnAppear(
-            id: 'gallery-header',
-            index: 0,
+          child: PageEntranceBeat(
+            animation: widget.entrance,
+            begin: 0.06,
+            end: 0.62,
+            offsetY: 24,
+            beginScale: 0.96,
             child: _header(lang),
           ),
         ),
         // Filter pills now come right under the title, before the
         // featured-memory card.
         SliverToBoxAdapter(
-          child: RevealOnAppear(
-            id: 'gallery-search',
-            index: 1,
+          child: PageEntranceBeat(
+            animation: widget.entrance,
+            begin: 0.16,
+            end: 0.72,
+            offsetY: 18,
             child: _searchBar(lang),
           ),
         ),
         SliverToBoxAdapter(
-          child: RevealOnAppear(
-            id: 'gallery-pills',
-            index: 2,
+          child: PageEntranceBeat(
+            animation: widget.entrance,
+            begin: 0.24,
+            end: 0.80,
+            offsetY: 16,
             child: _filterPills(lang),
           ),
         ),
@@ -824,10 +833,12 @@ class _GalleryGridViewState extends State<GalleryGridView> {
         if (_playableImages.isNotEmpty &&
             _selectedGroup != GalleryGroup.remembrances)
           SliverToBoxAdapter(
-            child: RevealOnAppear(
-              id: 'gallery-featured',
-              index: 3,
-              floatUp: true,
+            child: PageEntranceBeat(
+              animation: widget.entrance,
+              begin: 0.30,
+              end: 0.88,
+              offsetY: 20,
+              beginScale: 0.97,
               child: HeroSlideshowCard(
                 images: _playableImages,
                 galleryController: widget.galleryController,
@@ -837,9 +848,11 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             ),
           ),
         SliverToBoxAdapter(
-          child: RevealOnAppear(
-            id: 'gallery-list-header',
-            index: 4,
+          child: PageEntranceBeat(
+            animation: widget.entrance,
+            begin: 0.36,
+            end: 0.92,
+            offsetY: 14,
             child: _listHeader(lang, images.length),
           ),
         ),
@@ -871,11 +884,11 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                       return Center(
                         child: SizedBox(
                           width: tileWidth,
-                          child: RevealOnAppear(
-                            id: 'gallery-photo-${item.path}',
-                            index: 5,
-                            floatUp: true,
-                            animate: true,
+                          child: PageEntranceBeat(
+                            animation: widget.entrance,
+                            begin: 0.40,
+                            end: 0.96,
+                            offsetY: 16,
                             child: _PhotoCard(
                               key: ValueKey(item.path),
                               item: item,
@@ -908,24 +921,26 @@ class _GalleryGridViewState extends State<GalleryGridView> {
                     final locked =
                         item.group == GalleryGroup.remembrances &&
                         !widget.galleryController.isUnlocked(item.path);
-                    return RevealOnAppear(
-                      id: 'gallery-photo-${item.path}',
-                      index: 5 + index,
-                      floatUp: true,
-                      animate: index < 6,
-                      child: _PhotoCard(
-                        key: ValueKey(item.path),
-                        item: item,
-                        index: index,
-                        locked: locked,
-                        onTap: () {
-                          if (locked) {
-                            widget.galleryController.unlock(item.path);
-                          } else {
-                            _openLightbox(images, index);
-                          }
-                        },
-                      ),
+                    final card = _PhotoCard(
+                      key: ValueKey(item.path),
+                      item: item,
+                      index: index,
+                      locked: locked,
+                      onTap: () {
+                        if (locked) {
+                          widget.galleryController.unlock(item.path);
+                        } else {
+                          _openLightbox(images, index);
+                        }
+                      },
+                    );
+                    if (index >= 6) return card;
+                    return PageEntranceBeat(
+                      animation: widget.entrance,
+                      begin: (0.38 + index * 0.04).clamp(0.0, 0.72),
+                      end: (0.86 + index * 0.025).clamp(0.0, 1.0),
+                      offsetY: 16,
+                      child: card,
                     );
                   },
                 ),

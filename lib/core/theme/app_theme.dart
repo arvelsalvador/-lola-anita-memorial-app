@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/theme/app_design_tokens.dart';
-import 'package:nanay_anita/core/utils/motion.dart';
 
 /// Single shared Material theme for the entire memorial app.
 ///
@@ -177,25 +176,25 @@ class AppTheme {
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: _EmilPageTransitionsBuilder(),
-        TargetPlatform.iOS: _EmilPageTransitionsBuilder(),
-        TargetPlatform.linux: _EmilPageTransitionsBuilder(),
-        TargetPlatform.macOS: _EmilPageTransitionsBuilder(),
-        TargetPlatform.windows: _EmilPageTransitionsBuilder(),
-        TargetPlatform.fuchsia: _EmilPageTransitionsBuilder(),
+        TargetPlatform.android: _NoPageTransitionsBuilder(),
+        TargetPlatform.iOS: _NoPageTransitionsBuilder(),
+        TargetPlatform.linux: _NoPageTransitionsBuilder(),
+        TargetPlatform.macOS: _NoPageTransitionsBuilder(),
+        TargetPlatform.windows: _NoPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: _NoPageTransitionsBuilder(),
       },
     ),
   );
 }
 
-class _EmilPageTransitionsBuilder extends PageTransitionsBuilder {
-  const _EmilPageTransitionsBuilder();
+class _NoPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _NoPageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => AppMotion.pageEnter;
+  Duration get transitionDuration => Duration.zero;
 
   @override
-  Duration get reverseTransitionDuration => AppMotion.pageExit;
+  Duration get reverseTransitionDuration => Duration.zero;
 
   @override
   Widget buildTransitions<T>(
@@ -204,12 +203,5 @@ class _EmilPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) {
-    return AppMotion.pageTransitionBuilder(
-      context,
-      animation,
-      secondaryAnimation,
-      child,
-    );
-  }
+  ) => child;
 }

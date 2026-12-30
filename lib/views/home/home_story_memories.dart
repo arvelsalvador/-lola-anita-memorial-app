@@ -32,7 +32,7 @@ class StoryPage extends StatelessWidget {
     final isDesktop = Responsive.isDesktop(context);
     final hPad = Responsive.horizontalPadding(context);
 
-    final wordsBlock = _HomeEntranceBeat(
+    final wordsBlock = PageEntranceBeat(
       animation: entrance,
       begin: 0.36,
       end: 0.94,
@@ -50,7 +50,7 @@ class StoryPage extends StatelessWidget {
       ),
     );
 
-    final journeyBlock = _HomeEntranceBeat(
+    final journeyBlock = PageEntranceBeat(
       animation: entrance,
       begin: 0.42,
       end: 1.0,
@@ -65,7 +65,7 @@ class StoryPage extends StatelessWidget {
       ),
     );
 
-    final aboutBlock = _HomeEntranceBeat(
+    final aboutBlock = PageEntranceBeat(
       animation: entrance,
       begin: 0.42,
       end: 1.0,
@@ -106,7 +106,7 @@ class StoryPage extends StatelessWidget {
           ),
         ),
         SliverToBoxAdapter(
-          child: _HomeEntranceBeat(
+          child: PageEntranceBeat(
             animation: entrance,
             begin: 0.28,
             end: 0.84,

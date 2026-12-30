@@ -10,6 +10,7 @@ import 'package:nanay_anita/data/condolences/condolence_repository.dart';
 import 'package:nanay_anita/data/visitors/visitor_repository.dart';
 import 'package:nanay_anita/views/home/home_page.dart';
 import 'package:nanay_anita/widgets/candle_widget.dart';
+import 'package:nanay_anita/widgets/page_entrance_beat.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
 
 /// The "Sindihan ang kandila" card: a video of a candle being lit in
@@ -23,11 +24,13 @@ class CandleSection extends StatefulWidget {
   final CondolencesController condolencesController;
 
   final GlobalKey? privateMessageKey;
+  final Animation<double>? entrance;
 
   const CandleSection({
     super.key,
     required this.condolencesController,
     this.privateMessageKey,
+    this.entrance,
   });
 
   @override
@@ -210,227 +213,262 @@ class _CandleSectionState extends State<CandleSection> {
       children: [
         // Candle centerpiece with soft warm champagne niche glow and
         // the exact same symmetrical white lilies from the homepage hero.
-        SizedBox(
-          width: 340,
-          height: 286,
-          child: Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              // Soft warm circular champagne glow behind the candle.
-              Positioned(
-                top: 14,
-                child: Container(
-                  width: 236,
-                  height: 236,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppColors.glowGold.withValues(alpha: 0.65),
-                        AppColors.goldLight.withValues(alpha: 0.25),
-                        AppColors.cream.withValues(alpha: 0.0),
-                      ],
-                      stops: const [0.0, 0.58, 1.0],
-                    ),
-                  ),
-                ),
-              ),
-              CandleWidget(
-                isLit: lit,
-                size: const Size(236, 286),
-                onTap: _handleLightTap,
-              ),
-              // Symmetrical white lilies + olive leaves matching the homepage.
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 236,
-                child: IgnorePointer(
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    alignment: Alignment.bottomCenter,
-                    child: SizedBox(
-                      width: 376,
-                      height: 248,
-                      child: CustomPaint(
-                        painter: const SymmetricalArchLiliesPainter(),
+        PageEntranceBeat(
+          animation: widget.entrance,
+          begin: 0.14,
+          end: 0.74,
+          offsetY: 26,
+          beginScale: 0.92,
+          child: SizedBox(
+            width: 340,
+            height: 286,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                // Soft warm circular champagne glow behind the candle.
+                Positioned(
+                  top: 14,
+                  child: Container(
+                    width: 236,
+                    height: 236,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          AppColors.glowGold.withValues(alpha: 0.65),
+                          AppColors.goldLight.withValues(alpha: 0.25),
+                          AppColors.cream.withValues(alpha: 0.0),
+                        ],
+                        stops: const [0.0, 0.58, 1.0],
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+                CandleWidget(
+                  isLit: lit,
+                  size: const Size(236, 286),
+                  onTap: _handleLightTap,
+                ),
+                // Symmetrical white lilies + olive leaves matching the homepage.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 236,
+                  child: IgnorePointer(
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      alignment: Alignment.bottomCenter,
+                      child: SizedBox(
+                        width: 376,
+                        height: 248,
+                        child: CustomPaint(
+                          painter: const SymmetricalArchLiliesPainter(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
+        PageEntranceBeat(
+          animation: widget.entrance,
+          begin: 0.28,
+          end: 0.86,
+          offsetY: 16,
           child: Column(
-            key: ValueKey(lit),
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                lit ? lang.t('candle_lit') : lang.t('candle_light'),
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
-                  color: AppColors.warmDark,
-                  height: 1.2,
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                child: Column(
+                  key: ValueKey(lit),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      lit ? lang.t('candle_lit') : lang.t('candle_light'),
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        color: AppColors.warmDark,
+                        height: 1.2,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    // When lit, the title becomes a thank-you with a
+                    // subtitle for everyone condoling with Nanay Nita.
+                    if (lit) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        lang.t('candle_thanks_subtitle'),
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13.5,
+                          height: 1.4,
+                          color: AppColors.warmDark,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ],
                 ),
-                textAlign: TextAlign.center,
               ),
-              // When lit, the title becomes a thank-you with a
-              // subtitle for everyone condoling with Nanay Nita.
-              if (lit) ...[
-                const SizedBox(height: 4),
-                Text(
-                  lang.t('candle_thanks_subtitle'),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 13.5,
-                    height: 1.4,
-                    color: AppColors.warmDark,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+              const SizedBox(height: 16),
+              _FlameProgressRow(count: lit ? 6 : 0),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        _FlameProgressRow(count: lit ? 6 : 0),
         // Mensahe first (mandatory), then the single light action.
-        // Hidden once lit â€” the video then rests on its final frame.
+        // Hidden once lit — the video then rests on its final frame.
         // No second message box after lighting: thanks only.
-        if (!lit) ...[
-          const SizedBox(height: 18),
-          KeyedSubtree(
-            key: widget.privateMessageKey,
-            child: _PreLightMessageField(controller: _messageController),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.lock_outline_rounded,
-                size: 13,
-                color: AppColors.warmMid,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  lang.t('candle_message_private_note'),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 11.5,
-                    color: AppColors.warmDark,
-                    height: 1.4,
-                  ),
+        if (!lit)
+          PageEntranceBeat(
+            animation: widget.entrance,
+            begin: 0.38,
+            end: 1.0,
+            offsetY: 16,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 18),
+                KeyedSubtree(
+                  key: widget.privateMessageKey,
+                  child: _PreLightMessageField(controller: _messageController),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 280),
-            child: PressableScale(
-              enabled: !controller.loading && isMessageValid,
-              child: Container(
-                width: double.infinity,
-                height: 50,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.warmDark.withValues(alpha: 0.08),
-                      blurRadius: 20,
-                      spreadRadius: -2,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: AppColors.warmDark.withValues(alpha: 0.04),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton(
-                onPressed: (controller.loading || !isMessageValid)
-                    ? null
-                    : _handleLightTap,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.sage,
-                  foregroundColor: AppColors.linen,
-                  disabledBackgroundColor: AppColors.sage.withValues(
-                    alpha: 0.45,
-                  ),
-                  disabledForegroundColor: AppColors.linen.withValues(
-                    alpha: 0.85,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 0,
-                  shadowColor: Colors.transparent,
-                  textStyle: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const _MiniCandleIcon(),
-                    const SizedBox(width: 10),
-                    Text(lang.t('candle_light')),
+                    const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 13,
+                      color: AppColors.warmMid,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        lang.t('candle_message_private_note'),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 11.5,
+                          color: AppColors.warmDark,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-              ),
-              ),
-            ),
-          ),
-          // Only show the error when there's actual input (e.g. too long).
-          // Hiding the "required" hint on pristine empty field removes the
-          // third duplicate line under the disabled button.
-          if (messageErrorKey != null &&
-              _messageController.text.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              lang.t(messageErrorKey),
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 12,
-                color: AppColors.warmDark,
-                height: 1.4,
-                shadows: [
-                  Shadow(
-                    color: AppColors.blushPaper.withValues(alpha: 0.6),
-                    blurRadius: 4,
+                const SizedBox(height: 16),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 280),
+                  child: PressableScale(
+                    enabled: !controller.loading && isMessageValid,
+                    child: Container(
+                      width: double.infinity,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.warmDark.withValues(alpha: 0.08),
+                            blurRadius: 20,
+                            spreadRadius: -2,
+                            offset: const Offset(0, 8),
+                          ),
+                          BoxShadow(
+                            color: AppColors.warmDark.withValues(alpha: 0.04),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: (controller.loading || !isMessageValid)
+                            ? null
+                            : _handleLightTap,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.sage,
+                          foregroundColor: AppColors.linen,
+                          disabledBackgroundColor: AppColors.sage.withValues(
+                            alpha: 0.45,
+                          ),
+                          disabledForegroundColor: AppColors.linen.withValues(
+                            alpha: 0.85,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 0,
+                          shadowColor: Colors.transparent,
+                          textStyle: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const _MiniCandleIcon(),
+                            const SizedBox(width: 10),
+                            Text(lang.t('candle_light')),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // Only show the error when there's actual input (e.g. too long).
+                // Hiding the "required" hint on pristine empty field removes the
+                // third duplicate line under the disabled button.
+                if (messageErrorKey != null &&
+                    _messageController.text.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    lang.t(messageErrorKey),
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12,
+                      color: AppColors.warmDark,
+                      height: 1.4,
+                      shadows: [
+                        Shadow(
+                          color: AppColors.blushPaper.withValues(alpha: 0.6),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ],
-              ),
-              textAlign: TextAlign.center,
+              ],
             ),
-          ],
-        ],
-        // After lighting: show a warm thank-you card (no remote visitor list).
-        if (lit) ...[
-          const SizedBox(height: 20),
-          KeyedSubtree(
-            key: widget.privateMessageKey,
-            child: const _ThankYouCard(),
           ),
-        ],
+        // After lighting: show a warm thank-you card (no remote visitor list).
+        if (lit)
+          PageEntranceBeat(
+            animation: widget.entrance,
+            begin: 0.38,
+            end: 1.0,
+            offsetY: 16,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 20),
+              child: KeyedSubtree(
+                key: widget.privateMessageKey,
+                child: const _ThankYouCard(),
+              ),
+            ),
+          ),
       ],
     );
   }
