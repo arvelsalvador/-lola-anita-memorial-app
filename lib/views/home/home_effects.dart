@@ -47,7 +47,14 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     widget.tabCount,
     null,
   );
-  late final List<CurvedAnimation?> _curved = List.filled(
+  // Opacity and movement use separate curves: opacity is a "fade-through"
+  // (incoming waits a beat for the outgoing tab to clear, so the two pages
+  // never double-expose), while the rise runs over the full duration.
+  late final List<CurvedAnimation?> _fade = List.filled(
+    widget.tabCount,
+    null,
+  );
+  late final List<CurvedAnimation?> _rise = List.filled(
     widget.tabCount,
     null,
   );
@@ -62,8 +69,8 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     if (_controllers[index] != null) return;
     final ctrl = AnimationController(
       vsync: this,
-      duration: AppMotion.tab,
-      reverseDuration: AppMotion.tabExit,
+      duration: AppMotion.tabSwitchEnter,
+      reverseDuration: AppMotion.tabSwitchExit,
       value: initialValue,
     );
     ctrl.addStatusListener((status) {
@@ -80,12 +87,17 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
       }
     });
     _controllers[index] = ctrl;
-    _curved[index] = CurvedAnimation(
+    _fade[index] = CurvedAnimation(
       parent: ctrl,
-      curve: AppMotion.easeOut,
-      // Flipped so the outgoing tab drops opacity quickly at the start of
-      // its exit instead of staying opaque and vanishing on the last frame.
-      reverseCurve: AppMotion.easeOut.flipped,
+      // Soft S-curve: the page eases into view with no abrupt first frame.
+      curve: const Interval(0.2, 1.0, curve: Curves.easeInOutSine),
+      // Flipped so the outgoing tab starts clearing immediately and glides
+      // out, instead of staying opaque and vanishing on the last frame.
+      reverseCurve: Curves.easeOutCubic.flipped,
+    );
+    _rise[index] = CurvedAnimation(
+      parent: ctrl,
+      curve: Curves.easeOutCubic,
     );
   }
 
@@ -122,7 +134,7 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
 
   @override
   void dispose() {
-    for (final c in _curved) {
+    for (final c in [..._fade, ..._rise]) {
       c?.dispose();
     }
     for (final c in _controllers) {
@@ -155,7 +167,8 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
       initialValue: index == widget.selectedIndex ? 1.0 : 0.0,
     );
     final ctrl = _controllers[index]!;
-    final curved = _curved[index]!;
+    final fade = _fade[index]!;
+    final rise = _rise[index]!;
     final isActive = index == widget.selectedIndex;
     final isOffstage = !isActive && ctrl.isDismissed;
 
@@ -165,21 +178,19 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
       child: IgnorePointer(
         ignoring: !isActive,
         child: FadeTransition(
-          opacity: curved,
+          opacity: fade,
           child: AnimatedBuilder(
-            animation: curved,
+            animation: rise,
             builder: (context, child) {
-              // Outgoing tab only fades (no movement); reduced motion keeps
-              // pure opacity. Transforms collapse to identity rather than
-              // being removed, so the subtree is never remounted.
-              final v = (reduce || !isActive) ? 1.0 : curved.value;
+              // Incoming tab rises a few pixels; outgoing tab only fades.
+              // Translation only (no scale) so text and images stay crisp
+              // and the cached layer never has to re-rasterize. The
+              // transform collapses to identity rather than being removed,
+              // so the subtree is never remounted.
+              final v = (reduce || !isActive) ? 1.0 : rise.value;
               return Transform.translate(
-                offset: Offset(0, (1.0 - v) * 24.0),
-                child: Transform.scale(
-                  scale: 0.975 + 0.025 * v,
-                  alignment: Alignment.topCenter,
-                  child: child,
-                ),
+                offset: Offset(0, (1.0 - v) * 16.0),
+                child: child,
               );
             },
             child: TickerMode(

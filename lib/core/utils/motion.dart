@@ -48,6 +48,10 @@ abstract final class AppMotion {
   static const Duration tab = Duration(milliseconds: 420);
   static const Duration tabExit = Duration(milliseconds: 120);
 
+  /// Main page (bottom-nav tab) switch: smooth fade-through + gentle rise.
+  static const Duration tabSwitchEnter = Duration(milliseconds: 520);
+  static const Duration tabSwitchExit = Duration(milliseconds: 240);
+
   /// Subtle app/view mount entrance duration (non-blocking).
   static const Duration mount = Duration(milliseconds: 280);
 

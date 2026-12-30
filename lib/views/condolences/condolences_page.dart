@@ -10,7 +10,6 @@ import 'package:nita/core/utils/navigation.dart';
 import 'package:nita/data/guide/guide_repository.dart';
 import 'package:nita/views/condolences/candle_section.dart';
 import 'package:nita/views/guide/guide_page.dart';
-import 'package:nita/widgets/app_brand_bar.dart';
 import 'package:nita/widgets/reveal_on_appear.dart';
 
 /// The Pakikiramay (condolences) tab: the visitor lights a virtual candle
@@ -230,9 +229,6 @@ class _CondolencesPageState extends State<CondolencesPage> {
     final lang = context.watch<LanguageProvider>();
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
     final isDesktop = Responsive.isDesktop(context);
-    final topBarHeight = isDesktop
-        ? 0.0
-        : MediaQuery.paddingOf(context).top + AppBrandBar.barHeightFor(context);
 
     return CustomScrollView(
       controller: widget.controller,
@@ -298,7 +294,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
                   id: 'condolences-hero',
                   index: 0,
                   child: _PakikiramayHeroContainer(
-                    topPadding: topBarHeight,
+                    topPadding: 0,
                     child: Column(
                       children: [
                         Padding(

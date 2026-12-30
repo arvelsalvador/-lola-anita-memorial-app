@@ -385,11 +385,6 @@ class _HomeShellState extends State<HomeShell>
   Widget build(BuildContext context) {
     _visitedTabs.add(widget.selectedTab);
     final isDesktop = Responsive.isDesktop(context);
-    final onCondolencesTab = widget.selectedTab == 4;
-    // On mobile/tablet the Pakikiramay gradient runs up behind a translucent
-    // top bar. On desktop the top bar carries persistent navigation across all
-    // five tabs, so it stays docked solidly at the top in the main Column.
-    final overlayTopBar = onCondolencesTab && !isDesktop;
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
 
     final topBar = _HomeEntranceBeat(
@@ -428,12 +423,11 @@ class _HomeShellState extends State<HomeShell>
             children: [
               Column(
                 children: [
-                  if (!overlayTopBar)
-                    SizedBox(
-                      height:
-                          MediaQuery.paddingOf(context).top +
-                          AppBrandBar.barHeightFor(context),
-                    ),
+                  SizedBox(
+                    height:
+                        MediaQuery.paddingOf(context).top +
+                        AppBrandBar.barHeightFor(context),
+                  ),
                   Expanded(
                     child: Stack(
                       children: [
