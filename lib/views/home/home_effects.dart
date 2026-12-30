@@ -47,17 +47,19 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     widget.tabCount,
     null,
   );
-  // Opacity and movement use separate curves: opacity is a "fade-through"
-  // (incoming waits a beat for the outgoing tab to clear, so the two pages
-  // never double-expose), while the rise runs over the full duration.
+  // Opacity and directional slide use separate curves: incoming opacity starts
+  // almost immediately for snappy responsiveness, while the subtle horizontal
+  // glide follows tab-bar direction and stays continuous if interrupted.
   late final List<CurvedAnimation?> _fade = List.filled(
     widget.tabCount,
     null,
   );
-  late final List<CurvedAnimation?> _rise = List.filled(
+  late final List<CurvedAnimation?> _slide = List.filled(
     widget.tabCount,
     null,
   );
+  // +1 slides from/toward right, -1 slides from/toward left.
+  late final List<double> _slideSign = List.filled(widget.tabCount, 0.0);
 
   @override
   void initState() {
@@ -89,15 +91,13 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     _controllers[index] = ctrl;
     _fade[index] = CurvedAnimation(
       parent: ctrl,
-      // Soft S-curve: the page eases into view with no abrupt first frame.
-      curve: const Interval(0.2, 1.0, curve: Curves.easeInOutSine),
-      // Flipped so the outgoing tab starts clearing immediately and glides
-      // out, instead of staying opaque and vanishing on the last frame.
+      curve: const Interval(0.05, 1.0, curve: Curves.easeOutCubic),
       reverseCurve: Curves.easeOutCubic.flipped,
     );
-    _rise[index] = CurvedAnimation(
+    _slide[index] = CurvedAnimation(
       parent: ctrl,
-      curve: Curves.easeOutCubic,
+      curve: AppMotion.easeOut,
+      reverseCurve: AppMotion.easeOut.flipped,
     );
   }
 
@@ -121,12 +121,15 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
       return;
     }
 
+    final dir = next > prev ? 1.0 : -1.0;
     for (int i = 0; i < widget.tabCount; i++) {
       final c = _controllers[i];
       if (c == null) continue;
       if (i == next) {
+        _slideSign[i] = dir;
         c.forward(from: isFirstVisit ? 0.0 : null);
       } else if (c.value > 0.0) {
+        _slideSign[i] = -dir;
         c.reverse();
       }
     }
@@ -134,7 +137,7 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
 
   @override
   void dispose() {
-    for (final c in [..._fade, ..._rise]) {
+    for (final c in [..._fade, ..._slide]) {
       c?.dispose();
     }
     for (final c in _controllers) {
@@ -168,7 +171,7 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
     );
     final ctrl = _controllers[index]!;
     final fade = _fade[index]!;
-    final rise = _rise[index]!;
+    final slide = _slide[index]!;
     final isActive = index == widget.selectedIndex;
     final isOffstage = !isActive && ctrl.isDismissed;
 
@@ -180,16 +183,16 @@ class _AnimatedTabStackState extends State<_AnimatedTabStack>
         child: FadeTransition(
           opacity: fade,
           child: AnimatedBuilder(
-            animation: rise,
+            animation: slide,
             builder: (context, child) {
-              // Incoming tab rises a few pixels; outgoing tab only fades.
-              // Translation only (no scale) so text and images stay crisp
-              // and the cached layer never has to re-rasterize. The
-              // transform collapses to identity rather than being removed,
-              // so the subtree is never remounted.
-              final v = (reduce || !isActive) ? 1.0 : rise.value;
+              // Subtle directional horizontal glide matching tab order.
+              // Using the same travel distance for enter and exit keeps
+              // mid-flight reversals mathematically continuous with zero jump.
+              final dx = reduce
+                  ? 0.0
+                  : (1.0 - slide.value) * 14.0 * _slideSign[index];
               return Transform.translate(
-                offset: Offset(0, (1.0 - v) * 16.0),
+                offset: Offset(dx, 0),
                 child: child,
               );
             },
