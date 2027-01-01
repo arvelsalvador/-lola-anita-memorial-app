@@ -1,7 +1,10 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/ui/responsive.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
 import 'package:nanay_anita/widgets/app_bottom_nav.dart';
@@ -49,6 +52,12 @@ class AppBrandBar extends StatelessWidget {
   /// the bar blends seamlessly into the top fade of the memorial hero.
   final bool showBottomBorder;
 
+  /// Uses the floating paper treatment reserved for the homepage shell.
+  final bool floatingHomeStyle;
+
+  /// Frames the utility controls during the homepage top-bar guide step.
+  final bool highlightUtilityActions;
+
   const AppBrandBar({
     super.key,
     this.greeting,
@@ -62,6 +71,8 @@ class AppBrandBar extends StatelessWidget {
     this.onNavTap,
     this.backgroundColor,
     this.showBottomBorder = true,
+    this.floatingHomeStyle = false,
+    this.highlightUtilityActions = false,
   });
 
   /// Height of the interactive bar row.
@@ -81,60 +92,132 @@ class AppBrandBar extends StatelessWidget {
     final showDesktopNav =
         isDesktop && selectedNavIndex != null && onNavTap != null;
     final hasGreeting = greeting != null && greeting!.isNotEmpty;
+    final compactHomeBar = floatingHomeStyle && !isDesktop;
     final btnSize = isDesktop ? 44.0 : 42.0;
     final btnGap = isDesktop ? 10.0 : 8.0;
 
-    final brandGroup = hasGreeting
-        ? Semantics(
-            header: true,
-            label: greeting,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Nanay Anita',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: isDesktop ? 14.5 : 13.5,
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                    letterSpacing: 0.1,
-                    color: _activeGreen,
-                    fontFamily: 'Inter',
-                  ),
+    final Widget brandGroup;
+    if (floatingHomeStyle) {
+      final markSize = isDesktop ? 36.0 : 30.0;
+      brandGroup = Semantics(
+        header: true,
+        label: greeting ?? 'Nanay Anita',
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: markSize,
+              height: markSize,
+              decoration: BoxDecoration(
+                color: AppColors.sage.withValues(alpha: 0.10),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.sage.withValues(alpha: 0.18),
+                  width: 0.8,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  greeting!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: isDesktop ? 24 : 21.5,
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                    letterSpacing: -0.4,
-                    color: _inkPrimary,
-                    fontFamily: 'Inter',
+              ),
+              child: Icon(
+                Icons.spa_outlined,
+                size: isDesktop ? 19 : 17,
+                color: AppColors.sage,
+              ),
+            ),
+            SizedBox(width: isDesktop ? 10 : 8),
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Nanay Anita',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'PlayfairDisplay',
+                      fontSize: isDesktop ? 18 : 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                      letterSpacing: -0.2,
+                      color: AppColors.warmDeep,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  SizedBox(
+                    height: 13,
+                    child: hasGreeting
+                        ? Text(
+                            greeting!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w400,
+                              height: 1.2,
+                              color: AppColors.warmMid,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
-          )
-        : Text(
-            'Nanay Anita',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: isDesktop ? 21 : 18,
-              fontWeight: FontWeight.w600,
-              height: 1.15,
-              letterSpacing: -0.3,
-              color: _inkPrimary,
-              fontFamily: 'Inter',
+          ],
+        ),
+      );
+    } else if (hasGreeting) {
+      brandGroup = Semantics(
+        header: true,
+        label: greeting,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Nanay Anita',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: isDesktop ? 14.5 : 13.5,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+                letterSpacing: 0.1,
+                color: _activeGreen,
+                fontFamily: 'Inter',
+              ),
             ),
-          );
+            const SizedBox(height: 2),
+            Text(
+              greeting!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: isDesktop ? 24 : 21.5,
+                fontWeight: FontWeight.w700,
+                height: 1.15,
+                letterSpacing: -0.4,
+                color: _inkPrimary,
+                fontFamily: 'Inter',
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      brandGroup = Text(
+        'Nanay Anita',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: isDesktop ? 21 : 18,
+          fontWeight: FontWeight.w600,
+          height: 1.15,
+          letterSpacing: -0.3,
+          color: _inkPrimary,
+          fontFamily: 'Inter',
+        ),
+      );
+    }
 
     final brandWidget = onHomeTap != null
         ? PressableScale(
@@ -165,7 +248,7 @@ class AppBrandBar extends StatelessWidget {
           )
         : brandGroup;
 
-    final utilityActions = Row(
+    final utilityItems = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (onHelpTap != null) ...[
@@ -193,7 +276,7 @@ class AppBrandBar extends StatelessWidget {
                   elevation: 0,
                   surfaceTintColor: Colors.transparent,
                   color: _buttonFill,
-                  shape: const CircleBorder(),
+                  shape: CircleBorder(side: AppBorders.hairlineSide),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     customBorder: const CircleBorder(),
@@ -244,7 +327,7 @@ class AppBrandBar extends StatelessWidget {
                   elevation: 0,
                   surfaceTintColor: Colors.transparent,
                   color: _buttonFill,
-                  shape: const CircleBorder(),
+                  shape: CircleBorder(side: AppBorders.hairlineSide),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     customBorder: const CircleBorder(),
@@ -268,6 +351,16 @@ class AppBrandBar extends StatelessWidget {
         ],
       ],
     );
+    final utilityActions = highlightUtilityActions
+        ? Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(isDesktop ? 30 : 28),
+              border: Border.all(color: AppColors.paleGold, width: 2),
+            ),
+            child: utilityItems,
+          )
+        : utilityItems;
 
     final rowContent = showDesktopNav
         ? Row(
@@ -293,10 +386,68 @@ class AppBrandBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(child: brandWidget),
-              const SizedBox(width: 12),
+              SizedBox(width: compactHomeBar ? 8 : 12),
               utilityActions,
             ],
           );
+
+    if (floatingHomeStyle) {
+      final outerInset = Responsive.horizontalPadding(context) / 2;
+      final innerInset = Responsive.isMobile(context)
+          ? 8.0
+          : Responsive.horizontalPadding(context) * 0.75;
+      final surfaceRadius = isDesktop ? 24.0 : 22.0;
+      final highContrast = MediaQuery.highContrastOf(context);
+      final paddedRow = Padding(
+        padding: EdgeInsets.symmetric(horizontal: innerInset),
+        child: rowContent,
+      );
+
+      return SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(outerInset, 6, outerInset, 6),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: Responsive.contentMaxWidth(context),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: barHeightFor(context) - 12,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(surfaceRadius),
+                    boxShadow: AppShadows.floating,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(surfaceRadius),
+                    child: RepaintBoundary(
+                      child: DecoratedBox(
+                        decoration: AppDecorations.frostedChrome(
+                          radius: surfaceRadius,
+                          highContrast: highContrast,
+                          boxShadow: const [],
+                        ),
+                        child: highContrast
+                            ? paddedRow
+                            : BackdropFilter(
+                                filter: ImageFilter.blur(
+                                  sigmaX: 14,
+                                  sigmaY: 14,
+                                ),
+                                child: paddedRow,
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return CustomPaint(
       painter: CurvedTopBarPainter(
@@ -478,7 +629,10 @@ class _DesktopTopNav extends StatelessWidget {
                       mouseCursor: SystemMouseCursors.click,
                       hoverColor: _activeInk.withValues(alpha: 0.06),
                       focusColor: _activeInk.withValues(alpha: 0.12),
-                      onTap: () => onTap(i),
+                      onTap: () {
+                        if (!active) AppMotion.selectionHaptic();
+                        onTap(i);
+                      },
                       child: AnimatedContainer(
                         duration: AppMotion.fast,
                         curve: AppMotion.easeOut,

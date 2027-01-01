@@ -119,18 +119,13 @@ class _SplashPageState extends State<SplashPage> {
   }
 }
 
-/// Clean editorial splash screen: full-bleed warm parchment ground, floating
-/// top-right language switcher, botanical `NA` monogram crest with curved
-/// `• SA MAHAL NA ALAALA •` arc, centered "Nanay Anita" serif wordmark, full
-/// name, soft `1940 ♥ 2025` pill, and a "Loading..." label above a progress bar
-/// synced to the splash screen's [_autoAdvanceDelay] duration.
+/// Editorial splash screen: warm parchment ground, floating top-right language
+/// switcher, and the unchanged botanical memorial crest. The identity lockup
+/// stacks on smaller screens and opens into a split composition on desktop.
 ///
 /// Respects OS reduced-motion via [animationsDisabled].
 class _SplashTitleHero extends StatefulWidget {
-  const _SplashTitleHero({
-    required this.model,
-    required this.duration,
-  });
+  const _SplashTitleHero({required this.model, required this.duration});
 
   final HomeModel model;
   final Duration duration;
@@ -154,10 +149,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
     _crestFade = CurvedAnimation(
       parent: _controller,
@@ -244,6 +236,170 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
     final nameSize = isDesktop ? 19.0 : 17.5;
     final barWidth = isDesktop ? 240.0 : 204.0;
 
+    Widget buildCrest() => _fadeRise(
+      context: context,
+      animation: _crestFade,
+      offsetY: 12,
+      beginScale: 0.97,
+      child: _SplashBotanicalCrest(size: crestSize, arcText: arcTitle),
+    );
+
+    Widget buildIdentity({required bool centered}) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: centered
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        _fadeRise(
+          context: context,
+          animation: _titleFade,
+          offsetY: 10,
+          child: Semantics(
+            header: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'Nanay Anita',
+                textAlign: centered ? TextAlign.center : TextAlign.start,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'PlayfairDisplay',
+                  fontFamilyFallback: _serifFallback,
+                  fontSize: titleSize,
+                  fontWeight: FontWeight.w700,
+                  height: 1.08,
+                  letterSpacing: -0.5,
+                  color: AppColors.warmDeep,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        _fadeRise(
+          context: context,
+          animation: _nameFade,
+          offsetY: 8,
+          child: Text(
+            model.name,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: nameSize,
+              fontWeight: FontWeight.w400,
+              height: 1.25,
+              letterSpacing: 0.1,
+              color: AppColors.warmMid,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _fadeRise(
+          context: context,
+          animation: _yearsFade,
+          offsetY: 8,
+          child: Semantics(
+            label: lang.t('hero_years_label', {
+              'birth': '${model.birthYear}',
+              'passing': '${model.passingYear}',
+            }),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.paper,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.sage.withValues(alpha: 0.36),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${model.birthYear}',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: isDesktop ? 14.5 : 13.5,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.4,
+                      color: AppColors.warmDark,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 7),
+                    child: Icon(
+                      Icons.favorite_rounded,
+                      size: 12,
+                      color: AppColors.sage.withValues(alpha: 0.65),
+                    ),
+                  ),
+                  Text(
+                    '${model.passingYear}',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: isDesktop ? 14.5 : 13.5,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.4,
+                      color: AppColors.warmDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        _fadeRise(
+          context: context,
+          animation: _loaderFade,
+          offsetY: 6,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: centered
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Loading...',
+                textAlign: centered ? TextAlign.center : TextAlign.start,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: 0.15,
+                  color: AppColors.warmMid,
+                ),
+              ),
+              const SizedBox(height: 9),
+              Align(
+                alignment: centered ? Alignment.center : Alignment.centerLeft,
+                child: SizedBox(
+                  width: barWidth,
+                  height: 3.5,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: AnimatedBuilder(
+                      animation: _progressFill,
+                      builder: (context, _) => LinearProgressIndicator(
+                        value: _progressFill.value,
+                        backgroundColor: AppColors.warmBorder.withValues(
+                          alpha: 0.42,
+                        ),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.sage,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -253,17 +409,13 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
             gradient: RadialGradient(
               center: Alignment(0, -0.08),
               radius: 0.95,
-              colors: [
-                AppColors.paper,
-                AppColors.parchment,
-                AppColors.cream,
-              ],
+              colors: [AppColors.paper, AppColors.parchment, AppColors.cream],
               stops: [0.0, 0.55, 1.0],
             ),
           ),
         ),
 
-        // Main vertical layout: top-right language switcher + centered splash block.
+        // Language controls stay separate from the memorial lockup.
         SafeArea(
           child: Column(
             children: [
@@ -281,196 +433,40 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
                 ),
               ),
 
-              // Centered botanical crest, typography, and loading bar.
+              // Responsive memorial lockup: split on desktop, stacked on mobile.
               Expanded(
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(32, 0, 32, 28),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 440),
+                      constraints: BoxConstraints(
+                        maxWidth: isDesktop ? 820 : 440,
+                      ),
                       child: MediaQuery.withClampedTextScaling(
                         maxScaleFactor: 1.15,
-                        child: Column(
+                        child: Flex(
+                          direction: isDesktop
+                              ? Axis.horizontal
+                              : Axis.vertical,
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            // ── Botanical NA Monogram Crest ──────────────
-                            _fadeRise(
-                              context: context,
-                              animation: _crestFade,
-                              offsetY: 12,
-                              beginScale: 0.97,
-                              child: _SplashBotanicalCrest(
-                                size: crestSize,
-                                arcText: arcTitle,
-                              ),
+                            buildCrest(),
+                            SizedBox(
+                              width: isDesktop ? 40 : 0,
+                              height: isDesktop ? 0 : 10,
                             ),
-
-                            const SizedBox(height: 10),
-
-                            // ── App Name ─────────────────────────────────
-                            _fadeRise(
-                              context: context,
-                              animation: _titleFade,
-                              offsetY: 10,
-                              child: Semantics(
-                                header: true,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    'Nanay Anita',
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                      fontFamily: 'PlayfairDisplay',
-                                      fontFamilyFallback: _serifFallback,
-                                      fontSize: titleSize,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.08,
-                                      letterSpacing: -0.4,
-                                      color: AppColors.warmDark,
-                                    ),
+                            if (isDesktop)
+                              Flexible(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 440,
                                   ),
+                                  child: buildIdentity(centered: false),
                                 ),
-                              ),
-                            ),
-
-                            const SizedBox(height: 6),
-
-                            // ── Full Name ────────────────────────────────
-                            _fadeRise(
-                              context: context,
-                              animation: _nameFade,
-                              offsetY: 8,
-                              child: Text(
-                                model.name,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: nameSize,
-                                  fontWeight: FontWeight.w400,
-                                  height: 1.25,
-                                  letterSpacing: 0.1,
-                                  color: AppColors.warmDark,
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(height: 14),
-
-                            // ── Soft Years Pill (1940 ♥ 2025) ────────────
-                            _fadeRise(
-                              context: context,
-                              animation: _yearsFade,
-                              offsetY: 8,
-                              child: Semantics(
-                                label: lang.t('hero_years_label', {
-                                  'birth': '${model.birthYear}',
-                                  'passing': '${model.passingYear}',
-                                }),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.paper,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: AppColors.sage.withValues(
-                                        alpha: 0.36,
-                                      ),
-                                      width: 1.0,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '${model.birthYear}',
-                                        style: TextStyle(
-                                          fontFamily: 'Inter',
-                                          fontSize: isDesktop ? 14.5 : 13.5,
-                                          fontWeight: FontWeight.w500,
-                                          letterSpacing: 0.4,
-                                          color: AppColors.warmDark,
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 7,
-                                        ),
-                                        child: Icon(
-                                          Icons.favorite_rounded,
-                                          size: 12,
-                                          color: AppColors.sage.withValues(
-                                            alpha: 0.65,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        '${model.passingYear}',
-                                        style: TextStyle(
-                                          fontFamily: 'Inter',
-                                          fontSize: isDesktop ? 14.5 : 13.5,
-                                          fontWeight: FontWeight.w500,
-                                          letterSpacing: 0.4,
-                                          color: AppColors.warmDark,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(height: 24),
-
-                            // ── Loading Label + Synced Progress Bar ──────
-                            _fadeRise(
-                              context: context,
-                              animation: _loaderFade,
-                              offsetY: 6,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Text(
-                                    'Loading...',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w400,
-                                      letterSpacing: 0.1,
-                                      color: AppColors.warmDark,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 9),
-                                  SizedBox(
-                                    width: barWidth,
-                                    height: 3.5,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(999),
-                                      child: AnimatedBuilder(
-                                        animation: _progressFill,
-                                        builder: (context, _) {
-                                          return LinearProgressIndicator(
-                                            value: _progressFill.value,
-                                            backgroundColor: AppColors
-                                                .warmBorder
-                                                .withValues(alpha: 0.42),
-                                            valueColor:
-                                                const AlwaysStoppedAnimation<
-                                                  Color
-                                                >(AppColors.sage),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                              )
+                            else
+                              buildIdentity(centered: true),
                           ],
                         ),
                       ),
@@ -491,10 +487,7 @@ class _SplashTitleHeroState extends State<_SplashTitleHero>
 /// rings, delicate white lily on the left, olive branch on the right, and an
 /// interlocking calligraphic `NA` monogram in the center.
 class _SplashBotanicalCrest extends StatefulWidget {
-  const _SplashBotanicalCrest({
-    required this.size,
-    required this.arcText,
-  });
+  const _SplashBotanicalCrest({required this.size, required this.arcText});
 
   final double size;
   final String arcText;
@@ -687,12 +680,7 @@ class _SplashCrestPainter extends CustomPainter {
     canvas.drawPath(stem, stroke);
 
     // Slender foliage leaves branching from the stem.
-    void drawLeaf(
-      Offset base,
-      Offset tip,
-      Offset ctrl1,
-      Offset ctrl2,
-    ) {
+    void drawLeaf(Offset base, Offset tip, Offset ctrl1, Offset ctrl2) {
       final path = Path()
         ..moveTo(base.dx, base.dy)
         ..quadraticBezierTo(ctrl1.dx, ctrl1.dy, tip.dx, tip.dy)
@@ -800,11 +788,7 @@ class _SplashCrestPainter extends CustomPainter {
       ..strokeWidth = 0.8
       ..strokeCap = StrokeCap.round;
     final antherPaint = Paint()..color = _berryFill;
-    for (final tip in const [
-      Offset(-4, -9),
-      Offset(2, -10),
-      Offset(6, -5),
-    ]) {
+    for (final tip in const [Offset(-4, -9), Offset(2, -10), Offset(6, -5)]) {
       canvas.drawLine(center, center + tip, stamenPaint);
       canvas.drawCircle(center + tip, 1.35, antherPaint);
     }
@@ -871,7 +855,11 @@ class _SplashCrestPainter extends CustomPainter {
       canvas.save();
       canvas.translate(pos.dx, pos.dy);
       canvas.rotate(angleDeg * math.pi / 180);
-      final rect = Rect.fromCenter(center: Offset.zero, width: 6.4, height: 8.6);
+      final rect = Rect.fromCenter(
+        center: Offset.zero,
+        width: 6.4,
+        height: 8.6,
+      );
       canvas.drawOval(rect, berryFill);
       canvas.drawOval(rect, stroke);
       canvas.restore();

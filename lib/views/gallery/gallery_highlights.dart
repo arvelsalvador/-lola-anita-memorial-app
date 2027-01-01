@@ -177,10 +177,31 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                       ),
                     ),
                     if (Responsive.isDesktop(sheetContext))
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 20),
-                        color: AppColors.muted,
-                        onPressed: () => Navigator.of(sheetContext).pop(),
+                      PressableScale(
+                        child: Material(
+                          color: AppColors.cream,
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: AppColors.stoneBorder,
+                              width: AppBorders.hairlineWidth,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            mouseCursor: SystemMouseCursors.click,
+                            onTap: () => Navigator.of(sheetContext).pop(),
+                            child: const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: AppColors.warmDeep,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -573,132 +594,160 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                       constraints: BoxConstraints(
                         maxWidth: isDesktop ? 520 : double.infinity,
                       ),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: AppColors.parchment.withValues(alpha: 0.97),
                           borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: AppColors.cardOutline,
-                            width: 1.4,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.warmDark.withValues(alpha: 0.10),
-                              blurRadius: 22,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
+                          boxShadow: AppShadows.floating,
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 260),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: BackdropFilter(
+                            filter: MediaQuery.highContrastOf(context)
+                                ? ImageFilter.blur(sigmaX: 0, sigmaY: 0)
+                                : ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.fromLTRB(
+                                18,
+                                16,
+                                18,
+                                14,
+                              ),
+                              decoration: AppDecorations.frostedChrome(
+                                radius: 24,
+                                highContrast: MediaQuery.highContrastOf(
+                                  context,
+                                ),
+                                boxShadow: const [],
+                              ),
                               child: Column(
-                                key: ValueKey(safeIndex),
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
-                                    lang.t(item.group.key),
-                                    style: const TextStyle(
-                                      fontFamily: 'PlayfairDisplay',
-                                      fontFamilyFallback: [
-                                        'Times New Roman',
-                                        'serif',
-                                      ],
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 21,
-                                      height: 1.15,
-                                      color: AppColors.warmDark,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.location_on_outlined,
-                                        size: 14,
-                                        color: AppColors.sage,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: Text(
-                                          lang.t(item.location ?? 'loc_lipa'),
+                                  AnimatedSwitcher(
+                                    duration: AppMotion.tab,
+                                    switchInCurve: AppMotion.easeOut,
+                                    switchOutCurve: AppMotion.easeOut,
+                                    child: Column(
+                                      key: ValueKey(safeIndex),
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          lang.t(item.group.key),
                                           style: const TextStyle(
-                                            fontFamily: 'Inter',
-                                            color: AppColors.warmDark,
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w400,
+                                            fontFamily: 'PlayfairDisplay',
+                                            fontFamilyFallback: [
+                                              'Times New Roman',
+                                              'serif',
+                                            ],
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 21,
+                                            height: 1.15,
+                                            letterSpacing: -0.3,
+                                            color: AppColors.warmDeep,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           textAlign: TextAlign.center,
                                         ),
+                                        const SizedBox(height: 4),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            const Icon(
+                                              Icons.location_on_outlined,
+                                              size: 14,
+                                              color: AppColors.sage,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                lang.t(
+                                                  item.location ?? 'loc_lipa',
+                                                ),
+                                                style: const TextStyle(
+                                                  fontFamily: 'Inter',
+                                                  color: AppColors.warmMid,
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                textAlign: TextAlign.center,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(99),
+                                    child: TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(end: progress),
+                                      duration: AppMotion.reduceMotion(context)
+                                          ? Duration.zero
+                                          : AppMotion.fast,
+                                      curve: AppMotion.easeOut,
+                                      builder: (context, value, _) =>
+                                          LinearProgressIndicator(
+                                            value: value,
+                                            minHeight: 3,
+                                            backgroundColor: AppColors.border,
+                                            valueColor:
+                                                const AlwaysStoppedAnimation<
+                                                  Color
+                                                >(AppColors.sage),
+                                          ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      _controlButton(
+                                        icon: Icons.skip_previous_rounded,
+                                        tooltip: 'Previous (←)',
+                                        onTap: () => _goTo(_current - 1),
                                       ),
+                                      const SizedBox(width: 14),
+                                      _controlButton(
+                                        icon: _playing
+                                            ? Icons.pause_rounded
+                                            : Icons.play_arrow_rounded,
+                                        tooltip: _playing
+                                            ? 'Pause (Space)'
+                                            : 'Play (Space)',
+                                        primary: true,
+                                        onTap: _togglePlay,
+                                      ),
+                                      const SizedBox(width: 14),
+                                      _controlButton(
+                                        icon: Icons.skip_next_rounded,
+                                        tooltip: 'Next (→)',
+                                        onTap: () => _goTo(_current + 1),
+                                      ),
+                                      if (_hasMusic) ...[
+                                        const SizedBox(width: 14),
+                                        _controlButton(
+                                          icon: _muted
+                                              ? Icons.volume_off_rounded
+                                              : Icons.volume_up_rounded,
+                                          tooltip: _muted
+                                              ? 'Unmute (M)'
+                                              : 'Mute (M)',
+                                          active: _muted,
+                                          onTap: _toggleMute,
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 12),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(99),
-                              child: LinearProgressIndicator(
-                                value: progress,
-                                minHeight: 3,
-                                backgroundColor: AppColors.border,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  AppColors.sage,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _controlButton(
-                                  icon: Icons.skip_previous_rounded,
-                                  tooltip: 'Previous (←)',
-                                  onTap: () => _goTo(_current - 1),
-                                ),
-                                const SizedBox(width: 14),
-                                _controlButton(
-                                  icon: _playing
-                                      ? Icons.pause_rounded
-                                      : Icons.play_arrow_rounded,
-                                  tooltip: _playing
-                                      ? 'Pause (Space)'
-                                      : 'Play (Space)',
-                                  primary: true,
-                                  onTap: _togglePlay,
-                                ),
-                                const SizedBox(width: 14),
-                                _controlButton(
-                                  icon: Icons.skip_next_rounded,
-                                  tooltip: 'Next (→)',
-                                  onTap: () => _goTo(_current + 1),
-                                ),
-                                if (_hasMusic) ...[
-                                  const SizedBox(width: 14),
-                                  _controlButton(
-                                    icon: _muted
-                                        ? Icons.volume_off_rounded
-                                        : Icons.volume_up_rounded,
-                                    tooltip: _muted ? 'Unmute (M)' : 'Mute (M)',
-                                    active: _muted,
-                                    onTap: _toggleMute,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),

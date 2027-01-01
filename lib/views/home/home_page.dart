@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/constants/app_routes.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/utils/image_decode.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
@@ -229,17 +230,13 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   late final Set<int> _visitedTabs = {widget.selectedTab};
   GuideController? _guideController;
 
-  Duration get _entranceDuration => animationsDisabled()
-      ? AppMotion.reducedFade
-      : AppMotion.homeEntrance;
+  Duration get _entranceDuration =>
+      animationsDisabled() ? AppMotion.reducedFade : AppMotion.homeEntrance;
 
   AnimationController _ensureTabEntrance(int index) {
     final existing = _tabEntranceControllers[index];
     if (existing != null) return existing;
-    final ctrl = AnimationController(
-      vsync: this,
-      duration: _entranceDuration,
-    );
+    final ctrl = AnimationController(vsync: this, duration: _entranceDuration);
     _tabEntranceControllers[index] = ctrl;
     return ctrl;
   }
@@ -323,13 +320,13 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   // measured, so those pages handle it; every other tab opens the homepage
   // tour.
   String _tabIdFor(int index) => switch (index) {
-        0 => 'home',
-        1 => 'gallery',
-        2 => 'family',
-        3 => 'tribute',
-        4 => 'favorites',
-        _ => 'home',
-      };
+    0 => 'home',
+    1 => 'gallery',
+    2 => 'family',
+    3 => 'tribute',
+    4 => 'favorites',
+    _ => 'home',
+  };
 
   void _openTourForTabId(String tabId) {
     if (!mounted) return;
@@ -344,9 +341,9 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
         _condolencesGuideRequest.value++;
       case 'home':
       default:
-        Navigator.of(context).push(
-          fadeRoute(const GuidePage(tour: GuideTour.home), opaque: false),
-        );
+        Navigator.of(
+          context,
+        ).push(fadeRoute(const GuidePage(tour: GuideTour.home), opaque: false));
     }
   }
 
@@ -509,12 +506,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
                   ),
                 ],
               ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: topBar,
-              ),
+              Positioned(top: 0, left: 0, right: 0, child: topBar),
             ],
           ),
         ),
@@ -640,6 +632,7 @@ class _TopBarState extends State<_TopBar> {
       homeTooltip: homeTooltip,
       selectedNavIndex: widget.selectedTab,
       onNavTap: widget.onOpenTab,
+      floatingHomeStyle: true,
       onSettingsTap: () {
         Navigator.of(context).push(
           fadeRoute(
@@ -653,4 +646,3 @@ class _TopBarState extends State<_TopBar> {
     );
   }
 }
-

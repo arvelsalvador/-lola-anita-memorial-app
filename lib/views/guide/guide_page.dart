@@ -139,7 +139,7 @@ class GuidePage extends StatefulWidget {
 
   /// The dimming layer over the app. Deliberately translucent: the visitor
   /// should still recognise Home underneath, not stare at a black screen.
-  static const double scrimOpacity = 0.85;
+  static const double scrimOpacity = 0.78;
   static const Key scrimKey = Key('guide-scrim');
   static const Key spotlightScrimKey = Key('guide-spotlight-scrim');
   static const Key gallerySearchOutlineKey = Key(
@@ -942,7 +942,7 @@ class _CutoutStep extends StatelessWidget {
               key: outlineKey,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(outlineRadius),
-                border: Border.all(color: AppColors.paleGold, width: 2.2),
+                border: Border.all(color: AppColors.paleGold, width: 2),
               ),
             ),
           ),
@@ -967,7 +967,7 @@ class _CutoutStep extends StatelessWidget {
                             borderRadius: BorderRadius.circular(15),
                             border: Border.all(
                               color: AppColors.paleGold,
-                              width: 2.2,
+                              width: 2,
                             ),
                           ),
                         ),
@@ -1230,8 +1230,7 @@ class _CutoutScrimPainter extends CustomPainter {
   }
 }
 
-/// The real brand bar, fully lit — untouched design, wrapped in a sleek
-/// luminous solid gold rounded outline.
+/// The homepage's floating brand bar, with its utility controls spotlighted.
 class _LitTopBar extends StatelessWidget {
   final String? greeting;
   final String helpTooltip;
@@ -1240,42 +1239,17 @@ class _LitTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = Responsive.isDesktop(context);
-    final radius = isDesktop ? 24.0 : 26.0;
     return ExcludeSemantics(
-      child: ClipRect(
-        child: Stack(
-          children: [
-            AppBrandBar(
-              greeting: greeting,
-              helpTooltip: helpTooltip,
-              showBottomBorder: false,
-              onHelpTap: () {},
-              onSettingsTap: () {},
-              selectedNavIndex: 0,
-              onNavTap: (_) {},
-            ),
-            Positioned(
-              top: -2.2,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: IgnorePointer(
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(radius),
-                    ),
-                    border: Border.all(
-                      color: AppColors.paleGold,
-                      width: 2.2,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+      child: AppBrandBar(
+        greeting: greeting,
+        helpTooltip: helpTooltip,
+        showBottomBorder: false,
+        onHelpTap: () {},
+        onSettingsTap: () {},
+        selectedNavIndex: 0,
+        onNavTap: (_) {},
+        floatingHomeStyle: true,
+        highlightUtilityActions: true,
       ),
     );
   }
@@ -1681,9 +1655,9 @@ class _SpeechBubble extends StatelessWidget {
     this.stepLabel,
   });
 
-  static const Color _bubbleFill = AppColors.parchment;
+  static const Color _bubbleFill = AppColors.paper;
   static const Color _accentGreen = AppColors.sage;
-  static const Color _badgeFill = AppColors.sandBorder;
+  static const Color _badgeFill = AppColors.cream;
 
   Widget _buildContent() {
     final items = topBarItems;
@@ -1692,13 +1666,13 @@ class _SpeechBubble extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
+            if (i > 0) const SizedBox(height: 14),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: 34,
+                  height: 34,
                   decoration: const BoxDecoration(
                     color: _badgeFill,
                     shape: BoxShape.circle,
@@ -1717,7 +1691,7 @@ class _SpeechBubble extends StatelessWidget {
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           height: 1.2,
-                          color: AppColors.warmDark,
+                          color: AppColors.warmDeep,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1727,7 +1701,7 @@ class _SpeechBubble extends StatelessWidget {
                           fontFamily: 'Inter',
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
-                          height: 1.3,
+                          height: 1.4,
                           color: AppColors.warmDark,
                         ),
                       ),
@@ -1745,9 +1719,9 @@ class _SpeechBubble extends StatelessWidget {
       body,
       style: const TextStyle(
         fontFamily: 'Inter',
-        fontSize: 14,
+        fontSize: 14.5,
         fontWeight: FontWeight.w400,
-        height: 1.4,
+        height: 1.5,
         color: AppColors.warmDark,
       ),
     );
@@ -1767,14 +1741,11 @@ class _SpeechBubble extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
         color: _bubbleFill,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.28),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.warmBorder.withValues(alpha: 0.44),
+          width: 1,
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1789,33 +1760,31 @@ class _SpeechBubble extends StatelessWidget {
                   child: Text(
                     title,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: 'PlayfairDisplay',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.2,
-                      height: 1.2,
-                      color: AppColors.warmDark,
+                      height: 1.15,
+                      color: AppColors.warmDeep,
                     ),
                   ),
                 ),
               ),
               if (onBack != null) ...[
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: onBack,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _badgeFill,
-                    ),
-                    child: const Icon(
-                      Icons.arrow_back_rounded,
-                      size: 14,
-                      color: AppColors.warmDark,
-                    ),
+                const SizedBox(width: 4),
+                IconButton(
+                  onPressed: onBack,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 44,
                   ),
+                  padding: EdgeInsets.zero,
+                  style: IconButton.styleFrom(
+                    backgroundColor: _badgeFill,
+                    foregroundColor: AppColors.warmDark,
+                    shape: const CircleBorder(),
+                  ),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 17),
                 ),
               ],
             ],
@@ -1955,8 +1924,7 @@ class _HighlightedNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Frames our docked AppBottomNav with a luminous pale-gold outline
-    // aligned to its exact top shadow headroom and rounded top corners.
+    // Frames the floating navigation capsule with a luminous pale-gold outline.
     return IgnorePointer(
       child: ExcludeSemantics(
         child: ClipRect(
@@ -1964,18 +1932,29 @@ class _HighlightedNav extends StatelessWidget {
             children: [
               AppBottomNav(selectedIndex: 0, onTap: (_) {}),
               Positioned(
-                top: AppBottomNav.barTop,
-                left: 0,
-                right: 0,
-                bottom: -2.2,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(AppBottomNav.cornerRadius),
+                bottom:
+                    MediaQuery.paddingOf(context).bottom +
+                    AppBottomNav.bottomGap,
+                left: AppBottomNav.sideInset,
+                right: AppBottomNav.sideInset,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppBottomNav.maxWidth,
                     ),
-                    border: Border.all(
-                      color: AppColors.paleGold,
-                      width: 2.2,
+                    child: SizedBox(
+                      height: AppBottomNav.barHeight,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            AppBottomNav.cornerRadius,
+                          ),
+                          border: Border.all(
+                            color: AppColors.paleGold,
+                            width: 2,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

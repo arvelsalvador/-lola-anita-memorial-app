@@ -1,7 +1,10 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nanay_anita/controllers/install_prompt_controller.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/ui/responsive.dart';
 import 'package:nanay_anita/core/utils/image_decode.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
@@ -49,10 +52,8 @@ List<_SettingEntry> _entriesFor(
     titleKey: 'settings_about_dev_title',
     descKey: 'settings_desc_dev',
     page: (_) => _AboutDeveloperPage(onViewFamily: onViewFamily),
-    detailContent: (_, entrance) => _AboutDeveloperContent(
-      onViewFamily: onViewFamily,
-      entrance: entrance,
-    ),
+    detailContent: (_, entrance) =>
+        _AboutDeveloperContent(onViewFamily: onViewFamily, entrance: entrance),
   ),
   _SettingEntry(
     icon: Icons.info_outline_rounded,
@@ -60,10 +61,8 @@ List<_SettingEntry> _entriesFor(
     titleKey: 'settings_about_app_title',
     descKey: 'settings_desc_about',
     page: (_) => _AboutUsPage(onOpenTab: onOpenTab),
-    detailContent: (_, entrance) => _AboutUsContent(
-      onOpenTab: onOpenTab,
-      entrance: entrance,
-    ),
+    detailContent: (_, entrance) =>
+        _AboutUsContent(onOpenTab: onOpenTab, entrance: entrance),
   ),
 ];
 
@@ -95,9 +94,8 @@ class _SettingsPageState extends State<SettingsPage>
   late final AnimationController _entranceController;
   late final AnimationController _detailEntranceController;
 
-  Duration get _entranceDuration => animationsDisabled()
-      ? AppMotion.reducedFade
-      : AppMotion.homeEntrance;
+  Duration get _entranceDuration =>
+      animationsDisabled() ? AppMotion.reducedFade : AppMotion.homeEntrance;
 
   @override
   void initState() {
@@ -142,86 +140,133 @@ class _SettingsPageState extends State<SettingsPage>
 
     Widget buildMenuCard({required bool masterDetail}) {
       return Container(
-        decoration: BoxDecoration(
-          color: AppColors.paper,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.08),
-              blurRadius: 20,
-              spreadRadius: -2,
-              offset: const Offset(0, 8),
-            ),
-            BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppDecorations.card(),
         clipBehavior: Clip.antiAlias,
         child: Material(
           type: MaterialType.transparency,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    lang.t('settings_menu_title'),
-                    style: const TextStyle(
-                      fontFamily: 'PlayfairDisplay',
-                      fontFamilyFallback: ['Times New Roman', 'serif'],
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.warmDark,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      lang.t('settings_menu_title'),
+                      style: const TextStyle(
+                        fontFamily: 'PlayfairDisplay',
+                        fontFamilyFallback: ['Times New Roman', 'serif'],
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.warmDeep,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Container(
-                    width: 28,
-                    height: 2.5,
-                    decoration: BoxDecoration(
-                      color: AppColors.sage.withValues(alpha: 0.75),
-                      borderRadius: BorderRadius.circular(2),
+                  ],
+                ),
+              ),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: visible.length,
+                separatorBuilder: (context, _) => const Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 72,
+                  endIndent: 16,
+                  color: AppColors.border,
+                ),
+                itemBuilder: (context, i) {
+                  final entry = visible[i];
+                  final active =
+                      masterDetail &&
+                      i == _desktopSelectedIndex.clamp(0, visible.length - 1);
+                  return ListTile(
+                    selected: active,
+                    selectedTileColor: AppColors.sage.withValues(alpha: 0.09),
+                    leading: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: entry.iconColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(entry.icon, size: 20, color: entry.iconColor),
                     ),
-                  ),
-                ],
+                    title: Text(
+                      lang.t(entry.titleKey),
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.warmDark,
+                      ),
+                    ),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        lang.t(entry.descKey),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          color: AppColors.warmMid,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 22,
+                      color: active ? AppColors.sage : AppColors.muted,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 6,
+                    ),
+                    horizontalTitleGap: 14,
+                    onTap: () {
+                      if (masterDetail) {
+                        if (_desktopSelectedIndex != i) {
+                          setState(() => _desktopSelectedIndex = i);
+                          _detailEntranceController.forward(from: 0.0);
+                        }
+                      } else {
+                        Navigator.of(
+                          context,
+                        ).push(fadeRoute(entry.page(context)));
+                      }
+                    },
+                  );
+                },
               ),
-            ),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: visible.length,
-              separatorBuilder: (context, _) => const Divider(
-                height: 1,
-                thickness: 1,
-                indent: 72,
-                endIndent: 16,
-                color: AppColors.border,
-              ),
-              itemBuilder: (context, i) {
-                final entry = visible[i];
-                final active =
-                    masterDetail &&
-                    i == _desktopSelectedIndex.clamp(0, visible.length - 1);
-                return ListTile(
-                  selected: active,
-                  selectedTileColor: AppColors.sage.withValues(alpha: 0.09),
+              if (InstallPromptController.shared.isEligibleDevice) ...[
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 72,
+                  endIndent: 16,
+                  color: AppColors.border,
+                ),
+                ListTile(
                   leading: Container(
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: entry.iconColor.withValues(alpha: 0.12),
+                      color: AppColors.sage.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(13),
                     ),
-                    child: Icon(entry.icon, size: 20, color: entry.iconColor),
+                    child: const Center(
+                      child: AppDownloadIcon(size: 20, color: AppColors.sage),
+                    ),
                   ),
                   title: Text(
-                    lang.t(entry.titleKey),
+                    lang.isEnglish
+                        ? 'Install App'
+                        : (lang.isBicol
+                              ? 'I-download an App'
+                              : 'I-download ang App'),
                     style: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 15,
@@ -232,109 +277,36 @@ class _SettingsPageState extends State<SettingsPage>
                   subtitle: Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      lang.t(entry.descKey),
+                      lang.isEnglish
+                          ? 'Save Nanay Anita to your home screen'
+                          : (lang.isBicol
+                                ? 'I-save an Nanay Anita sa home screen'
+                                : 'I-save ang Nanay Anita sa iyong home screen'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12.5,
-                        color: AppColors.warmDark,
+                        color: AppColors.warmMid,
                         height: 1.4,
                       ),
                     ),
                   ),
-                  trailing: Icon(
+                  trailing: const Icon(
                     Icons.chevron_right_rounded,
                     size: 22,
-                    color: active ? AppColors.sage : AppColors.muted,
+                    color: AppColors.muted,
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 18,
                     vertical: 6,
                   ),
                   horizontalTitleGap: 14,
-                  onTap: () {
-                    if (masterDetail) {
-                      if (_desktopSelectedIndex != i) {
-                        setState(() => _desktopSelectedIndex = i);
-                        _detailEntranceController.forward(from: 0.0);
-                      }
-                    } else {
-                      Navigator.of(context).push(fadeRoute(entry.page(context)));
-                    }
-                  },
-                );
-              },
-            ),
-            if (InstallPromptController.shared.isEligibleDevice) ...[
-              const Divider(
-                height: 1,
-                thickness: 1,
-                indent: 72,
-                endIndent: 16,
-                color: AppColors.border,
-              ),
-              ListTile(
-                leading: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: AppColors.sage.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: const Center(
-                    child: AppDownloadIcon(
-                      size: 20,
-                      color: AppColors.sage,
-                    ),
-                  ),
+                  onTap: () => showInstallPromptManually(context),
                 ),
-                title: Text(
-                  lang.isEnglish
-                      ? 'Install App'
-                      : (lang.isBicol
-                            ? 'I-download an App'
-                            : 'I-download ang App'),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.warmDark,
-                  ),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    lang.isEnglish
-                        ? 'Save Nanay Anita to your home screen'
-                        : (lang.isBicol
-                              ? 'I-save an Nanay Anita sa home screen'
-                              : 'I-save ang Nanay Anita sa iyong home screen'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12.5,
-                      color: AppColors.warmDark,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-                trailing: const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 22,
-                  color: AppColors.muted,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 6,
-                ),
-                horizontalTitleGap: 14,
-                onTap: () => showInstallPromptManually(context),
-              ),
+              ],
+              const SizedBox(height: 6),
             ],
-            const SizedBox(height: 6),
-          ],
           ),
         ),
       );
@@ -348,7 +320,7 @@ class _SettingsPageState extends State<SettingsPage>
         style: const TextStyle(
           fontFamily: 'Inter',
           fontSize: 11.5,
-          color: AppColors.warmDark,
+          color: AppColors.warmMid,
         ),
       ),
     );
@@ -539,94 +511,113 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final isDesktop = Responsive.isDesktop(context);
     final btnSize = isDesktop ? 44.0 : 42.0;
-
-    return CustomPaint(
-      painter: CurvedTopBarPainter(
-        cornerRadius: isDesktop ? 24.0 : 26.0,
-        fillColor: AppColors.paper,
-        outlineColor: AppColors.cardOutline,
-        showBottomBorder: true,
-      ),
-      child: RepaintBoundary(
-        child: SafeArea(
-          bottom: false,
-          child: SizedBox(
-            height: height,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: isDesktop
-                      ? Responsive.contentMaxWidth(context)
-                      : double.infinity,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isDesktop ? 32 : 16,
+    final outerInset = Responsive.horizontalPadding(context) / 2;
+    final innerInset = Responsive.isMobile(context)
+        ? 8.0
+        : Responsive.horizontalPadding(context) * 0.75;
+    final surfaceRadius = isDesktop ? 24.0 : 22.0;
+    final highContrast = MediaQuery.highContrastOf(context);
+    final barRow = Padding(
+      padding: EdgeInsets.symmetric(horizontal: innerInset),
+      child: Row(
+        children: [
+          PressableScale(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.warmDark.withValues(alpha: 0.09),
+                    blurRadius: 14,
+                    spreadRadius: -1,
+                    offset: const Offset(0, 5),
                   ),
-                  child: Row(
-                    children: [
-                      PressableScale(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.warmDark.withValues(
-                                  alpha: 0.09,
-                                ),
-                                blurRadius: 14,
-                                spreadRadius: -1,
-                                offset: const Offset(0, 5),
+                  BoxShadow(
+                    color: AppColors.warmDark.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1.5),
+                  ),
+                ],
+              ),
+              child: Material(
+                color: AppColors.paper,
+                shape: CircleBorder(side: AppBorders.hairlineSide),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  mouseCursor: SystemMouseCursors.click,
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: SizedBox(
+                    width: btnSize,
+                    height: btnSize,
+                    child: Center(
+                      child: Icon(
+                        Icons.arrow_back_rounded,
+                        size: isDesktop ? 22 : 20,
+                        color: AppColors.iconBrown,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'PlayfairDisplay',
+                fontSize: isDesktop ? 23 : 21,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.25,
+                color: AppColors.warmDeep,
+              ),
+            ),
+          ),
+          SizedBox(width: btnSize),
+        ],
+      ),
+    );
+
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(outerInset, 6, outerInset, 6),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: Responsive.contentMaxWidth(context),
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              height: height - 12,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(surfaceRadius),
+                  boxShadow: AppShadows.floating,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(surfaceRadius),
+                  child: RepaintBoundary(
+                    child: DecoratedBox(
+                      decoration: AppDecorations.frostedChrome(
+                        radius: surfaceRadius,
+                        highContrast: highContrast,
+                        boxShadow: const [],
+                      ),
+                      child: highContrast
+                          ? barRow
+                          : BackdropFilter(
+                              filter: ImageFilter.blur(
+                                sigmaX: 14,
+                                sigmaY: 14,
                               ),
-                              BoxShadow(
-                                color: AppColors.warmDark.withValues(
-                                  alpha: 0.05,
-                                ),
-                                blurRadius: 4,
-                                offset: const Offset(0, 1.5),
-                              ),
-                            ],
-                          ),
-                          child: Material(
-                            color: AppColors.paper,
-                            shape: const CircleBorder(),
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              mouseCursor: SystemMouseCursors.click,
-                              onTap: () => Navigator.of(context).maybePop(),
-                              child: SizedBox(
-                                width: btnSize,
-                                height: btnSize,
-                                child: Center(
-                                  child: Icon(
-                                    Icons.arrow_back_rounded,
-                                    size: isDesktop ? 22 : 20,
-                                    color: AppColors.iconBrown,
-                                  ),
-                                ),
-                              ),
+                              child: barRow,
                             ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: isDesktop ? 21 : 19,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                            color: AppColors.warmDark,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: btnSize),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -639,7 +630,7 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Pill search input matching the Gallery and Family search bars.
-class _SearchBar extends StatelessWidget {
+class _SearchBar extends StatefulWidget {
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String> onChanged;
@@ -652,54 +643,66 @@ class _SearchBar extends StatelessWidget {
   });
 
   @override
+  State<_SearchBar> createState() => _SearchBarState();
+}
+
+class _SearchBarState extends State<_SearchBar> {
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocusChanged);
+  }
+
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocusChanged);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.08),
-            blurRadius: 20,
-            spreadRadius: -2,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    final focused = _focus.hasFocus;
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      curve: AppMotion.easeOut,
+      height: 50,
+      decoration: AppDecorations.searchField(focused: focused),
       child: TextField(
-        controller: controller,
-        onChanged: onChanged,
+        controller: widget.controller,
+        focusNode: _focus,
+        onChanged: widget.onChanged,
         style: const TextStyle(
           fontFamily: 'Inter',
           fontSize: 14.5,
           color: AppColors.warmDark,
         ),
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: widget.hint,
           hintStyle: const TextStyle(
             fontFamily: 'Inter',
             fontSize: 14.5,
-            color: AppColors.warmDark,
+            color: AppColors.muted,
           ),
-          prefixIcon: const Padding(
-            padding: EdgeInsets.only(left: 14, right: 8),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 14, right: 8),
             child: Icon(
               Icons.search_rounded,
               size: 21,
-              color: AppColors.muted,
+              color: focused ? AppColors.sage : AppColors.muted,
             ),
           ),
           prefixIconConstraints: const BoxConstraints(
             minWidth: 42,
             minHeight: 42,
           ),
-          suffixIcon: controller.text.isEmpty
+          suffixIcon: widget.controller.text.isEmpty
               ? null
               : IconButton(
                   icon: const Icon(
@@ -707,11 +710,17 @@ class _SearchBar extends StatelessWidget {
                     size: 18,
                     color: AppColors.muted,
                   ),
-                  onPressed: onClear,
+                  onPressed: widget.onClear,
                 ),
+          filled: false,
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
-            vertical: 13,
+            vertical: 12,
             horizontal: 4,
           ),
         ),

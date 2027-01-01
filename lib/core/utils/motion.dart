@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// True when the OS requests reduced motion (e.g. Android "Remove
 /// animations" / iOS "Reduce Motion").
@@ -44,9 +45,21 @@ abstract final class AppMotion {
   /// Hover states, chips, pills, and small micro-interactions.
   static const Duration fast = Duration(milliseconds: 180);
 
-  /// Tab cross-fades and compact state transitions (asymmetric enter / exit).
-  static const Duration tab = Duration(milliseconds: 420);
-  static const Duration tabExit = Duration(milliseconds: 120);
+  /// Tab indicators, cross-fades, and compact state transitions (asymmetric
+  /// enter / exit, kept under 300ms for snappy perceived responsiveness).
+  static const Duration tab = Duration(milliseconds: 220);
+  static const Duration tabExit = Duration(milliseconds: 140);
+
+  /// Fires a subtle, safe selection haptic on meaningful UI commits
+  /// (navigation tab switch, filter commit, language choice). No-op on
+  /// platforms without haptics.
+  static void selectionHaptic() {
+    try {
+      HapticFeedback.selectionClick().catchError((_) {});
+    } catch (_) {
+      // Haptics unavailable on desktop/web.
+    }
+  }
 
   /// Main page (bottom-nav tab) switch: instant (pages run their own
   /// choreographed in-animation instead of a tab transition).

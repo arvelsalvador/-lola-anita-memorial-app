@@ -13,10 +13,8 @@ class _AboutUsPage extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
     return _DetailScaffold(
       title: lang.t('settings_about_app_title'),
-      builder: (_, entrance) => _AboutUsContent(
-        onOpenTab: onOpenTab,
-        entrance: entrance,
-      ),
+      builder: (_, entrance) =>
+          _AboutUsContent(onOpenTab: onOpenTab, entrance: entrance),
     );
   }
 }
@@ -46,23 +44,7 @@ class _AboutUsContent extends StatelessWidget {
           beginScale: 0.96,
           child: Container(
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.08),
-                  blurRadius: 20,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
+            decoration: AppDecorations.card(),
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,50 +62,55 @@ class _AboutUsContent extends StatelessWidget {
                         : (lang.t('nav_home') == 'Harong'
                               ? 'Magduman sa Harong'
                               : 'Pumunta sa Tahanan'),
-                    child: Material(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
+                    child: PressableScale(
+                      child: Material(
+                        color: Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
-                        mouseCursor: SystemMouseCursors.click,
-                        onTap: () => _goTab(context, 0),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 2,
-                            vertical: 4,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: AppColors.sage.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(11),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          mouseCursor: SystemMouseCursors.click,
+                          onTap: () => _goTab(context, 0),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 2,
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.sage.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                    borderRadius: BorderRadius.circular(11),
+                                  ),
+                                  child: const Icon(
+                                    Icons.eco_rounded,
+                                    size: 18,
+                                    color: AppColors.sage,
+                                  ),
                                 ),
-                                child: const Icon(
-                                  Icons.eco_rounded,
-                                  size: 18,
-                                  color: AppColors.sage,
+                                const SizedBox(width: 10),
+                                const Text(
+                                  'Nanay Anita',
+                                  style: TextStyle(
+                                    fontFamily: 'PlayfairDisplay',
+                                    fontFamilyFallback: [
+                                      'Times New Roman',
+                                      'serif',
+                                    ],
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.2,
+                                    color: AppColors.warmDeep,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              const Text(
-                                'Nanay Anita',
-                                style: TextStyle(
-                                  fontFamily: 'PlayfairDisplay',
-                                  fontFamilyFallback: [
-                                    'Times New Roman',
-                                    'serif',
-                                  ],
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.warmDark,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -145,20 +132,11 @@ class _AboutUsContent extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.paper,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.warmDark.withValues(alpha: 0.08),
-                        blurRadius: 12,
-                        spreadRadius: -2,
-                        offset: const Offset(0, 5),
-                      ),
-                      BoxShadow(
-                        color: AppColors.warmDark.withValues(alpha: 0.04),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1.5),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(
+                      color: AppColors.warmBorder.withValues(alpha: 0.34),
+                      width: 0.8,
+                    ),
                   ),
                   child: Text(
                     lang.t('settings_about_app_version'),
@@ -176,7 +154,7 @@ class _AboutUsContent extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
-                    color: AppColors.warmDark,
+                    color: AppColors.warmMid,
                     height: 1.55,
                   ),
                 ),
@@ -230,23 +208,7 @@ class _AboutUsContent extends StatelessWidget {
           offsetY: 18,
           beginScale: 0.98,
           child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.08),
-                  blurRadius: 20,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
+            decoration: AppDecorations.card(),
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
@@ -293,25 +255,11 @@ class _AboutUsContent extends StatelessWidget {
           end: 0.94,
           offsetY: 16,
           child: Container(
-            decoration: BoxDecoration(
+            decoration: AppDecorations.card(
               color: Color.alphaBlend(
-                AppColors.sage.withValues(alpha: 0.09),
+                AppColors.sage.withValues(alpha: 0.08),
                 AppColors.paper,
               ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.08),
-                  blurRadius: 20,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             padding: const EdgeInsets.all(18),
             child: Row(
@@ -320,15 +268,8 @@ class _AboutUsContent extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.paper,
+                    color: AppColors.sage.withValues(alpha: 0.10),
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.warmDark.withValues(alpha: 0.08),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
                   ),
                   child: const Icon(
                     Icons.favorite_rounded,
@@ -410,64 +351,66 @@ class _AboutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        mouseCursor: SystemMouseCursors.click,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: AppColors.sage.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(13),
+    return PressableScale(
+      pressedScale: 0.985,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          mouseCursor: SystemMouseCursors.click,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.sage.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(icon, size: 20, color: AppColors.sage),
                 ),
-                child: Icon(icon, size: 20, color: AppColors.sage),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.warmDark,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.warmDark,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      body,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12.5,
-                        color: AppColors.warmDark,
-                        height: 1.45,
+                      const SizedBox(height: 3),
+                      Text(
+                        body,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          color: AppColors.warmMid,
+                          height: 1.45,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 22,
-                color: AppColors.muted,
-              ),
-            ],
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 22,
+                  color: AppColors.muted,
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-

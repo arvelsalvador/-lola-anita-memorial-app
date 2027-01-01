@@ -102,6 +102,7 @@ class StoryPage extends StatelessWidget {
             child: NanayAnitaHeroHeader(
               model: HomeController.grandmother,
               entrance: entrance,
+              showBackdrop: true,
             ),
           ),
         ),
@@ -300,23 +301,7 @@ class AboutCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.paper,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.08),
-              blurRadius: 20,
-              spreadRadius: -2,
-              offset: const Offset(0, 8),
-            ),
-            BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppDecorations.card(),
         padding: const EdgeInsets.all(20),
         child: Text(
           text,
@@ -751,23 +736,7 @@ class MemoryCard extends StatelessWidget {
 
           return Container(
             height: effectiveCardHeight,
-            decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(_radius),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.08),
-                  blurRadius: 20,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
+            decoration: AppDecorations.card(radius: _radius),
             clipBehavior: Clip.antiAlias,
             child: Stack(
               children: [
@@ -984,14 +953,16 @@ class _MemoryPhotoPreview extends StatelessWidget {
                   Positioned(
                     top: 12,
                     right: 12,
-                    child: IconButton(
-                      tooltip: 'Close (Esc)',
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: AppColors.linen,
-                        size: 28,
+                    child: PressableScale(
+                      child: IconButton(
+                        tooltip: 'Close (Esc)',
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: AppColors.linen,
+                          size: 28,
+                        ),
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
-                      onPressed: () => Navigator.of(context).pop(),
                     ),
                   ),
                 ],
@@ -1019,23 +990,7 @@ class QuoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.08),
-            blurRadius: 20,
-            spreadRadius: -2,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppDecorations.card(),
       padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
       child: Column(
         children: [
@@ -1045,9 +1000,10 @@ class QuoteCard extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 15,
-              fontWeight: FontWeight.w700,
-              height: 1.45,
-              color: AppColors.warmDark,
+              fontWeight: FontWeight.w600,
+              height: 1.5,
+              letterSpacing: -0.1,
+              color: AppColors.warmDeep,
             ),
           ),
           const SizedBox(height: 6),
@@ -1058,7 +1014,7 @@ class QuoteCard extends StatelessWidget {
               fontFamily: 'Inter',
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: AppColors.warmDark,
+              color: AppColors.warmMid,
             ),
           ),
           const SizedBox(height: 12),
@@ -1097,15 +1053,15 @@ class TimelineWidget extends StatelessWidget {
                 width: 48,
                 child: Column(
                   children: [
-                    Text(
-                      e.year,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.warmDark,
+                      Text(
+                        e.year,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.sage,
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 6),
                     // Crisp bullseye ring marker (outer hairline ring + dark sage core).
                     Container(
@@ -1151,21 +1107,22 @@ class TimelineWidget extends StatelessWidget {
                         lang.t(e.titleKey),
                         style: const TextStyle(
                           fontFamily: 'Inter',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.warmDark,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.1,
+                          color: AppColors.warmDeep,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         lang.t(e.descriptionKey),
                         textAlign: TextAlign.left,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 13.5,
                           fontWeight: FontWeight.w400,
-                          color: AppColors.warmDark,
-                          height: 1.5,
+                          color: AppColors.warmMid,
+                          height: 1.55,
                         ),
                       ),
                     ],

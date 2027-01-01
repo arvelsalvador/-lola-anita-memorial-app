@@ -6,6 +6,8 @@ import 'package:nanay_anita/controllers/condolences_controller.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/constants/pakikiramay_config.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
 import 'package:nanay_anita/data/condolences/condolence_repository.dart';
 import 'package:nanay_anita/data/visitors/visitor_repository.dart';
 import 'package:nanay_anita/views/home/home_page.dart';
@@ -60,7 +62,8 @@ String? validateCandleName(String input) {
   }
   // Every word/token must contain a vowel (blocks `wxxz`, `qrst`).
   // Single-letter tokens are initials (`D'Angelo`, `O'Neil`) â€” skip them.
-  for (final part in name.split(RegExp(r"[ '\-â€™']+")).where((p) => p.isNotEmpty)) {
+  for (final part
+      in name.split(RegExp(r"[ '\-â€™']+")).where((p) => p.isNotEmpty)) {
     if (part.length <= 1) continue;
     if (!RegExp(vowelPattern).hasMatch(part)) {
       return 'candle_name_invalid';
@@ -165,9 +168,7 @@ class _CandleSectionState extends State<CandleSection> {
         final lang = context.read<LanguageProvider>();
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(lang.t(messageErrorKey))),
-          );
+          ..showSnackBar(SnackBar(content: Text(lang.t(messageErrorKey))));
       }
       return;
     }
@@ -189,9 +190,7 @@ class _CandleSectionState extends State<CandleSection> {
         final lang = context.read<LanguageProvider>();
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(lang.t('candle_save_failed'))),
-          );
+          ..showSnackBar(SnackBar(content: Text(lang.t('candle_save_failed'))));
       }
     });
   }
@@ -292,11 +291,11 @@ class _CandleSectionState extends State<CandleSection> {
                     Text(
                       lit ? lang.t('candle_lit') : lang.t('candle_light'),
                       style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                        color: AppColors.warmDark,
+                        fontFamily: 'PlayfairDisplay',
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                        color: AppColors.warmDeep,
                         height: 1.2,
                       ),
                       textAlign: TextAlign.center,
@@ -311,7 +310,7 @@ class _CandleSectionState extends State<CandleSection> {
                           fontFamily: 'Inter',
                           fontSize: 13.5,
                           height: 1.4,
-                          color: AppColors.warmDark,
+                          color: AppColors.warmMid,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -360,7 +359,7 @@ class _CandleSectionState extends State<CandleSection> {
                         style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11.5,
-                          color: AppColors.warmDark,
+                          color: AppColors.warmMid,
                           height: 1.4,
                         ),
                       ),
@@ -374,20 +373,14 @@ class _CandleSectionState extends State<CandleSection> {
                     enabled: !controller.loading && isMessageValid,
                     child: Container(
                       width: double.infinity,
-                      height: 50,
+                      height: 54,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(99),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.warmDark.withValues(alpha: 0.08),
-                            blurRadius: 20,
-                            spreadRadius: -2,
-                            offset: const Offset(0, 8),
-                          ),
-                          BoxShadow(
-                            color: AppColors.warmDark.withValues(alpha: 0.04),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
+                            color: AppColors.warmDark.withValues(alpha: 0.07),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
@@ -405,7 +398,7 @@ class _CandleSectionState extends State<CandleSection> {
                             alpha: 0.85,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(99),
                           ),
                           elevation: 0,
                           shadowColor: Colors.transparent,
@@ -485,18 +478,7 @@ class _ThankYouCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardOutline, width: 1.4),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppDecorations.card(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -522,7 +504,8 @@ class _ThankYouCard extends StatelessWidget {
               fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: 19,
               fontWeight: FontWeight.w600,
-              color: AppColors.warmDark,
+              letterSpacing: -0.2,
+              color: AppColors.warmDeep,
               height: 1.35,
             ),
           ),
@@ -533,7 +516,7 @@ class _ThankYouCard extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 13.5,
-              color: AppColors.warmDark,
+              color: AppColors.warmMid,
               height: 1.5,
             ),
           ),
@@ -557,12 +540,7 @@ class _FlameProgressRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Expanded(
-          child: Container(
-            height: 1,
-            color: AppColors.stoneBorder,
-          ),
-        ),
+        Expanded(child: Container(height: 1, color: AppColors.stoneBorder)),
         const SizedBox(width: 12),
         for (var i = 0; i < 6; i++)
           Padding(
@@ -576,12 +554,7 @@ class _FlameProgressRow extends StatelessWidget {
             ),
           ),
         const SizedBox(width: 12),
-        Expanded(
-          child: Container(
-            height: 1,
-            color: AppColors.stoneBorder,
-          ),
-        ),
+        Expanded(child: Container(height: 1, color: AppColors.stoneBorder)),
       ],
     );
   }
@@ -589,55 +562,67 @@ class _FlameProgressRow extends StatelessWidget {
 
 /// Minimal white message field (Image 1): radius 12, grey border,
 /// no icon, no quote pill. Privacy line lives below it in the parent.
-class _PreLightMessageField extends StatelessWidget {
+class _PreLightMessageField extends StatefulWidget {
   final TextEditingController controller;
 
   const _PreLightMessageField({required this.controller});
 
   @override
+  State<_PreLightMessageField> createState() => _PreLightMessageFieldState();
+}
+
+class _PreLightMessageFieldState extends State<_PreLightMessageField> {
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocusChanged);
+  }
+
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocusChanged);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    return Container(
+    final focused = _focus.hasFocus;
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      curve: AppMotion.easeOut,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.08),
-            blurRadius: 20,
-            spreadRadius: -2,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppDecorations.searchField(focused: focused),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.edit_outlined,
             size: 19,
-            color: AppColors.warmMid,
+            color: focused ? AppColors.sage : AppColors.warmMid,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
-              controller: controller,
+              controller: widget.controller,
+              focusNode: _focus,
               maxLines: 3,
               minLines: 1,
               maxLength: CondolenceRepository.maxMessageLength,
-              buildCounter: (
-                _, {
-                required int currentLength,
-                required bool isFocused,
-                required int? maxLength,
-              }) =>
-                  const SizedBox.shrink(),
+              buildCounter:
+                  (
+                    _, {
+                    required int currentLength,
+                    required bool isFocused,
+                    required int? maxLength,
+                  }) => const SizedBox.shrink(),
               textCapitalization: TextCapitalization.sentences,
               style: const TextStyle(
                 fontFamily: 'Inter',
@@ -650,9 +635,15 @@ class _PreLightMessageField extends StatelessWidget {
                 hintStyle: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14.5,
-                  color: AppColors.warmMid,
+                  color: AppColors.muted,
                 ),
+                filled: false,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
               ),
@@ -670,10 +661,7 @@ class _MiniCandleIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(15, 22),
-      painter: _MiniCandlePainter(),
-    );
+    return CustomPaint(size: const Size(15, 22), painter: _MiniCandlePainter());
   }
 }
 

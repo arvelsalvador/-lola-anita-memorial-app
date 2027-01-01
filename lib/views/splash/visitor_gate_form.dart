@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/data/visitors/visitor_repository.dart';
 import 'package:nanay_anita/views/condolences/candle_section.dart';
 import 'package:nanay_anita/widgets/ornament_divider.dart';
@@ -109,22 +110,8 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
     final isValid = hasText && nameErrorKey == null && addressErrorKey == null;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.cardOutline,
-          width: 1.4,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+      decoration: AppDecorations.card(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -135,9 +122,10 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
             style: const TextStyle(
               fontFamily: 'PlayfairDisplay',
               fontFamilyFallback: ['Times New Roman', 'serif'],
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: FontWeight.w600,
-              color: AppColors.textDark,
+              letterSpacing: -0.3,
+              color: AppColors.warmDeep,
             ),
           ),
           const SizedBox(height: 10),
@@ -149,8 +137,8 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 13.5,
-              color: AppColors.warmDark,
-              height: 1.4,
+              color: AppColors.warmMid,
+              height: 1.5,
             ),
           ),
           const SizedBox(height: 20),
@@ -210,13 +198,18 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
               child: ElevatedButton(
               onPressed: (isValid && !_sending) ? _submit : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.warmDeep,
+                backgroundColor: AppColors.sage,
                 foregroundColor: AppColors.linen,
-                disabledBackgroundColor: AppColors.muted.withValues(alpha: 0.3),
+                disabledBackgroundColor: AppColors.sage.withValues(alpha: 0.4),
+                disabledForegroundColor: AppColors.linen.withValues(
+                  alpha: 0.85,
+                ),
+                elevation: 0,
+                shadowColor: Colors.transparent,
                 shape: const StadiumBorder(),
                 textStyle: const TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: 16,
+                  fontSize: 15.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -229,9 +222,9 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
                         Text(lang.t('visitor_enter')),
                         const SizedBox(width: 8),
                         const Icon(
-                          Icons.arrow_forward,
+                          Icons.arrow_forward_rounded,
                           size: 18,
-                          color: AppColors.gold,
+                          color: AppColors.linen,
                         ),
                       ],
                     ),
@@ -276,7 +269,7 @@ class _GateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderColor = error != null
         ? AppColors.terracotta
-        : AppColors.cardOutline;
+        : AppBorders.hairlineColor;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -286,8 +279,8 @@ class _GateField extends StatelessWidget {
           style: const TextStyle(
             fontFamily: 'Inter',
             fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppColors.warmDark,
+            fontWeight: FontWeight.w600,
+            color: AppColors.warmDeep,
           ),
         ),
         const SizedBox(height: 6),
@@ -299,15 +292,15 @@ class _GateField extends StatelessWidget {
           onSubmitted: onSubmitted,
           style: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 14,
+            fontSize: 14.5,
             color: AppColors.warmDark,
           ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(
               fontFamily: 'Inter',
-              fontSize: 14,
-              color: AppColors.warmDark,
+              fontSize: 14.5,
+              color: AppColors.muted,
             ),
             prefixIcon: Icon(prefixIcon, size: 20, color: AppColors.muted),
             filled: true,
@@ -318,27 +311,25 @@ class _GateField extends StatelessWidget {
               vertical: 14,
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadii.inputRadius,
               borderSide: BorderSide(color: borderColor),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadii.inputRadius,
               borderSide: BorderSide(
-                color: error != null
-                    ? AppColors.terracotta
-                    : AppColors.gold.withValues(alpha: 0.6),
-                width: 1.5,
+                color: error != null ? AppColors.terracotta : AppColors.sage,
+                width: 1.4,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadii.inputRadius,
               borderSide: const BorderSide(color: AppColors.terracotta),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadii.inputRadius,
               borderSide: const BorderSide(
                 color: AppColors.terracotta,
-                width: 1.5,
+                width: 1.4,
               ),
             ),
           ),
@@ -378,7 +369,7 @@ class _PrivacyNote extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 11.5,
-              color: AppColors.warmDark,
+              color: AppColors.warmMid,
               height: 1.4,
             ),
           ),

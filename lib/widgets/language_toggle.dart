@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:nanay_anita/core/utils/display_utils.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/ui/responsive.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
@@ -50,7 +51,7 @@ class LanguageToggle extends StatelessWidget {
               elevation: 0,
               surfaceTintColor: Colors.transparent,
               color: _buttonFill,
-              shape: const CircleBorder(),
+              shape: CircleBorder(side: AppBorders.hairlineSide),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -117,47 +118,71 @@ class _LanguageSheet extends StatelessWidget {
                   child: Text(
                     lang.t('settings_language'),
                     style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 18,
+                      fontFamily: 'PlayfairDisplay',
+                      fontSize: 22,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.warmDark,
+                      color: AppColors.warmDeep,
                     ),
                   ),
                 ),
                 if (isDesktop)
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    color: AppColors.muted,
-                    onPressed: () => Navigator.pop(context),
+                  PressableScale(
+                    child: Material(
+                      color: AppColors.cream,
+                      shape: CircleBorder(
+                        side: BorderSide(
+                          color: AppColors.stoneBorder,
+                          width: AppBorders.hairlineWidth,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        mouseCursor: SystemMouseCursors.click,
+                        onTap: () => Navigator.pop(context),
+                        child: const SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: AppColors.warmDeep,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             _LangOption(
-              flag: 'PH',
+              code: 'TL',
               label: 'Tagalog',
               selected: lang.isTagalog,
               onTap: () {
+                AppMotion.selectionHaptic();
                 lang.setLanguage(AppLanguage.tagalog);
                 Navigator.pop(context);
               },
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _LangOption(
-              flag: 'BC',
+              code: 'BC',
               label: 'Bicol',
               selected: lang.isBicol,
               onTap: () {
+                AppMotion.selectionHaptic();
                 lang.setLanguage(AppLanguage.bicol);
                 Navigator.pop(context);
               },
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _LangOption(
-              flag: 'UK',
+              code: 'EN',
               label: 'English',
               selected: lang.isEnglish,
               onTap: () {
+                AppMotion.selectionHaptic();
                 lang.setLanguage(AppLanguage.english);
                 Navigator.pop(context);
               },
@@ -171,13 +196,13 @@ class _LanguageSheet extends StatelessWidget {
 }
 
 class _LangOption extends StatelessWidget {
-  final String flag;
+  final String code;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   const _LangOption({
-    required this.flag,
+    required this.code,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -185,70 +210,82 @@ class _LangOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPlainCode = DisplayUtils.isPlainText(flag);
-
     return HoverBuilder(
       builder: (context, hovered) => PressableScale(
-        child: InkWell(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          inMutuallyExclusiveGroup: true,
+          label: '$label ($code)',
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          mouseCursor: SystemMouseCursors.click,
-          child: AnimatedContainer(
-            duration: AppMotion.fast,
-            curve: AppMotion.easeOut,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: selected
-                  ? AppColors.sage.withValues(alpha: 0.12)
-                  : (hovered ? AppColors.fieldFill : AppColors.paper),
-              borderRadius: BorderRadius.circular(12),
-              border: selected
-                  ? Border.all(color: AppColors.sage, width: 1)
-                  : null,
-              boxShadow: selected
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: AppColors.warmDark.withValues(alpha: 0.09),
-                        blurRadius: 14,
-                        spreadRadius: -1,
-                        offset: const Offset(0, 5),
-                      ),
-                      BoxShadow(
-                        color: AppColors.warmDark.withValues(alpha: 0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1.5),
-                      ),
-                    ],
-            ),
-            child: Row(
-              children: [
-                Text(
-                  flag,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: isPlainCode ? 15 : 24,
-                    letterSpacing: isPlainCode ? 0.5 : 0,
+          child: ExcludeSemantics(
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(14),
+              mouseCursor: SystemMouseCursors.click,
+              child: AnimatedContainer(
+                duration: AppMotion.fast,
+                curve: AppMotion.easeOut,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? AppColors.sage.withValues(alpha: 0.10)
+                      : (hovered ? AppColors.fieldFill : AppColors.cream),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: selected
+                        ? AppColors.sage.withValues(alpha: 0.58)
+                        : Colors.transparent,
+                    width: 1,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: AppColors.warmDark,
-                  ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.sage.withValues(alpha: 0.10),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        code,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.7,
+                          color: AppColors.sage,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 15,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: AppColors.warmDeep,
+                        ),
+                      ),
+                    ),
+                    if (selected)
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.sage,
+                        size: 20,
+                      ),
+                  ],
                 ),
-                const Spacer(),
-                if (selected)
-                  const Icon(
-                    Icons.check_circle,
-                    color: AppColors.sage,
-                    size: 20,
-                  ),
-              ],
+              ),
             ),
           ),
         ),

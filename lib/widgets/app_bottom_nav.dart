@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
@@ -18,8 +20,7 @@ class AppNavItem {
   const AppNavItem(this.icon, this.activeIcon, this.labelKey);
 }
 
-/// Docked parchment navigation bar with rounded top corners, an upward drop
-/// shadow, crisp outline, and a top pill indicator for the active tab.
+/// Floating parchment navigation dock for the mobile and tablet home shell.
 class AppBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTap;
@@ -29,11 +30,12 @@ class AppBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
-  static const double barTop = 20.0;
+  static const double barHeight = 68.0;
+  static const double maxWidth = 500.0;
+  static const double sideInset = 8.0;
+  static const double bottomGap = 10.0;
   static const double cornerRadius = AppRadii.bar;
 
-  static const Color _barFill = AppColors.paper;
-  static const Color _barOutline = AppColors.cardOutline;
   static const Color _activeGreen = AppColors.botanicalGreen;
   static const Color _inactiveBrown = AppColors.warmDark;
 
@@ -65,55 +67,100 @@ class AppBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final highContrast = MediaQuery.highContrastOf(context);
 
-    const double barBodyHeight = 66.0;
-
-    return MediaQuery.withClampedTextScaling(
+    final navRow = MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.05,
-      child: RepaintBoundary(
-        child: SizedBox(
-          width: double.infinity,
-          height: barTop + barBodyHeight + bottomInset,
-          child: CustomPaint(
-            painter: const _RoundedBottomBarPainter(
-              barTop: barTop,
-              cornerRadius: cornerRadius,
-              fillColor: _barFill,
-              outlineColor: _barOutline,
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(top: barTop, bottom: bottomInset),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: List.generate(items.length, (i) {
-                  final item = items[i];
-                  final active = selectedIndex == i;
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: List.generate(items.length, (i) {
+            final item = items[i];
+            final active = selectedIndex == i;
+            final label = lang.t(item.labelKey);
 
-                  return Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: active,
-                      label: lang.t(item.labelKey),
-                      child: HoverBuilder(
-                        builder: (context, hovered) {
-                          return PressableScale(
-                            pressedScale: 0.94,
-                            child: GestureDetector(
-                              onTap: () => onTap(i),
-                              behavior: HitTestBehavior.opaque,
-                              child: _NavTab(
-                                index: i,
-                                label: lang.t(item.labelKey),
-                                active: active,
-                                hovered: hovered,
-                              ),
-                            ),
-                          );
+            return Expanded(
+              child: Semantics(
+                button: true,
+                selected: active,
+                label: label,
+                child: HoverBuilder(
+                  builder: (context, hovered) => PressableScale(
+                    pressedScale: 0.94,
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(20),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        mouseCursor: SystemMouseCursors.click,
+                        onTap: () {
+                          if (!active) AppMotion.selectionHaptic();
+                          onTap(i);
                         },
+                        child: _NavTab(
+                          index: i,
+                          label: label,
+                          active: active,
+                          hovered: hovered,
+                        ),
                       ),
                     ),
-                  );
-                }),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+
+    final barContent = highContrast
+        ? navRow
+        : BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: navRow,
+          );
+
+    return SizedBox(
+      width: double.infinity,
+      height: barHeight + bottomInset + bottomGap,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            sideInset,
+            0,
+            sideInset,
+            bottomInset + bottomGap,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxWidth),
+            child: SizedBox(
+              width: double.infinity,
+              height: barHeight,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(cornerRadius),
+                  boxShadow: AppShadows.floating,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(cornerRadius),
+                  child: RepaintBoundary(
+                    child: DecoratedBox(
+                      decoration: AppDecorations.frostedChrome(
+                        radius: cornerRadius,
+                        highContrast: highContrast,
+                        boxShadow: const [],
+                      ),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: barContent,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -142,142 +189,43 @@ class _NavTab extends StatelessWidget {
         ? AppBottomNav._activeGreen
         : (hovered ? AppColors.warmDark : AppBottomNav._inactiveBrown);
 
-    return Column(
-      mainAxisSize: MainAxisSize.max,
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        const SizedBox(height: 1.5),
-        AnimatedContainer(
-          duration: AppMotion.fast,
-          curve: AppMotion.easeOut,
-          width: active ? 34 : 0,
-          height: 4.5,
-          decoration: BoxDecoration(
-            color: active ? AppBottomNav._activeGreen : Colors.transparent,
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-        const SizedBox(height: 8),
-        NavBarIcon(
-          index: index,
-          size: 22,
-          color: fgColor,
-        ),
-        const SizedBox(height: 5),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 11.5,
-                height: 1.15,
-                color: fgColor,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+    return AnimatedContainer(
+      duration: AppMotion.tab,
+      curve: AppMotion.easeOut,
+      decoration: BoxDecoration(
+        color: active
+            ? AppBottomNav._activeGreen.withValues(alpha: 0.11)
+            : (hovered
+                  ? AppColors.warmDark.withValues(alpha: 0.04)
+                  : Colors.transparent),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          NavBarIcon(index: index, size: 21, color: fgColor),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 10.5,
+                  height: 1.1,
+                  letterSpacing: 0.1,
+                  color: fgColor,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
-}
-
-class _RoundedBottomBarPainter extends CustomPainter {
-  final double barTop;
-  final double cornerRadius;
-  final Color fillColor;
-  final Color outlineColor;
-
-  const _RoundedBottomBarPainter({
-    required this.barTop,
-    required this.cornerRadius,
-    required this.fillColor,
-    required this.outlineColor,
-  });
-
-  static const double _strokeWidth = 1.0;
-
-  Path _buildTopContour(Size size, {double inset = 0.0}) {
-    final w = size.width;
-    final h = size.height;
-    final r = cornerRadius.clamp(0.0, w * 0.18);
-    final innerR = (r - inset).clamp(0.0, w * 0.18);
-
-    return Path()
-      ..moveTo(inset, h)
-      ..lineTo(inset, barTop + r)
-      ..arcToPoint(
-        Offset(r, barTop + inset),
-        radius: Radius.circular(innerR),
-        clockwise: true,
-      )
-      ..lineTo(w - r, barTop + inset)
-      ..arcToPoint(
-        Offset(w - inset, barTop + r),
-        radius: Radius.circular(innerR),
-        clockwise: true,
-      )
-      ..lineTo(w - inset, h);
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final fillPath = Path.from(_buildTopContour(size))..close();
-
-    // Soft ambient upward drop shadow mirroring AppBrandBar.
-    canvas.save();
-    canvas.translate(0, -3);
-    canvas.drawPath(
-      fillPath,
-      Paint()
-        ..color = AppColors.warmDark.withValues(alpha: 0.08)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-    );
-    canvas.restore();
-
-    // Gentle contact shadow right above the edge.
-    canvas.save();
-    canvas.translate(0, -1);
-    canvas.drawPath(
-      fillPath,
-      Paint()
-        ..color = AppColors.warmDark.withValues(alpha: 0.025)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
-    );
-    canvas.restore();
-
-    // Warm paper fill.
-    canvas.drawPath(
-      fillPath,
-      Paint()
-        ..color = fillColor
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true,
-    );
-
-    // Delicate hairline outline inset inside the rounded contour.
-    final strokeContour = _buildTopContour(size, inset: _strokeWidth / 2);
-    canvas.drawPath(
-      strokeContour,
-      Paint()
-        ..color = outlineColor.withValues(alpha: 0.50)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _strokeWidth
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..isAntiAlias = true,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _RoundedBottomBarPainter oldDelegate) =>
-      oldDelegate.barTop != barTop ||
-      oldDelegate.cornerRadius != cornerRadius ||
-      oldDelegate.fillColor != fillColor ||
-      oldDelegate.outlineColor != outlineColor;
 }

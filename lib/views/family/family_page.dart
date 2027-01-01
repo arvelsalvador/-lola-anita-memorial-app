@@ -1,24 +1,5 @@
-// Family tab — restyled to match the "Pamilya" screenshot layout:
-// header -> stats card -> search bar -> filter chips -> centered root
-// member -> horizontally-scrolling branch groups -> view-full-tree button
-// -> footer note.
-//
-// IMPORTANT: this reuses your existing architecture as-is —
-// FamilyController, FamilyModel/FamilyGroup/FamilyMember, LanguageProvider,
-// AppColors, and your shared widgets (OrnamentalCard, GradientAvatar,
-// TagChip, Dot, OrnamentDivider, DisplayUtils.initialsOf). I only used
-// AppColors tokens that were already present in your original file
-// (gold, rose, warmDark, warmMid, textDark, muted, roseLight, roseDeep) —
-// I have not seen app_constants.dart, so I didn't invent new ones.
-//
-// New lang keys this file expects (add these to your LanguageProvider's
-// translation maps — they didn't exist in your original file):
-//   family_filter_all            e.g. "Lahat"
-//   family_filter_direct         e.g. "Direktang pamilya"
-//   family_filter_apo            e.g. "Mga Apo"
-//   family_view_full_tree        e.g. "Tingnan ang buong family tree"
-//   family_footer_note           e.g. "Ang mga miyembro ng pamilya ay
-//                                       maaaring ikonekta sa mga alaala."
+// Family tab — searchable, focusable family tree with interactive member
+// details and the first-visit guide.
 library;
 
 import 'dart:async';
@@ -32,6 +13,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/ui/responsive.dart';
 import 'package:nanay_anita/core/utils/image_decode.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
@@ -417,7 +399,7 @@ class _FamilyPageState extends State<FamilyPage> {
     final suppressIdleHint =
         locked || _guideOpen || (guide?.isGuideOpen ?? false);
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 18.0;
+    final hPad = Responsive.horizontalPadding(context);
 
     final title = lang.isEnglish
         ? 'Family Tree'
@@ -436,12 +418,7 @@ class _FamilyPageState extends State<FamilyPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                hPad,
-                isDesktop ? 24 : 16,
-                hPad,
-                10,
-              ),
+              padding: EdgeInsets.fromLTRB(hPad, isDesktop ? 28 : 22, hPad, 12),
               child: PageEntranceBeat(
                 animation: widget.entrance,
                 begin: 0.06,
@@ -451,31 +428,35 @@ class _FamilyPageState extends State<FamilyPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
+                    Align(
+                      alignment: Alignment.centerLeft,
                       child: Text(
                         title,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 28,
-                          height: 1.1,
-                          letterSpacing: -0.4,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.warmDark,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'PlayfairDisplay',
+                          fontSize: isDesktop ? 36 : 31,
+                          height: 1.08,
+                          letterSpacing: -0.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.warmDeep,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w400,
-                        height: 1.35,
-                        color: AppColors.warmDark,
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        subtitle,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          height: 1.5,
+                          color: AppColors.warmMid,
+                        ),
                       ),
                     ),
                   ],

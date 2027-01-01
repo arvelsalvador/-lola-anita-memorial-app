@@ -487,6 +487,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
       return;
     }
 
+    _animController.duration = const Duration(milliseconds: 320);
     _matrixAnim = Matrix4Tween(begin: _transform.value.clone(), end: target)
         .animate(
           CurvedAnimation(parent: _animController, curve: AppMotion.easeOut),
@@ -512,6 +513,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
   void _selectFocus(_TreeFocus focus) {
     _onCanvasMoved();
     if (_activeFocus != focus) {
+      AppMotion.selectionHaptic();
       setState(() => _activeFocus = focus);
     }
     widget.onFocusChanged?.call(focus);
@@ -527,7 +529,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
     }
   }
 
-  void _zoomBy(double factor, {Offset? focalPoint}) {
+  void _zoomBy(double factor, {Offset? focalPoint, bool animate = true}) {
     _onCanvasMoved();
     final matrix = _transform.value.clone();
     final currentScale = matrix.getMaxScaleOnAxis();
@@ -544,15 +546,25 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
       ..scaleByDouble(adjust, adjust, adjust, 1)
       ..translateByDouble(-scenePoint.dx, -scenePoint.dy, 0, 1);
 
-    _animController.stop();
-    _transform.value = result;
+    if (!animate || AppMotion.reduceMotion(context)) {
+      _animController.stop();
+      _transform.value = result;
+      return;
+    }
+
+    _animController.duration = AppMotion.fast;
+    _matrixAnim = Matrix4Tween(begin: _transform.value.clone(), end: result)
+        .animate(
+          CurvedAnimation(parent: _animController, curve: AppMotion.easeOut),
+        );
+    _animController.forward(from: 0);
   }
 
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 16.0;
+    final hPad = Responsive.horizontalPadding(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final resetTooltip = lang.isEnglish
         ? 'Reset canvas focus'
@@ -569,18 +581,12 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
               hPad,
               Responsive.bottomNavClearance(context) * 0.5,
             )
-          : EdgeInsets.zero,
+          : EdgeInsets.fromLTRB(hPad, 8, hPad, 12),
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.cream,
-          borderRadius: isDesktop
-              ? BorderRadius.circular(20)
-              : BorderRadius.zero,
-          border: isDesktop
-              ? Border.all(color: AppColors.cardOutline, width: 1.4)
-              : const Border(
-                  top: BorderSide(color: AppColors.border, width: 1.0),
-                ),
+          borderRadius: AppRadii.cardRadius,
+          border: AppBorders.hairline,
         ),
         clipBehavior: Clip.antiAlias,
         child: LayoutBuilder(
@@ -624,6 +630,7 @@ class _InteractiveFamilyTreeViewState extends State<_InteractiveFamilyTreeView>
                       _zoomBy(
                         zoomIn ? 1.12 : 0.89,
                         focalPoint: event.localPosition,
+                        animate: false,
                       );
                     }
                   },
@@ -755,32 +762,26 @@ class _EditorialRootNode extends StatelessWidget {
     final subtitle = lang.isEnglish ? 'Beloved Mother' : 'Nanay Anita';
 
     return HoverBuilder(
-      builder: (context, hovered) => Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          mouseCursor: SystemMouseCursors.click,
-          onTap: () => showMemberDetailSheet(context, member),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(20),
-              border: hovered
-                  ? Border.all(color: AppColors.cardOutline, width: 1.2)
-                  : null,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(
-                    alpha: hovered ? 0.13 : 0.08,
-                  ),
-                  blurRadius: hovered ? 20 : 16,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Row(
+      builder: (context, hovered) => PressableScale(
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: AppRadii.cardRadius,
+          child: InkWell(
+            borderRadius: AppRadii.cardRadius,
+            mouseCursor: SystemMouseCursors.click,
+            onTap: () => showMemberDetailSheet(context, member),
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.easeOut,
+              padding: const EdgeInsets.all(14),
+              decoration: AppDecorations.card(
+                borderColor: hovered
+                    ? AppColors.cardOutline
+                    : AppBorders.hairlineColor,
+                borderWidth: hovered ? 1.2 : AppBorders.hairlineWidth,
+                boxShadow: hovered ? AppShadows.cardHover : AppShadows.card,
+              ),
+              child: Row(
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(15),
@@ -827,7 +828,8 @@ class _EditorialRootNode extends StatelessWidget {
                             fontSize: 23,
                             fontWeight: FontWeight.w600,
                             height: 1.15,
-                            color: AppColors.warmDark,
+                            letterSpacing: -0.3,
+                            color: AppColors.warmDeep,
                           ),
                         ),
                       ),
@@ -838,9 +840,9 @@ class _EditorialRootNode extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontFamily: 'Inter',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.warmDark,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.warmMid,
                         ),
                       ),
                       if (member.yearsLabel != null) ...[
@@ -851,9 +853,9 @@ class _EditorialRootNode extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontFamily: 'Inter',
-                            fontSize: 15.5,
+                            fontSize: 14.5,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.warmDark,
+                            color: AppColors.warmMid,
                           ),
                         ),
                       ],
@@ -863,6 +865,7 @@ class _EditorialRootNode extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
@@ -891,66 +894,70 @@ class _EditorialPortraitNode extends StatelessWidget {
     final ringWidth = avatarSize >= 80 ? 4.0 : 3.2;
 
     return HoverBuilder(
-      builder: (context, hovered) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => showMemberDetailSheet(context, member),
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                width: avatarSize,
-                height: avatarSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.parchment,
-                  border: Border.all(
-                    color: hovered ? AppColors.sage : AppColors.parchment,
-                    width: ringWidth,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.warmDark.withValues(
-                        alpha: hovered ? 0.18 : 0.11,
-                      ),
-                      blurRadius: hovered ? 14 : 10,
-                      offset: const Offset(0, 4),
+      builder: (context, hovered) => PressableScale(
+        pressedScale: 0.95,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => showMemberDetailSheet(context, member),
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: AppMotion.fast,
+                  curve: AppMotion.easeOut,
+                  width: avatarSize,
+                  height: avatarSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.parchment,
+                    border: Border.all(
+                      color: hovered ? AppColors.sage : AppColors.parchment,
+                      width: ringWidth,
                     ),
-                  ],
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.warmDark.withValues(
+                          alpha: hovered ? 0.18 : 0.11,
+                        ),
+                        blurRadius: hovered ? 14 : 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: member.photoPath != null
+                        ? Image.asset(
+                            member.photoPath!,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                            filterQuality: FilterQuality.medium,
+                            cacheWidth: ImageDecode.width(
+                              avatarSize * 1.5,
+                              context,
+                            ),
+                            errorBuilder: (_, _, _) => _initialsFill(initials),
+                          )
+                        : _initialsFill(initials),
+                  ),
                 ),
-                child: ClipOval(
-                  child: member.photoPath != null
-                      ? Image.asset(
-                          member.photoPath!,
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                          filterQuality: FilterQuality.medium,
-                          cacheWidth: ImageDecode.width(
-                            avatarSize * 1.5,
-                            context,
-                          ),
-                          errorBuilder: (_, _, _) => _initialsFill(initials),
-                        )
-                      : _initialsFill(initials),
+                const SizedBox(height: 8),
+                Text(
+                  member.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: nameSize,
+                    fontWeight: nameWeight,
+                    height: 1.2,
+                    color: hovered ? AppColors.sage : AppColors.warmDark,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                member.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: nameSize,
-                  fontWeight: nameWeight,
-                  height: 1.2,
-                  color: hovered ? AppColors.sage : AppColors.warmDark,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1159,10 +1166,7 @@ class _FamilyFocusFilterBar extends StatelessWidget {
             height: isDesktop ? 22 : 19,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.paper,
-                width: 1.4,
-              ),
+              border: Border.all(color: AppColors.paper, width: 1.4),
             ),
             child: ClipOval(
               child: Image.asset(
@@ -1249,58 +1253,57 @@ class _LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = Responsive.isDesktop(context);
-    final pillRadius = BorderRadius.circular(11);
-    return AnimatedContainer(
-      duration: AppMotion.fast,
-      curve: AppMotion.easeOut,
-      height: isDesktop ? 38 : 34,
-      decoration: BoxDecoration(
-        color: active ? AppColors.botanicalGreen : AppColors.paper,
-        borderRadius: pillRadius,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.07),
-            blurRadius: 12,
-            spreadRadius: -2,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 4,
-            offset: const Offset(0, 1.5),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: pillRadius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+    final pillRadius = AppRadii.pillRadius;
+    return HoverBuilder(
+      builder: (context, hovered) => PressableScale(
+        child: Material(
+          color: Colors.transparent,
           borderRadius: pillRadius,
-          mouseCursor: SystemMouseCursors.click,
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: isDesktop ? 10 : 6),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    leading,
-                    SizedBox(width: isDesktop ? 6 : 4),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: isDesktop ? 13 : 12,
-                        fontWeight: active ? FontWeight.w500 : FontWeight.w400,
-                        color: active ? AppColors.linen : AppColors.warmDark,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            borderRadius: pillRadius,
+            mouseCursor: SystemMouseCursors.click,
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.easeOut,
+              height: 40,
+              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 10 : 6),
+              decoration: BoxDecoration(
+                color: active
+                    ? AppColors.botanicalGreen
+                    : (hovered ? AppColors.fieldFill : AppColors.paper),
+                borderRadius: pillRadius,
+                border: Border.all(
+                  color: active
+                      ? AppColors.botanicalGreen
+                      : AppBorders.hairlineColor,
+                  width: AppBorders.hairlineWidth,
+                ),
+              ),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      leading,
+                      SizedBox(width: isDesktop ? 6 : 4),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: isDesktop ? 13 : 12,
+                          fontWeight: active
+                              ? FontWeight.w500
+                              : FontWeight.w400,
+                          color: active ? AppColors.linen : AppColors.warmDark,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1326,49 +1329,50 @@ class _VerticalZoomPill extends StatelessWidget {
     return Container(
       width: 42,
       decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.10),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.paper.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(14),
+        border: AppBorders.hairline,
+        boxShadow: AppShadows.floating,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              mouseCursor: SystemMouseCursors.click,
-              onTap: onZoomIn,
-              child: const SizedBox(
-                width: 42,
-                height: 42,
-                child: Icon(
-                  Icons.add_rounded,
-                  size: 20,
-                  color: AppColors.warmDark,
+          PressableScale(
+            pressedScale: 0.92,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                mouseCursor: SystemMouseCursors.click,
+                onTap: onZoomIn,
+                child: const SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: Icon(
+                    Icons.add_rounded,
+                    size: 20,
+                    color: AppColors.warmDark,
+                  ),
                 ),
               ),
             ),
           ),
           Container(height: 1, width: 24, color: AppColors.border),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              mouseCursor: SystemMouseCursors.click,
-              onTap: onZoomOut,
-              child: const SizedBox(
-                width: 42,
-                height: 42,
-                child: Icon(
-                  Icons.remove_rounded,
-                  size: 20,
-                  color: AppColors.warmDark,
+          PressableScale(
+            pressedScale: 0.92,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                mouseCursor: SystemMouseCursors.click,
+                onTap: onZoomOut,
+                child: const SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: Icon(
+                    Icons.remove_rounded,
+                    size: 20,
+                    color: AppColors.warmDark,
+                  ),
                 ),
               ),
             ),
@@ -1394,7 +1398,7 @@ class _CanvasResetButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(14);
     return PressableScale(
       child: Tooltip(
         message: tooltip,
@@ -1403,19 +1407,10 @@ class _CanvasResetButton extends StatelessWidget {
           label: tooltip,
           child: Container(
             decoration: BoxDecoration(
-              color: AppColors.paper,
+              color: AppColors.paper.withValues(alpha: 0.94),
               borderRadius: radius,
-              border: Border.all(
-                color: AppColors.cardOutline.withValues(alpha: 0.7),
-                width: 1.0,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.10),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              border: AppBorders.hairline,
+              boxShadow: AppShadows.floating,
             ),
             clipBehavior: Clip.antiAlias,
             child: Material(

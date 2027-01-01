@@ -5,6 +5,7 @@ import 'package:nanay_anita/controllers/condolences_controller.dart';
 import 'package:nanay_anita/controllers/guide_controller.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/ui/responsive.dart';
 import 'package:nanay_anita/core/utils/navigation.dart';
 import 'package:nanay_anita/data/guide/guide_repository.dart';
@@ -153,7 +154,8 @@ class _CondolencesPageState extends State<CondolencesPage> {
 
     if (!replay) {
       final seen = await const GuideRepository.condolences().hasSeen();
-      if (!mounted || seen || widget.activeTab?.value != _condolencesTab) return;
+      if (!mounted || seen || widget.activeTab?.value != _condolencesTab)
+        return;
     }
 
     final route = ModalRoute.of(context);
@@ -202,7 +204,9 @@ class _CondolencesPageState extends State<CondolencesPage> {
     var rect = _privateMessageRectOnScreen();
     for (var i = 0; i < 6 && rect == null; i++) {
       await WidgetsBinding.instance.endOfFrame;
-      if (!mounted || _guideOpen || widget.activeTab?.value != _condolencesTab) {
+      if (!mounted ||
+          _guideOpen ||
+          widget.activeTab?.value != _condolencesTab) {
         return;
       }
       rect = _privateMessageRectOnScreen();
@@ -233,6 +237,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
     final lang = context.watch<LanguageProvider>();
     final locked = context.watch<GuideController?>()?.inputLocked ?? false;
     final isDesktop = Responsive.isDesktop(context);
+    final hPad = Responsive.horizontalPadding(context);
 
     return CustomScrollView(
       controller: widget.controller,
@@ -244,9 +249,9 @@ class _CondolencesPageState extends State<CondolencesPage> {
           ? [
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
-                  32,
-                  24,
-                  32,
+                  hPad,
+                  28,
+                  hPad,
                   Responsive.bottomNavClearance(context),
                 ),
                 sliver: SliverToBoxAdapter(
@@ -303,7 +308,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                        padding: EdgeInsets.fromLTRB(hPad, 22, hPad, 16),
                         child: PageEntranceBeat(
                           animation: widget.entrance,
                           begin: 0.06,
@@ -317,7 +322,7 @@ class _CondolencesPageState extends State<CondolencesPage> {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        padding: EdgeInsets.symmetric(horizontal: hPad),
                         child: CandleSection(
                           condolencesController: widget.condolencesController,
                           privateMessageKey: _privateMessageKey,
@@ -347,6 +352,7 @@ class _PakikiramayHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = Responsive.isDesktop(context);
     return Column(
       children: [
         FittedBox(
@@ -354,26 +360,26 @@ class _PakikiramayHeader extends StatelessWidget {
           child: Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 28,
-              height: 1.1,
-              letterSpacing: -0.4,
-              fontWeight: FontWeight.w700,
-              color: AppColors.warmDark,
+            style: TextStyle(
+              fontFamily: 'PlayfairDisplay',
+              fontSize: isDesktop ? 36 : 31,
+              height: 1.08,
+              letterSpacing: -0.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.warmDeep,
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         Text(
           subtitle,
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 13.5,
+            fontSize: 14,
             fontWeight: FontWeight.w400,
-            height: 1.35,
-            color: AppColors.warmDark,
+            height: 1.5,
+            color: AppColors.warmMid,
           ),
         ),
       ],
@@ -399,30 +405,14 @@ class _PakikiramayHeroContainer extends StatelessWidget {
         : const BorderRadius.vertical(bottom: Radius.circular(28));
 
     return Container(
-      decoration: BoxDecoration(
-        color: roundedAll ? AppColors.paper : AppColors.cream,
-        borderRadius: radius,
-        border: roundedAll
-            ? Border.all(
-                color: AppColors.cardOutline,
-                width: 1.4,
-              )
-            : null,
-        boxShadow: roundedAll
-            ? [
-                BoxShadow(
-                  color: AppColors.warmDark.withValues(alpha: 0.06),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
-      ),
+      decoration: roundedAll
+          ? AppDecorations.card(radius: 24)
+          : BoxDecoration(
+              color: AppColors.cream,
+              borderRadius: radius,
+            ),
       child: Padding(
-        padding: EdgeInsets.only(
-          top: topPadding,
-          bottom: roundedAll ? 24 : 8,
-        ),
+        padding: EdgeInsets.only(top: topPadding, bottom: roundedAll ? 24 : 8),
         child: child,
       ),
     );

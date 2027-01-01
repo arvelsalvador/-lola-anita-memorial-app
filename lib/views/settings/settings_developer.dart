@@ -44,23 +44,7 @@ class _AboutDeveloperContent extends StatelessWidget {
     return Column(
       children: [
         Container(
-          decoration: BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.08),
-                blurRadius: 20,
-                spreadRadius: -2,
-                offset: const Offset(0, 8),
-              ),
-              BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+          decoration: AppDecorations.card(),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
@@ -95,13 +79,6 @@ class _AboutDeveloperContent extends StatelessWidget {
                           color: AppColors.warmBorder.withValues(alpha: 0.75),
                           width: 1.1,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.warmDark.withValues(alpha: 0.12),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
                       ),
                       child: Container(
                         padding: const EdgeInsets.all(2),
@@ -160,7 +137,8 @@ class _AboutDeveloperContent extends StatelessWidget {
                               fontFamilyFallback: ['Times New Roman', 'serif'],
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.warmDark,
+                              letterSpacing: -0.3,
+                              color: AppColors.warmDeep,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -363,21 +341,12 @@ class _TechChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.08),
-            blurRadius: 12,
-            spreadRadius: -2,
-            offset: const Offset(0, 5),
-          ),
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 4,
-            offset: const Offset(0, 1.5),
-          ),
-        ],
+        color: AppColors.cream,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(
+          color: AppColors.warmBorder.withValues(alpha: 0.34),
+          width: 0.8,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -399,7 +368,7 @@ class _TechChip extends StatelessWidget {
   }
 }
 
-/// Full-width sage-green stadium pill button opening the Family page.
+/// Full-width sage button opening the Family page.
 class _FamilyButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
@@ -407,35 +376,18 @@ class _FamilyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.08),
-            blurRadius: 20,
-            spreadRadius: -2,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ElevatedButton(
+    return PressableScale(
+      child: SizedBox(
+        width: double.infinity,
+        height: 50,
+        child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.sage,
           foregroundColor: AppColors.linen,
           elevation: 0,
           shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
         child: Row(
@@ -469,9 +421,7 @@ class _FamilyButton extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 }
-
-
-

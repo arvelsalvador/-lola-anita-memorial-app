@@ -22,13 +22,15 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
 
   late final AnimationController _entrance = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 950),
+    duration: animationsDisabled()
+        ? AppMotion.reducedFade
+        : const Duration(milliseconds: 950),
   )..forward();
 
   late final AnimationController _handBob = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2400),
-  )..repeat(reverse: true);
+  );
 
   late final AnimationController _bloom = AnimationController(
     vsync: this,
@@ -37,11 +39,19 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
 
   late final Animation<double> _bloomCurve = CurvedAnimation(
     parent: _bloom,
-    curve: Curves.easeOutCubic,
+    curve: AppMotion.easeOut,
   );
 
   bool _lit = false;
   Timer? _dismissTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!animationsDisabled()) {
+      _handBob.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -182,7 +192,7 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
                                               begin: 0.20,
                                               end: 0.70,
                                               offset: const Offset(0, 26),
-                                              curve: Curves.easeOutCubic,
+                                              curve: AppMotion.easeOut,
                                               child: _candleStage(lang),
                                             ),
 
@@ -266,29 +276,26 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
   }
 
   Widget _backButton() {
-    return Tooltip(
-      message: 'Back (Esc)',
-      child: Material(
-        color: AppColors.parchment.withValues(alpha: 0.94),
-        shape: CircleBorder(
-          side: BorderSide(
-            color: AppColors.warmBorder.withValues(alpha: 0.7),
-            width: 1.0,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          mouseCursor: SystemMouseCursors.click,
-          onTap: () => Navigator.of(context).pop(),
-          child: const SizedBox(
-            width: 42,
-            height: 42,
-            child: Center(
-              child: Icon(
-                Icons.arrow_back_rounded,
-                size: 21,
-                color: AppColors.warmDark,
+    return PressableScale(
+      child: Tooltip(
+        message: 'Back (Esc)',
+        child: Material(
+          color: AppColors.paper.withValues(alpha: 0.94),
+          shape: CircleBorder(side: AppBorders.hairlineSide),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            mouseCursor: SystemMouseCursors.click,
+            onTap: () => Navigator.of(context).pop(),
+            child: const SizedBox(
+              width: 42,
+              height: 42,
+              child: Center(
+                child: Icon(
+                  Icons.arrow_back_rounded,
+                  size: 21,
+                  color: AppColors.warmDark,
+                ),
               ),
             ),
           ),

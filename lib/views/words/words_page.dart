@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/ui/responsive.dart';
 import 'package:nanay_anita/core/utils/image_decode.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
@@ -213,7 +214,7 @@ class _WordsPageState extends State<WordsPage> {
               .toList(growable: false);
 
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 18.0;
+    final hPad = Responsive.horizontalPadding(context);
 
     Widget quoteCard(int index) {
       final card = FamilyQuoteCard(
@@ -238,11 +239,10 @@ class _WordsPageState extends State<WordsPage> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(hPad, isDesktop ? 24 : 16, hPad, 0),
+            padding: EdgeInsets.fromLTRB(hPad, isDesktop ? 28 : 22, hPad, 0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Centered bold Inter title + subtitle ──────────────
                 PageEntranceBeat(
                   animation: widget.entrance,
                   begin: 0.06,
@@ -250,33 +250,31 @@ class _WordsPageState extends State<WordsPage> {
                   offsetY: 24,
                   beginScale: 0.96,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          lang.t('nav_words'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            height: 1.1,
-                            letterSpacing: -0.4,
-                            color: AppColors.warmDark,
-                          ),
+                      Text(
+                        lang.t('nav_words'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'PlayfairDisplay',
+                          fontSize: isDesktop ? 36 : 31,
+                          fontWeight: FontWeight.w600,
+                          height: 1.08,
+                          letterSpacing: -0.5,
+                          color: AppColors.warmDeep,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
                       Text(
                         lang.t('words_subtitle'),
-                        textAlign: TextAlign.center,
+                        textAlign: TextAlign.left,
                         style: const TextStyle(
                           fontFamily: 'Inter',
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w400,
-                          height: 1.35,
-                          color: AppColors.warmDark,
+                          height: 1.5,
+                          color: AppColors.warmMid,
                         ),
                       ),
                     ],
@@ -298,8 +296,12 @@ class _WordsPageState extends State<WordsPage> {
                         key: _filterPillsKey,
                         child: _FilterChips(
                           active: _filter,
-                          onSelected: (group) =>
-                              setState(() => _filter = group),
+                          onSelected: (group) {
+                            if (_filter != group) {
+                              AppMotion.selectionHaptic();
+                            }
+                            setState(() => _filter = group);
+                          },
                         ),
                       ),
                     ),
@@ -396,7 +398,12 @@ class _WordsPageState extends State<WordsPage> {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 132),
+            padding: EdgeInsets.fromLTRB(
+              hPad,
+              0,
+              hPad,
+              Responsive.bottomNavClearance(context),
+            ),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, i) => Padding(
@@ -494,7 +501,7 @@ class _FilterChip extends StatelessWidget {
     const activeText = AppColors.linen;
     const unselectedBg = AppColors.paper;
     const unselectedText = AppColors.warmDark;
-    final pillRadius = BorderRadius.circular(11);
+    final pillRadius = AppRadii.pillRadius;
 
     return HoverBuilder(
       enabled: onTap != null,
@@ -512,7 +519,7 @@ class _FilterChip extends StatelessWidget {
             child: AnimatedContainer(
               duration: AppMotion.fast,
               curve: AppMotion.easeOut,
-              height: isDesktop ? 38 : 34,
+              height: 40,
               alignment: Alignment.center,
               padding: EdgeInsets.symmetric(horizontal: isDesktop ? 10 : 6),
               decoration: BoxDecoration(
@@ -520,23 +527,10 @@ class _FilterChip extends StatelessWidget {
                     ? activeFill
                     : (hovered ? AppColors.fieldFill : unselectedBg),
                 borderRadius: pillRadius,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.warmDark.withValues(
-                      alpha: hovered ? 0.11 : 0.07,
-                    ),
-                    blurRadius: hovered ? 16 : 12,
-                    spreadRadius: -2,
-                    offset: Offset(0, hovered ? 6 : 4),
-                  ),
-                  BoxShadow(
-                    color: AppColors.warmDark.withValues(
-                      alpha: hovered ? 0.06 : 0.04,
-                    ),
-                    blurRadius: hovered ? 6 : 4,
-                    offset: const Offset(0, 1.5),
-                  ),
-                ],
+                border: Border.all(
+                  color: selected ? activeFill : AppBorders.hairlineColor,
+                  width: AppBorders.hairlineWidth,
+                ),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -575,17 +569,7 @@ class _FeaturedQuoteCard extends StatelessWidget {
     final isDesktop = Responsive.isDesktop(context);
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.warmDark.withValues(alpha: 0.07),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppDecorations.card(),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -602,8 +586,8 @@ class _FeaturedQuoteCard extends StatelessWidget {
                 fontFamily: 'Inter',
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0.9,
-                color: AppColors.warmDark,
+                letterSpacing: 1.3,
+                color: AppColors.warmMid,
               ),
             ),
             const SizedBox(height: 10),
@@ -615,7 +599,7 @@ class _FeaturedQuoteCard extends StatelessWidget {
                 fontFamilyFallback: const ['Times New Roman', 'serif'],
                 fontSize: isDesktop ? 18 : 16.5,
                 height: 1.45,
-                color: AppColors.warmDark,
+                color: AppColors.warmDeep,
               ),
             ),
             const SizedBox(height: 10),
@@ -627,8 +611,8 @@ class _FeaturedQuoteCard extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.warmDark,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.warmMid,
                 ),
               ),
             ),
@@ -651,23 +635,7 @@ class FamilyQuoteCard extends StatelessWidget {
     final lang = context.watch<LanguageProvider>();
     return RepaintBoundary(
       child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.paper,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.08),
-              blurRadius: 20,
-              spreadRadius: -2,
-              offset: const Offset(0, 8),
-            ),
-            BoxShadow(
-              color: AppColors.warmDark.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppDecorations.card(),
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -705,7 +673,7 @@ class FamilyQuoteCard extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEBE4D8),
+                              color: AppColors.fieldFill,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(

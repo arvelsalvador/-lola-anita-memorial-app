@@ -19,11 +19,24 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
   String _query = '';
 
   /// Cached flat roster of every searchable person (root + groups + spouses).
-  late final List<FamilyMember> _people = _buildAllPeople(FamilyController.data);
+  late final List<FamilyMember> _people = _buildAllPeople(
+    FamilyController.data,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocusChanged);
+  }
+
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _focus.removeListener(_onFocusChanged);
     _controller.dispose();
     _focus.dispose();
     super.dispose();
@@ -86,35 +99,22 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final results = _matches(_query);
+    final focused = _focus.hasFocus;
 
     return Column(
       children: [
-        Container(
-          height: 48,
-          decoration: BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.08),
-                blurRadius: 20,
-                spreadRadius: -2,
-                offset: const Offset(0, 8),
-              ),
-              BoxShadow(
-                color: AppColors.warmDark.withValues(alpha: 0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+        AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.easeOut,
+          height: 50,
+          decoration: AppDecorations.searchField(focused: focused),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.search_rounded,
                 size: 21,
-                color: AppColors.muted,
+                color: focused ? AppColors.sage : AppColors.muted,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -127,27 +127,41 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                     fontSize: 14.5,
                     color: AppColors.warmDark,
                   ),
-                  decoration: InputDecoration.collapsed(
+                  decoration: InputDecoration(
                     hintText: lang.t('family_search_hint'),
                     hintStyle: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 14.5,
-                      color: AppColors.warmDark,
+                      color: AppColors.muted,
                     ),
+                    filled: false,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
                   ),
                 ),
               ),
               if (_controller.text.isNotEmpty || _query.isNotEmpty) ...[
                 const SizedBox(width: 8),
-                InkWell(
-                  onTap: () {
+                IconButton(
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 44,
+                  ),
+                  padding: EdgeInsets.zero,
+                  splashRadius: 22,
+                  onPressed: () {
                     _debounce?.cancel();
                     _controller.clear();
                     _focus.unfocus();
                     setState(() => _query = '');
                   },
-                  customBorder: const CircleBorder(),
-                  child: const Icon(
+                  icon: const Icon(
                     Icons.close_rounded,
                     size: 18,
                     color: AppColors.muted,
@@ -162,9 +176,9 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
           const SizedBox(height: 8),
           OrnamentalCard(
             radius: 16,
-            borderColor: AppColors.cardOutline,
-            borderAlpha: 1.0,
-            borderWidth: 1.4,
+            borderColor: AppColors.warmBorder,
+            borderAlpha: 0.34,
+            borderWidth: 0.8,
             shadowOpacity: 0.03,
             shadowBlur: 10,
             shadowOffset: const Offset(0, 3),
@@ -189,29 +203,30 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            lang.t('family_search_results', {
-                              'count': '${results.length}',
-                            }),
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 11,
-                              letterSpacing: 0.6,
-                              color: AppColors.warmDark,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                lang.t('family_search_results', {
+                                  'count': '${results.length}',
+                                }),
+                                style: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.6,
+                                  color: AppColors.warmMid,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          for (final member in results)
+                            _SearchResultTile(member: member),
+                        ],
                       ),
-                      for (final member in results)
-                        _SearchResultTile(member: member),
-                    ],
+                    ),
                   ),
-                ),
-              ),
           ),
         ],
       ],
@@ -298,4 +313,3 @@ class _SearchResultTile extends StatelessWidget {
     );
   }
 }
-

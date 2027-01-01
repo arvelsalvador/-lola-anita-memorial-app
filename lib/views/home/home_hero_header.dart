@@ -58,6 +58,17 @@ class NanayAnitaHeroHeader extends StatelessWidget {
         final w = constraints.maxWidth;
         final h = constraints.maxHeight;
 
+        if (showBackdrop && Responsive.isDesktop(context)) {
+          return _buildDesktopHomeHero(
+            context,
+            width: w,
+            height: h,
+            lang: lang,
+            arcTitle: arcTitle,
+            quote: quote,
+          );
+        }
+
         return ClipRect(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -313,6 +324,273 @@ class NanayAnitaHeroHeader extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildDesktopHomeHero(
+    BuildContext context, {
+    required double width,
+    required double height,
+    required LanguageProvider lang,
+    required String arcTitle,
+    required ({String line1, String line2}) quote,
+  }) {
+    return ClipRect(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: MouseRegion(
+          cursor: onTap != null
+              ? SystemMouseCursors.click
+              : SystemMouseCursors.basic,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(
+                size: Size(width, height),
+                painter: const MemorialParchmentBackdropPainter(
+                  fadeSides: true,
+                ),
+              ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: Responsive.contentMaxWidth(context),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Responsive.horizontalPadding(context),
+                      vertical: 24,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 22,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.paper,
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(
+                          color: AppColors.gold.withValues(alpha: 0.28),
+                          width: 0.8,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.warmDark.withValues(alpha: 0.07),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: PageEntranceBeat(
+                              animation: entrance,
+                              begin: 0.06,
+                              end: 0.68,
+                              offsetY: 18,
+                              beginScale: 0.96,
+                              child: SizedBox(
+                                width: 344,
+                                height: 256,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  alignment: Alignment.topCenter,
+                                  children: [
+                                    Positioned(
+                                      top: 0,
+                                      child: _CurvedHeroArcText(
+                                        text: arcTitle,
+                                        color: AppColors.sage,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 28,
+                                      child: Semantics(
+                                        label: lang.t('hero_portrait_label', {
+                                          'name': model.name,
+                                        }),
+                                        image: true,
+                                        child:
+                                            const _ArchedPortraitWithLilies(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 28),
+                          Expanded(
+                            flex: 6,
+                            child: PageEntranceBeat(
+                              animation: entrance,
+                              begin: 0.24,
+                              end: 0.94,
+                              offsetY: 16,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      model.name,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.visible,
+                                      style: const TextStyle(
+                                        fontFamily: 'PlayfairDisplay',
+                                        fontFamilyFallback: _serifFallback,
+                                        fontSize: 42,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.12,
+                                        letterSpacing: -0.5,
+                                        color: AppColors.warmDeep,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  Semantics(
+                                    label: lang.t('hero_years_label', {
+                                      'birth': '${model.birthYear}',
+                                      'passing': '${model.passingYear}',
+                                    }),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.parchment,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: AppColors.cardOutline,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${model.birthYear}',
+                                            style: const TextStyle(
+                                              fontFamily: 'Inter',
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                              letterSpacing: 1.1,
+                                              color: AppColors.warmDark,
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                            ),
+                                            child: Container(
+                                              width: 5,
+                                              height: 5,
+                                              decoration: const BoxDecoration(
+                                                color: AppColors.sage,
+                                                shape: BoxShape.circle,
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            '${model.passingYear}',
+                                            style: const TextStyle(
+                                              fontFamily: 'Inter',
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                              letterSpacing: 1.1,
+                                              color: AppColors.warmDark,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  const OrnamentDivider(
+                                    lineLength: 34,
+                                    lineAlpha: 0.32,
+                                    gap: 9,
+                                    center: OrnamentCenter.diamond,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        width: 2,
+                                        height: 52,
+                                        margin: const EdgeInsets.only(
+                                          top: 3,
+                                          right: 14,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.sage.withValues(
+                                            alpha: 0.55,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            2,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            if (quote.line1.isNotEmpty)
+                                              Text(
+                                                quote.line1,
+                                                textAlign: TextAlign.left,
+                                                style: const TextStyle(
+                                                  fontFamily: 'PlayfairDisplay',
+                                                  fontFamilyFallback:
+                                                      _serifFallback,
+                                                  fontSize: 22,
+                                                  fontWeight: FontWeight.w400,
+                                                  height: 1.34,
+                                                  color: AppColors.warmDark,
+                                                ),
+                                              ),
+                                            if (quote.line2.isNotEmpty) ...[
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                quote.line2,
+                                                textAlign: TextAlign.left,
+                                                style: const TextStyle(
+                                                  fontFamily: 'Inter',
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w400,
+                                                  height: 1.5,
+                                                  color: AppColors.warmMid,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

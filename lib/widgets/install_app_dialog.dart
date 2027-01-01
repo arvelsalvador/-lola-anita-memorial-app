@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:nanay_anita/controllers/install_prompt_controller.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
+import 'package:nanay_anita/widgets/pressable_scale.dart';
 import 'package:nanay_anita/widgets/qr_code_box.dart';
 
 /// Pause before the download pop-up appears after opening the site.
@@ -227,7 +229,8 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
+        border: AppBorders.hairline,
         boxShadow: [
           BoxShadow(
             color: AppColors.warmDark.withValues(alpha: 0.22),
@@ -276,11 +279,13 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                   'Nanay Anita',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: 'PlayfairDisplay',
+                    fontFamilyFallback: ['Times New Roman', 'serif'],
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
                     height: 1.2,
-                    color: AppColors.warmDark,
+                    letterSpacing: -0.2,
+                    color: AppColors.warmDeep,
                   ),
                 ),
 
@@ -293,7 +298,7 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                     fontFamily: 'Inter',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w400,
-                    color: AppColors.warmDark,
+                    color: AppColors.warmMid,
                   ),
                 ),
 
@@ -303,12 +308,13 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                   heading,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'PlayfairDisplay',
+                    fontFamilyFallback: ['Times New Roman', 'serif'],
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                     height: 1.15,
-                    color: AppColors.warmDark,
+                    color: AppColors.warmDeep,
                   ),
                 ),
 
@@ -320,8 +326,8 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13.5,
-                    height: 1.45,
-                    color: AppColors.warmDark,
+                    height: 1.5,
+                    color: AppColors.warmMid,
                   ),
                 ),
 
@@ -361,14 +367,15 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                           key: const ValueKey('install-qr'),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F2EE),
-                            borderRadius: BorderRadius.circular(24),
+                            color: AppColors.cream,
+                            borderRadius: BorderRadius.circular(22),
+                            border: AppBorders.hairline,
                           ),
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(14),
                             ),
                             child: QrCodeBox(
                               data: widget.appUrl,
@@ -380,25 +387,27 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
 
                 const SizedBox(height: 20),
 
-                // Primary deep-olive pill button ("I-download Ngayon").
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: FilledButton(
-                    onPressed: _handlePrimaryTap,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.sageDeep,
-                      foregroundColor: AppColors.linen,
-                      shape: const StadiumBorder(),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      primaryLabel,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.1,
+                // Primary sage pill button ("I-download Ngayon").
+                PressableScale(
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton(
+                      onPressed: _handlePrimaryTap,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.sage,
+                        foregroundColor: AppColors.linen,
+                        shape: const StadiumBorder(),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        primaryLabel,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.1,
+                        ),
                       ),
                     ),
                   ),
@@ -407,21 +416,23 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                 const SizedBox(height: 8),
 
                 // Dismiss button ("Mamaya na").
-                SizedBox(
-                  width: double.infinity,
-                  height: 40,
-                  child: TextButton(
-                    onPressed: widget.onNotNow,
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.sageDeep,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Text(
-                      dismissLabel,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                PressableScale(
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 42,
+                    child: TextButton(
+                      onPressed: widget.onNotNow,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.warmMid,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(
+                        dismissLabel,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -429,21 +440,23 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
 
                 if (widget.onDontShowAgain != null) ...[
                   const SizedBox(height: 2),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 36,
-                    child: TextButton(
-                      onPressed: widget.onDontShowAgain,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.muted,
-                        shape: const StadiumBorder(),
-                      ),
-                      child: Text(
-                        dontShowLabel,
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
+                  PressableScale(
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 38,
+                      child: TextButton(
+                        onPressed: widget.onDontShowAgain,
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.muted,
+                          shape: const StadiumBorder(),
+                        ),
+                        child: Text(
+                          dontShowLabel,
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),
@@ -455,21 +468,32 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
 
           // Top-right circular close (×) button.
           Positioned(
-            top: 14,
-            right: 14,
-            child: Material(
-              color: const Color(0xFFF1F0EC),
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                mouseCursor: SystemMouseCursors.click,
-                onTap: widget.onNotNow,
-                child: const SizedBox(
-                  width: 34,
-                  height: 34,
-                  child: Center(
-                    child: _CloseXIcon(size: 14, color: AppColors.muted),
+            top: 12,
+            right: 12,
+            child: PressableScale(
+              child: Material(
+                color: AppColors.cream,
+                shape: CircleBorder(
+                  side: BorderSide(
+                    color: AppColors.stoneBorder,
+                    width: AppBorders.hairlineWidth,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  mouseCursor: SystemMouseCursors.click,
+                  onTap: widget.onNotNow,
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Center(
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.warmDeep,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -479,41 +503,6 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
       ),
     );
   }
-}
-
-class _CloseXIcon extends StatelessWidget {
-  final double size;
-  final Color color;
-
-  const _CloseXIcon({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: _CloseXPainter(color),
-    );
-  }
-}
-
-class _CloseXPainter extends CustomPainter {
-  final Color color;
-  const _CloseXPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset.zero, Offset(size.width, size.height), p);
-    canvas.drawLine(Offset(size.width, 0), Offset(0, size.height), p);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CloseXPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 class _InstallStepRow extends StatelessWidget {

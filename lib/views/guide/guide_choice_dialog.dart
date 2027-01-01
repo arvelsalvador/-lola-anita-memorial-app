@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
+import 'package:nanay_anita/core/theme/app_design_tokens.dart';
 import 'package:nanay_anita/core/utils/guide_art_precache.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
 import 'package:nanay_anita/views/guide/guide_content.dart';
@@ -60,55 +61,24 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: AppColors.paper,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.cardOutline, width: 1.4),
+                borderRadius: BorderRadius.circular(24),
+                border: AppBorders.hairline,
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.warmDark.withValues(alpha: 0.18),
-                    blurRadius: 32,
+                    blurRadius: 28,
                     offset: const Offset(0, 12),
                   ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(24),
                 child: Stack(
                   children: [
-                    // Decorative warm organic backdrop circle on the left
-                    Positioned(
-                      left: -20,
-                      top: 15,
-                      bottom: 5,
-                      width: isCompact ? 140 : 180,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.roseLight.withValues(alpha: 0.85),
-                          borderRadius: const BorderRadius.all(
-                            Radius.elliptical(180, 220),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // Decorative subtle leaf motif at bottom left
-                    Positioned(
-                      left: 14,
-                      bottom: 14,
-                      child: Opacity(
-                        opacity: 0.45,
-                        child: Icon(
-                          Icons.spa_rounded,
-                          size: isCompact ? 28 : 34,
-                          color: AppColors.warmBorder,
-                        ),
-                      ),
-                    ),
-
-                    // Main content layout: Mascot on left, content & buttons on right
                     Padding(
                       padding: EdgeInsets.fromLTRB(
-                        isCompact ? 10 : 18,
-                        isCompact ? 20 : 26,
+                        isCompact ? 16 : 24,
+                        isCompact ? 20 : 24,
                         isCompact ? 16 : 24,
                         isCompact ? 16 : 22,
                       ),
@@ -117,17 +87,17 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                         children: [
                           // Left Mascot
                           SizedBox(
-                            width: isCompact ? 115 : 160,
+                            width: isCompact ? 92 : 148,
                             child: Image.asset(
                               GuideArt.wave.asset,
-                              height: isCompact ? 175 : 215,
+                              height: isCompact ? 148 : 204,
                               fit: BoxFit.contain,
                               alignment: Alignment.bottomCenter,
                               gaplessPlayback: true,
                               frameBuilder: guideArtFrameBuilder,
                             ),
                           ),
-                          SizedBox(width: isCompact ? 12 : 18),
+                          SizedBox(width: isCompact ? 12 : 20),
 
                           // Right Column: Title, Body, Action buttons
                           Expanded(
@@ -135,111 +105,106 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Title. The right gutter keeps the copy clear
-                                // of the floating X button pinned to the
-                                // card's top-right corner — without it, longer
-                                // Tagalog titles ran underneath the close
-                                // circle on narrow phones.
                                 Padding(
                                   padding: EdgeInsets.only(
-                                    right: isCompact ? 30 : 34,
+                                    right: isCompact ? 42 : 44,
                                   ),
                                   child: Text(
                                     lang.t('guide_choice_title'),
                                     style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: isCompact ? 15.5 : 19.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.warmDark,
-                                      height: 1.2,
-                                      letterSpacing: -0.3,
+                                      fontFamily: 'PlayfairDisplay',
+                                      fontSize: isCompact ? 18 : 22,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.warmDeep,
+                                      height: 1.15,
+                                      letterSpacing: -0.2,
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: isCompact ? 6 : 9),
+                                SizedBox(height: isCompact ? 8 : 10),
 
                                 // Body
                                 Text(
                                   lang.t('guide_choice_body'),
                                   style: TextStyle(
                                     fontFamily: 'Inter',
-                                    fontSize: isCompact ? 12 : 13.5,
+                                    fontSize: isCompact ? 13 : 14,
                                     color: AppColors.warmDark,
-                                    height: 1.4,
+                                    height: 1.5,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
                                 SizedBox(height: isCompact ? 14 : 18),
 
-                                // Primary pill button with arrow
                                 PressableScale(
                                   child: SizedBox(
                                     width: double.infinity,
-                                    height: isCompact ? 42 : 46,
+                                    height: isCompact ? 48 : 50,
                                     child: ElevatedButton(
-                                    onPressed: () => _close(true),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.sage,
-                                      foregroundColor: AppColors.linen,
-                                      shape: const StadiumBorder(),
-                                      elevation: 2,
-                                      shadowColor: AppColors.warmDark
-                                          .withValues(alpha: 0.2),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
+                                      onPressed: () => _close(true),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.sage,
+                                        foregroundColor: AppColors.linen,
+                                        shape: const StadiumBorder(),
+                                        elevation: 0,
+                                        shadowColor: Colors.transparent,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                        ),
                                       ),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            lang.t('guide_choice_yes'),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontFamily: 'Inter',
-                                              fontSize: isCompact ? 13.5 : 15,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.linen,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              lang.t('guide_choice_yes'),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontFamily: 'Inter',
+                                                fontSize: isCompact ? 13.5 : 15,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.linen,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        const Icon(
-                                          Icons.arrow_forward_rounded,
-                                          size: 18,
-                                          color: AppColors.linen,
-                                        ),
-                                      ],
+                                          const SizedBox(width: 8),
+                                          const Icon(
+                                            Icons.arrow_forward_rounded,
+                                            size: 18,
+                                            color: AppColors.linen,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
 
                                 // Secondary text button
                                 Center(
-                                  child: TextButton(
-                                    onPressed: () => _close(false),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: AppColors.warmMid,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 4,
-                                        horizontal: 12,
+                                  child: PressableScale(
+                                    child: TextButton(
+                                      onPressed: () => _close(false),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: AppColors.warmMid,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 6,
+                                          horizontal: 14,
+                                        ),
+                                        minimumSize: const Size(0, 36),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                      minimumSize: const Size(0, 32),
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    child: Text(
-                                      lang.t('guide_choice_no'),
-                                      style: TextStyle(
-                                        fontFamily: 'Inter',
-                                        fontSize: isCompact ? 12.5 : 13.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.warmDark,
+                                      child: Text(
+                                        lang.t('guide_choice_no'),
+                                        style: TextStyle(
+                                          fontFamily: 'Inter',
+                                          fontSize: isCompact ? 13 : 14,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.warmMid,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -251,30 +216,29 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                       ),
                     ),
 
-                    // Top-right close button ('X')
                     Positioned(
                       top: 12,
                       right: 12,
                       child: PressableScale(
                         child: Material(
-                          color: Colors.transparent,
+                          color: AppColors.cream,
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: AppColors.stoneBorder,
+                              width: AppBorders.hairlineWidth,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
                           child: InkWell(
+                            customBorder: const CircleBorder(),
+                            mouseCursor: SystemMouseCursors.click,
                             onTap: () => _close(false),
-                            borderRadius: BorderRadius.circular(16),
-                            child: Container(
-                              width: 30,
-                              height: 30,
-                              decoration: BoxDecoration(
-                                color: AppColors.cream,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.stoneBorder,
-                                  width: 0.8,
-                                ),
-                              ),
-                              child: const Icon(
+                            child: const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(
                                 Icons.close_rounded,
-                                size: 16,
+                                size: 18,
                                 color: AppColors.warmDeep,
                               ),
                             ),

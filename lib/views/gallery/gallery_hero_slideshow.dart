@@ -117,7 +117,7 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
     if (widget.images.isEmpty) return const SizedBox.shrink();
     final item = widget.images[_heroIndex % widget.images.length];
     final isDesktop = Responsive.isDesktop(context);
-    final hPad = isDesktop ? 32.0 : 18.0;
+    final hPad = Responsive.horizontalPadding(context);
     final durationText = _durationLabel;
 
     return Padding(
@@ -159,26 +159,11 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                       horizontal: isDesktop ? 24 : 18,
                       vertical: isDesktop ? 18 : 16,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.paper,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.warmDark.withValues(
-                            alpha: hovered ? 0.12 : 0.08,
-                          ),
-                          blurRadius: hovered ? 26 : 20,
-                          spreadRadius: -2,
-                          offset: Offset(0, hovered ? 10 : 8),
-                        ),
-                        BoxShadow(
-                          color: AppColors.warmDark.withValues(
-                            alpha: hovered ? 0.06 : 0.04,
-                          ),
-                          blurRadius: hovered ? 8 : 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                    decoration: AppDecorations.card(
+                      radius: AppRadii.card,
+                      boxShadow: hovered
+                          ? AppShadows.cardHover
+                          : AppShadows.card,
                     ),
                     child: Row(
                       children: [
@@ -190,31 +175,18 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text(
-                                'VIDEO',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.0,
-                                  color: AppColors.botanicalGreen,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
                               Text(
                                 lang.t('gallery_highlights_title'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: isDesktop ? 18.5 : 16.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.warmDark,
+                                  fontFamily: 'PlayfairDisplay',
+                                  fontSize: isDesktop ? 22 : 19,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.warmDeep,
                                 ),
                               ),
-                              const SizedBox(height: 5),
+                              const SizedBox(height: 8),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -253,7 +225,7 @@ class _HeroSlideshowCardState extends State<HeroSlideshowCard>
                             width: isDesktop ? 44 : 42,
                             height: isDesktop ? 44 : 42,
                             decoration: const BoxDecoration(
-                              color: AppColors.sageDark,
+                              color: AppColors.sage,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
