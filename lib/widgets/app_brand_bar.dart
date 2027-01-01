@@ -57,6 +57,8 @@ class AppBrandBar extends StatelessWidget {
 
   /// Frames the utility controls during the homepage top-bar guide step.
   final bool highlightUtilityActions;
+  /// Skips the frosted backdrop pass while the homepage content is moving.
+  final bool isScrolling;
 
   const AppBrandBar({
     super.key,
@@ -73,6 +75,7 @@ class AppBrandBar extends StatelessWidget {
     this.showBottomBorder = true,
     this.floatingHomeStyle = false,
     this.highlightUtilityActions = false,
+    this.isScrolling = false,
   });
 
   /// Height of the interactive bar row.
@@ -429,7 +432,7 @@ class AppBrandBar extends StatelessWidget {
                           highContrast: highContrast,
                           boxShadow: const [],
                         ),
-                        child: highContrast
+                        child: highContrast || isScrolling
                             ? paddedRow
                             : BackdropFilter(
                                 filter: ImageFilter.blur(

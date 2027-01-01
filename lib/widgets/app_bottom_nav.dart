@@ -24,10 +24,12 @@ class AppNavItem {
 class AppBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTap;
+  final bool isScrolling;
   const AppBottomNav({
     super.key,
     required this.selectedIndex,
     required this.onTap,
+    this.isScrolling = false,
   });
 
   static const double barHeight = 68.0;
@@ -116,7 +118,7 @@ class AppBottomNav extends StatelessWidget {
       ),
     );
 
-    final barContent = highContrast
+    final barContent = highContrast || isScrolling
         ? navRow
         : BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),

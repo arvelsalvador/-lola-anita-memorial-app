@@ -211,6 +211,8 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   // Tells the gallery when the user switches tabs, so its "featured"
   // glows can reset when they come back to the gallery.
   final ValueNotifier<int> _activeTab = ValueNotifier<int>(0);
+  // Lets fixed chrome temporarily skip backdrop blur while a page scrolls.
+  final ValueNotifier<bool> _isScrolling = ValueNotifier<bool>(false);
 
   // Bumped by the top-bar `?` on the Gallery tab. The grid owns the guide's
   // measured rects, so it opens the tour itself rather than the shell.
@@ -360,6 +362,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
       c?.dispose();
     }
     _activeTab.dispose();
+    _isScrolling.dispose();
     _galleryGuideRequest.dispose();
     _familyGuideRequest.dispose();
     _wordsGuideRequest.dispose();
@@ -413,11 +416,15 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
       begin: 0.08,
       end: 0.54,
       offsetY: -6,
-      child: _TopBar(
-        selectedTab: widget.selectedTab,
-        onOpenFamily: () => _selectTabInteractive(2),
-        onOpenTab: _selectTabInteractive,
-        onOpenGuide: _openGuideForActiveTab,
+      child: ValueListenableBuilder<bool>(
+        valueListenable: _isScrolling,
+        builder: (context, isScrolling, _) => _TopBar(
+          selectedTab: widget.selectedTab,
+          onOpenFamily: () => _selectTabInteractive(2),
+          onOpenTab: _selectTabInteractive,
+          onOpenGuide: _openGuideForActiveTab,
+          isScrolling: isScrolling,
+        ),
       ),
     );
 
@@ -457,28 +464,46 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
                           child: Container(
                             width: double.infinity,
                             color: AppColors.cream,
-                            child: _AnimatedTabStack(
-                              selectedIndex: widget.selectedTab,
-                              tabCount: 5,
-                              visitedTabs: _visitedTabs,
-                              onTabHidden: (i) {
-                                final c = _controllers[i];
-                                if (c.hasClients && c.offset != 0) {
-                                  c.jumpTo(0);
+                            child: NotificationListener<ScrollNotification>(
+                              onNotification: (notification) {
+                                if (notification.depth != 0) return false;
+                                if (notification is ScrollStartNotification ||
+                                    notification is ScrollUpdateNotification) {
+                                  if (!_isScrolling.value) {
+                                    _isScrolling.value = true;
+                                  }
+                                } else if (notification
+                                    is ScrollEndNotification) {
+                                  if (_isScrolling.value) {
+                                    _isScrolling.value = false;
+                                  }
                                 }
+                                return false;
                               },
-                              itemBuilder: (i) => i == 0
-                                  ? _buildTabBody(i)
-                                  : Center(
-                                      child: ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                          maxWidth: Responsive.contentMaxWidth(
-                                            context,
+                              child: _AnimatedTabStack(
+                                selectedIndex: widget.selectedTab,
+                                tabCount: 5,
+                                visitedTabs: _visitedTabs,
+                                onTabHidden: (i) {
+                                  final c = _controllers[i];
+                                  if (c.hasClients && c.offset != 0) {
+                                    c.jumpTo(0);
+                                  }
+                                },
+                                itemBuilder: (i) => i == 0
+                                    ? _buildTabBody(i)
+                                    : Center(
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxWidth:
+                                                Responsive.contentMaxWidth(
+                                                  context,
+                                                ),
                                           ),
+                                          child: _buildTabBody(i),
                                         ),
-                                        child: _buildTabBody(i),
                                       ),
-                                    ),
+                              ),
                             ),
                           ),
                         ),
@@ -495,9 +520,14 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
                               begin: 0.10,
                               end: 0.56,
                               offsetY: 6,
-                              child: AppBottomNav(
-                                selectedIndex: widget.selectedTab,
-                                onTap: _selectTabInteractive,
+                              child: ValueListenableBuilder<bool>(
+                                valueListenable: _isScrolling,
+                                builder: (context, isScrolling, _) =>
+                                    AppBottomNav(
+                                      selectedIndex: widget.selectedTab,
+                                      onTap: _selectTabInteractive,
+                                      isScrolling: isScrolling,
+                                    ),
                               ),
                             ),
                           ),
@@ -542,6 +572,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
 /// Falls back to brand-only when loading, empty, or prefs unreadable.
 class _TopBar extends StatefulWidget {
   final int selectedTab;
+  final bool isScrolling;
 
   /// Jumps straight to the Family tab in the bottom nav. Handed to
   /// Settings so "Tingnan sa Pamilya" lands on the real tab.
@@ -557,6 +588,7 @@ class _TopBar extends StatefulWidget {
 
   const _TopBar({
     required this.selectedTab,
+    required this.isScrolling,
     required this.onOpenFamily,
     required this.onOpenTab,
     required this.onOpenGuide,
@@ -633,6 +665,7 @@ class _TopBarState extends State<_TopBar> {
       selectedNavIndex: widget.selectedTab,
       onNavTap: widget.onOpenTab,
       floatingHomeStyle: true,
+      isScrolling: widget.isScrolling,
       onSettingsTap: () {
         Navigator.of(context).push(
           fadeRoute(
