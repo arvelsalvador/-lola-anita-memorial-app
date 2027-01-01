@@ -66,6 +66,7 @@ class GalleryPage extends StatefulWidget {
 class _GalleryPageState extends State<GalleryPage> {
   bool _didInit = false;
   bool _didPrecache = false;
+  bool _isPrecaching = false;
 
   @override
   void didChangeDependencies() {
@@ -104,39 +105,46 @@ class _GalleryPageState extends State<GalleryPage> {
   }
 
   Future<void> _precacheFeatured() async {
-    if (_didPrecache) return;
+    if (_didPrecache || _isPrecaching) return;
     final images = widget.galleryController.images;
     if (images == null || images.isEmpty) return;
+    _isPrecaching = true;
     // Capture the context before awaiting: the page may pop mid-precache.
     final ctx = context;
-    final count = math.min(images.length, 9);
+    final featuredImages = images
+        .where((image) => image.group != GalleryGroup.remembrances)
+        .take(3);
+    final heroImageWidth = ImageDecode.width(
+      94 * (Responsive.isDesktop(ctx) ? 1.15 : 1.0),
+      ctx,
+    );
     // No .timeout() here on purpose: Future.timeout leaves a pending
     // Timer in widget tests (fake_async) long after precache finishes,
     // failing teardown with "!timersPending". Bundled-asset precache
     // can't hang like a network call, and errors are caught below.
     try {
-      await Future.wait([
-        for (int i = 0; i < count; i++)
-          // Must match the grid's own decode EXACTLY, or the cache key
-          // differs and the precached bitmap is thrown away: the grid
-          // renders Image.asset(cacheWidth: ImageDecode.width(400, ctx)),
-          // which composes ResizeImage(..., width: that, allowUpscaling:
-          // false) — the ResizeImage default — so mirror it here verbatim.
-          precacheImage(
-            ResizeImage(
-              AssetImage(images[i].path),
-              width: ImageDecode.width(400, ctx),
-              allowUpscaling: false,
-            ),
-            ctx,
+      for (final image in featuredImages) {
+        if (!mounted) return;
+        // Match the hero stack's front-card decode so precaching warms the
+        // same image-cache entry the first three slides use.
+        await precacheImage(
+          ResizeImage(
+            AssetImage(image.path),
+            width: heroImageWidth,
+            allowUpscaling: false,
           ),
-      ]);
+          ctx,
+        );
+        if (!mounted) return;
+      }
       // Only remember success: if this pass failed/empty, a later
       // controller update retries instead of staying permanently
       // precached-off.
       if (mounted) _didPrecache = true;
     } catch (e) {
       debugPrint('[Gallery] precache skipped: $e');
+    } finally {
+      _isPrecaching = false;
     }
     if (!mounted) return;
   }

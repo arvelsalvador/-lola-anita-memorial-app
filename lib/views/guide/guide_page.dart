@@ -10,6 +10,7 @@ import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
 import 'package:nanay_anita/core/ui/responsive.dart';
 import 'package:nanay_anita/core/utils/guide_art_precache.dart';
+import 'package:nanay_anita/core/utils/image_decode.dart';
 import 'package:nanay_anita/data/guide/guide_repository.dart';
 import 'package:nanay_anita/data/visitors/visitor_repository.dart';
 import 'package:nanay_anita/views/guide/guide_content.dart';
@@ -1560,18 +1561,25 @@ class _AliveVector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      art.asset,
-      key: ValueKey(art),
-      fit: fit,
-      alignment: Alignment.bottomCenter,
-      filterQuality: FilterQuality.medium,
-      gaplessPlayback: true,
-      frameBuilder: guideArtFrameBuilder,
-      excludeFromSemantics: true,
-    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final logicalWidth =
+            width ?? (constraints.hasBoundedWidth ? constraints.maxWidth : 720.0);
+        final image = Image.asset(
+          art.asset,
+          key: ValueKey(art),
+          fit: fit,
+          alignment: Alignment.bottomCenter,
+          cacheWidth: ImageDecode.width(logicalWidth, context),
+          filterQuality: FilterQuality.medium,
+          gaplessPlayback: true,
+          frameBuilder: guideArtFrameBuilder,
+          excludeFromSemantics: true,
+        );
 
-    return SizedBox(width: width, height: height, child: image);
+        return SizedBox(width: width, height: height, child: image);
+      },
+    );
   }
 }
 

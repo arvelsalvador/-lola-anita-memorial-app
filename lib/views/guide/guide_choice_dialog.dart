@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
 import 'package:nanay_anita/core/theme/app_design_tokens.dart';
+import 'package:nanay_anita/core/utils/image_decode.dart';
 import 'package:nanay_anita/core/utils/guide_art_precache.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
 import 'package:nanay_anita/views/guide/guide_content.dart';
@@ -93,6 +94,10 @@ class _GuideChoiceDialogWidgetState extends State<_GuideChoiceDialogWidget> {
                               height: isCompact ? 148 : 204,
                               fit: BoxFit.contain,
                               alignment: Alignment.bottomCenter,
+                              cacheWidth: ImageDecode.width(
+                                isCompact ? 92 : 148,
+                                context,
+                              ),
                               gaplessPlayback: true,
                               frameBuilder: guideArtFrameBuilder,
                             ),

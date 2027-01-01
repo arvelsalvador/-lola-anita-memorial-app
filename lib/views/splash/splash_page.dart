@@ -43,12 +43,10 @@ class _SplashPageState extends State<SplashPage> {
     super.initState();
     _autoAdvance();
 
-    // Warm the guide and homepage hero artwork while the visitor is still on
-    // the splash, so the hero portrait and mascot paint synchronously on their
-    // first frame instead of hitching mid-transition.
+    // Warm the homepage hero portrait while the visitor is still on the
+    // splash. EntryPage warms the single illustration used by its dialog.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      precacheGuideArt(context);
       precacheHomeHeroArt(context);
     });
   }

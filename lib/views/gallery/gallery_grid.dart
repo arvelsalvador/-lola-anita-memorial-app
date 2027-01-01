@@ -793,7 +793,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     return CustomScrollView(
       controller: widget.controller,
       primary: false,
-      cacheExtent: 600,
+      cacheExtent: 300,
       slivers: [
         SliverToBoxAdapter(
           child: PageEntranceBeat(
@@ -1014,10 +1014,29 @@ class _PhotoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final reduceMotion = AppMotion.reduceMotion(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final columns = screenWidth >= Responsive.wideDesktopBreakpoint
+        ? 5
+        : (screenWidth >= Responsive.desktopBreakpoint
+              ? 4
+              : (screenWidth >= Responsive.mobileBreakpoint ? 3 : 2));
+    final pageWidth = math.min(
+      screenWidth,
+      Responsive.contentMaxWidth(context),
+    );
+    final horizontalPadding = Responsive.horizontalPadding(context);
+    final spacing = Responsive.isDesktop(context) ? 16.0 : 12.0;
+    final tileWidth =
+        (pageWidth - horizontalPadding * 2 - spacing * (columns - 1)) /
+        columns;
+    // BoxFit.cover can scale a wide source photo by its height, so keep
+    // modest decode headroom for landscape images without using 400px for
+    // every narrow phone tile.
+    final decodeWidth = ImageDecode.width(tileWidth * 1.7, context);
     final photo = Image.asset(
       item.path,
       fit: BoxFit.cover,
-      cacheWidth: ImageDecode.width(400, context),
+      cacheWidth: decodeWidth,
       gaplessPlayback: true,
       filterQuality: FilterQuality.medium,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {

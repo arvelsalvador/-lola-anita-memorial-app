@@ -91,7 +91,7 @@ class StoryPage extends StatelessWidget {
     return CustomScrollView(
       controller: controller,
       primary: false,
-      cacheExtent: 600,
+      cacheExtent: 300,
       physics: locked
           ? const NeverScrollableScrollPhysics()
           : const AlwaysScrollableScrollPhysics(),
@@ -162,9 +162,6 @@ class StoryPage extends StatelessWidget {
             ),
           ),
         ),
-        // Kept in its own sliver so off-screen memory cards and their text
-        // measurements build lazily on scroll instead of blocking frame 1 of
-        // the post-splash homepage entrance.
         SliverToBoxAdapter(
           child: Center(
             child: ConstrainedBox(
@@ -176,19 +173,19 @@ class StoryPage extends StatelessWidget {
                   hPad,
                   isDesktop ? 44 : 32,
                   hPad,
-                  Responsive.bottomNavClearance(context),
+                  14,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionLabel(lang.t('section_cherished_memories')),
-                    const SizedBox(height: 14),
-                    MemoriesSection(homeController: homeController),
-                  ],
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SectionLabel(lang.t('section_cherished_memories')),
                 ),
               ),
             ),
           ),
+        ),
+        const MemoriesSection(),
+        SliverToBoxAdapter(
+          child: SizedBox(height: Responsive.bottomNavClearance(context)),
         ),
       ],
     );
@@ -322,136 +319,95 @@ class AboutCard extends StatelessWidget {
 /// gallery's own filters, and with them gone the "Lahat" pill had nothing
 /// left to filter.
 class MemoriesSection extends StatelessWidget {
-  final HomeController homeController;
-
-  const MemoriesSection({super.key, required this.homeController});
+  const MemoriesSection({super.key});
 
   @override
   Widget build(BuildContext context) {
     final memories = HomeController.memoriesData.memories;
     final lang = context.watch<LanguageProvider>();
     final isDesktop = Responsive.isDesktop(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final maxPageWidth = Responsive.contentMaxWidth(context);
+    final pageWidth = math.min(screenWidth, maxPageWidth);
+    final horizontalPadding = Responsive.horizontalPadding(context);
+    final totalWidth = math.max(0.0, pageWidth - horizontalPadding * 2);
+    final useTwoColumns = isDesktop && totalWidth >= 820;
+    const columnGap = 24.0;
+    final cardWidth = useTwoColumns
+        ? (totalWidth - columnGap) / 2
+        : totalWidth;
+    final photoWidth = (cardWidth * 0.38).roundToDouble();
+    final textColumnWidth = cardWidth - photoWidth - 40;
+    final textScaler = MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: 1.4);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final totalWidth = constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width - 40;
-        final useTwoColumns = isDesktop && totalWidth >= 820;
-        const columnGap = 24.0;
-        final cardWidth = useTwoColumns
-            ? (totalWidth - columnGap) / 2
-            : totalWidth;
-        final photoWidth = (cardWidth * 0.38).roundToDouble();
-        final textColumnWidth = cardWidth - photoWidth - 40;
+    double maxContentHeight = 0;
+    for (final memory in memories) {
+      final height = MemoryCard.measureContentHeight(
+        title: lang.t(memory.titleKey),
+        body: lang.t(memory.bodyKey),
+        textWidth: textColumnWidth,
+        textScaler: textScaler,
+      );
+      if (height > maxContentHeight) maxContentHeight = height;
+    }
+    final cardHeight = math.max(
+      276.0,
+      (maxContentHeight + 56.0).ceilToDouble(),
+    );
+    final rowCount = useTwoColumns
+        ? (memories.length + 1) ~/ 2
+        : memories.length;
 
-        final textScaler = MediaQuery.textScalerOf(
-          context,
-        ).clamp(maxScaleFactor: 1.4);
+    Widget cardAt(int index) => _StaggeredEntry(
+      key: ValueKey(memories[index].id),
+      index: index,
+      child: MemoryCard(
+        memory: memories[index],
+        index: index,
+        cardHeight: cardHeight,
+        photoWidth: photoWidth,
+      ),
+    );
 
-        double maxContentHeight = 0;
-        for (final memory in memories) {
-          final h = MemoryCard.measureContentHeight(
-            title: lang.t(memory.titleKey),
-            body: lang.t(memory.bodyKey),
-            textWidth: textColumnWidth,
-            textScaler: textScaler,
-          );
-          if (h > maxContentHeight) {
-            maxContentHeight = h;
-          }
-        }
-
-        final cardHeight = math.max(
-          276.0,
-          (maxContentHeight + 56.0).ceilToDouble(),
-        );
-
-        if (useTwoColumns) {
-          final rows = <Widget>[];
-          for (var i = 0; i < memories.length; i += 2) {
-            final hasSecond = i + 1 < memories.length;
-            if (hasSecond) {
-              rows.add(
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _StaggeredEntry(
-                        key: ValueKey(memories[i].id),
-                        index: i,
-                        child: MemoryCard(
-                          memory: memories[i],
-                          index: i,
-                          cardHeight: cardHeight,
-                          photoWidth: photoWidth,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: columnGap),
-                    Expanded(
-                      child: _StaggeredEntry(
-                        key: ValueKey(memories[i + 1].id),
-                        index: i + 1,
-                        child: MemoryCard(
-                          memory: memories[i + 1],
-                          index: i + 1,
-                          cardHeight: cardHeight,
-                          photoWidth: photoWidth,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            } else {
-              rows.add(
-                Center(
-                  child: SizedBox(
-                    width: cardWidth,
-                    child: _StaggeredEntry(
-                      key: ValueKey(memories[i].id),
-                      index: i,
-                      child: MemoryCard(
-                        memory: memories[i],
-                        index: i,
-                        cardHeight: cardHeight,
-                        photoWidth: photoWidth,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }
-            if (i + 2 < memories.length) {
-              rows.add(const SizedBox(height: columnGap));
-            }
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: rows,
-          );
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < memories.length; i++) ...[
-              _StaggeredEntry(
-                key: ValueKey(memories[i].id),
-                index: i,
-                child: MemoryCard(
-                  memory: memories[i],
-                  index: i,
-                  cardHeight: cardHeight,
-                  photoWidth: photoWidth,
-                ),
-              ),
-              if (i != memories.length - 1) const SizedBox(height: 16),
+    return SliverList(
+      delegate: SliverChildBuilderDelegate((context, rowIndex) {
+        final firstIndex = useTwoColumns ? rowIndex * 2 : rowIndex;
+        final isLastRow = rowIndex == rowCount - 1;
+        final Widget row;
+        if (useTwoColumns && firstIndex + 1 < memories.length) {
+          row = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: cardAt(firstIndex)),
+              const SizedBox(width: columnGap),
+              Expanded(child: cardAt(firstIndex + 1)),
             ],
-          ],
+          );
+        } else if (useTwoColumns) {
+          row = Center(
+            child: SizedBox(width: cardWidth, child: cardAt(firstIndex)),
+          );
+        } else {
+          row = cardAt(firstIndex);
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxPageWidth),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                0,
+                horizontalPadding,
+                isLastRow ? 0 : (useTwoColumns ? columnGap : 16),
+              ),
+              child: SizedBox(width: totalWidth, child: row),
+            ),
+          ),
         );
-      },
+      }, childCount: rowCount),
     );
   }
 }
@@ -938,6 +894,10 @@ class _MemoryPhotoPreview extends StatelessWidget {
                             : Image.asset(
                                 path,
                                 fit: BoxFit.contain,
+                                cacheWidth: ImageDecode.width(
+                                  maxWidth,
+                                  context,
+                                ),
                                 filterQuality: FilterQuality.high,
                                 errorBuilder: (context, error, stackTrace) =>
                                     _PhotoPlaceholder(

@@ -234,7 +234,7 @@ class _WordsPageState extends State<WordsPage> {
     return CustomScrollView(
       controller: widget.controller,
       primary: false,
-      cacheExtent: 500,
+      cacheExtent: 300,
       physics: locked ? const NeverScrollableScrollPhysics() : null,
       slivers: [
         SliverToBoxAdapter(

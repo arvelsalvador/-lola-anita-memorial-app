@@ -5,6 +5,7 @@ import 'package:nanay_anita/controllers/install_prompt_controller.dart';
 import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/localization/language_provider.dart';
 import 'package:nanay_anita/core/theme/app_design_tokens.dart';
+import 'package:nanay_anita/core/utils/image_decode.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
 import 'package:nanay_anita/widgets/qr_code_box.dart';
@@ -268,6 +269,7 @@ class _InstallAppDialogState extends State<InstallAppDialog> {
                       AppAssets.nanayPortrait,
                       fit: BoxFit.cover,
                       alignment: const Alignment(0, -0.2),
+                      cacheWidth: ImageDecode.width(72, context),
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
                   ),

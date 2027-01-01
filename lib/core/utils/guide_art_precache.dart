@@ -4,18 +4,23 @@ import 'package:nanay_anita/core/constants/app_constants.dart';
 import 'package:nanay_anita/core/utils/image_decode.dart';
 import 'package:nanay_anita/views/guide/guide_content.dart';
 
-/// Decodes every bundled guide pose into Flutter's image cache.
+/// Warms the waving illustration used by the entry guide-choice dialog.
 ///
 /// `Image.asset` only starts reading and decoding after it is built, so the
 /// first frame of the guide-choice dialog can paint with an empty mascot slot.
-/// Warming the same `AssetImage` keys here lets the widgets paint the artwork
-/// synchronously on their first frame.
-Future<void> precacheGuideArt(BuildContext context) async {
+/// Warm the same size-specific image key the dialog uses so it can paint
+/// synchronously without decoding every later guide pose during startup.
+Future<void> precacheGuideChoiceArt(BuildContext context) async {
   try {
-    await Future.wait([
-      for (final art in GuideArt.values)
-        precacheImage(AssetImage(art.asset), context),
-    ]);
+    final width = MediaQuery.sizeOf(context).width < 400 ? 92.0 : 148.0;
+    await precacheImage(
+      ResizeImage(
+        AssetImage(GuideArt.wave.asset),
+        width: ImageDecode.width(width, context),
+        allowUpscaling: false,
+      ),
+      context,
+    );
   } catch (e) {
     // Missing artwork must never block the visitor from entering the guide.
     debugPrint('Guide art precache skipped: $e');
@@ -42,8 +47,7 @@ Future<void> precacheHomeHeroArt(BuildContext context) async {
 
 /// Fades artwork in only when it actually had to wait for a decode.
 ///
-/// When the asset is already cached (the normal path after
-/// [precacheGuideArt]), the image paints immediately with no fade at all.
+/// When the asset is already cached, the image paints immediately with no fade.
 Widget guideArtFrameBuilder(
   BuildContext context,
   Widget child,

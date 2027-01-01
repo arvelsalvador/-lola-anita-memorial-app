@@ -45,7 +45,7 @@ class _EntryPageState extends State<EntryPage>
     // the repeat call effectively free.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      precacheGuideArt(context);
+      precacheGuideChoiceArt(context);
       precacheHomeHeroArt(context);
       unawaited(showInstallPromptIfEligible(context));
     });
