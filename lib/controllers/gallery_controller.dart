@@ -8,7 +8,7 @@ import 'package:nanay_anita/models/gallery_model.dart';
 /// Classification/parsing lives in [GalleryRepository]; this class only
 /// owns loaded items + unlock consent state.
 class GalleryController extends ChangeNotifier {
-  List<GalleryImageItem>? _images;
+  List<GalleryImageItem>? _images = GalleryRepository.cachedItems;
   bool _loading = false;
 
   /// Null until the asset manifest has been read.
@@ -36,14 +36,15 @@ class GalleryController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> load() async {
+  Future<void> load({bool forceRefresh = false}) async {
     if (_loading) return;
+    if (!forceRefresh && _images != null && _images!.isNotEmpty) return;
     _loading = true;
     notifyListeners();
     try {
-      _images = await GalleryRepository.loadItems().timeout(
-        AppTimeouts.manifest,
-      );
+      _images = await GalleryRepository.loadItems(
+        forceRefresh: forceRefresh,
+      ).timeout(AppTimeouts.manifest);
     } catch (e) {
       debugPrint('[Gallery] load failed, showing empty: $e');
       _images = [];

@@ -80,18 +80,25 @@ class _AboutUsContent extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Container(
-                                  width: 34,
-                                  height: 34,
+                                  width: 40,
+                                  height: 40,
                                   decoration: BoxDecoration(
-                                    color: AppColors.sage.withValues(
-                                      alpha: 0.12,
+                                    color: AppColors.cream,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.sage.withValues(
+                                        alpha: 0.24,
+                                      ),
+                                      width: 0.8,
                                     ),
-                                    borderRadius: BorderRadius.circular(11),
                                   ),
-                                  child: const Icon(
-                                    Icons.eco_rounded,
-                                    size: 18,
-                                    color: AppColors.sage,
+                                  child: const ClipOval(
+                                    child: Center(
+                                      child: MemorialCrest(
+                                        size: 36,
+                                        compact: true,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 10),

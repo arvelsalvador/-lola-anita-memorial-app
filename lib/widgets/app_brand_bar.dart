@@ -9,6 +9,7 @@ import 'package:nanay_anita/core/ui/responsive.dart';
 import 'package:nanay_anita/core/utils/motion.dart';
 import 'package:nanay_anita/widgets/app_bottom_nav.dart';
 import 'package:nanay_anita/widgets/language_toggle.dart';
+import 'package:nanay_anita/widgets/memorial_crest.dart';
 import 'package:nanay_anita/widgets/nav_bar_icons.dart';
 import 'package:nanay_anita/widgets/pressable_scale.dart';
 import 'package:nanay_anita/widgets/top_bar_icons.dart';
@@ -101,7 +102,7 @@ class AppBrandBar extends StatelessWidget {
 
     final Widget brandGroup;
     if (floatingHomeStyle) {
-      final markSize = isDesktop ? 36.0 : 30.0;
+      final markSize = isDesktop ? 42.0 : 38.0;
       brandGroup = Semantics(
         header: true,
         label: greeting ?? 'Nanay Anita',
@@ -112,17 +113,20 @@ class AppBrandBar extends StatelessWidget {
               width: markSize,
               height: markSize,
               decoration: BoxDecoration(
-                color: AppColors.sage.withValues(alpha: 0.10),
+                color: AppColors.cream,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.sage.withValues(alpha: 0.18),
+                  color: AppColors.sage.withValues(alpha: 0.24),
                   width: 0.8,
                 ),
               ),
-              child: Icon(
-                Icons.spa_outlined,
-                size: isDesktop ? 19 : 17,
-                color: AppColors.sage,
+              child: ClipOval(
+                child: Center(
+                  child: MemorialCrest(
+                    size: markSize - 4,
+                    compact: true,
+                  ),
+                ),
               ),
             ),
             SizedBox(width: isDesktop ? 10 : 8),

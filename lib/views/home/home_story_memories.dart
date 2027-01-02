@@ -339,10 +339,20 @@ class MemoriesSection extends StatelessWidget {
 
   static final Map<(AppLanguage, double, TextScaler), double> _heightCache = {};
 
-  @override
-  Widget build(BuildContext context) {
+  /// Computes (and caches) the shared memory-card layout metrics so both
+  /// [MemoriesSection.build] and splash-time preloading use the exact same
+  /// `cardHeight` and `photoWidth`.
+  static ({
+    double maxPageWidth,
+    double horizontalPadding,
+    double totalWidth,
+    bool useTwoColumns,
+    double cardWidth,
+    double photoWidth,
+    double cardHeight,
+  })
+  resolveLayout(BuildContext context, LanguageProvider lang) {
     final memories = HomeController.memoriesData.memories;
-    final lang = context.watch<LanguageProvider>();
     final isDesktop = Responsive.isDesktop(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final maxPageWidth = Responsive.contentMaxWidth(context);
@@ -378,6 +388,31 @@ class MemoriesSection extends StatelessWidget {
         (maxContentHeight + 56.0).ceilToDouble(),
       );
     });
+
+    return (
+      maxPageWidth: maxPageWidth,
+      horizontalPadding: horizontalPadding,
+      totalWidth: totalWidth,
+      useTwoColumns: useTwoColumns,
+      cardWidth: cardWidth,
+      photoWidth: photoWidth,
+      cardHeight: cardHeight,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final memories = HomeController.memoriesData.memories;
+    final lang = context.watch<LanguageProvider>();
+    final layout = resolveLayout(context, lang);
+    const columnGap = 24.0;
+    final maxPageWidth = layout.maxPageWidth;
+    final horizontalPadding = layout.horizontalPadding;
+    final totalWidth = layout.totalWidth;
+    final useTwoColumns = layout.useTwoColumns;
+    final cardWidth = layout.cardWidth;
+    final photoWidth = layout.photoWidth;
+    final cardHeight = layout.cardHeight;
     final rowCount = useTwoColumns
         ? (memories.length + 1) ~/ 2
         : memories.length;

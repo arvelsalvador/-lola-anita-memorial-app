@@ -64,14 +64,38 @@ class GalleryRepository {
 
   static Future<List<String>> loadImagePaths() => loadGalleryPhotoPaths();
 
+  static List<GalleryImageItem>? _cachedItems;
+  static Future<List<GalleryImageItem>>? _itemsFuture;
+
+  /// Synchronously available gallery items once [loadItems] has finished,
+  /// allowing [GalleryController] to render the grid on frame 0 with no
+  /// loading spinner when preloaded during the splash screen.
+  static List<GalleryImageItem>? get cachedItems => _cachedItems;
+
   /// Loads gallery photo paths from the asset manifest and filters, sorts,
   /// and classifies them into [GalleryImageItem]s inside a background isolate
-  /// (`Isolate.run` on native) in a single hop.
-  static Future<List<GalleryImageItem>> loadItems() async {
-    final assetManifest = await AssetManifest.loadFromAssetBundle(rootBundle)
-        .timeout(AppTimeouts.manifest);
-    final allAssets = assetManifest.listAssets();
-    return runInIsolate(() => _buildGalleryItems(allAssets));
+  /// (`Isolate.run` on native) in a single hop. Cached in memory for the
+  /// session unless [forceRefresh] is true.
+  static Future<List<GalleryImageItem>> loadItems({bool forceRefresh = false}) {
+    if (!forceRefresh && _itemsFuture != null) {
+      return _itemsFuture!;
+    }
+    final future = () async {
+      final assetManifest = await AssetManifest.loadFromAssetBundle(rootBundle)
+          .timeout(AppTimeouts.manifest);
+      final allAssets = assetManifest.listAssets();
+      final items = await runInIsolate(() => _buildGalleryItems(allAssets));
+      _cachedItems = items;
+      return items;
+    }();
+    _itemsFuture = future;
+    future.catchError((_) {
+      if (identical(_itemsFuture, future)) {
+        _itemsFuture = null;
+      }
+      return <GalleryImageItem>[];
+    });
+    return future;
   }
 
   static List<GalleryImageItem> _buildGalleryItems(List<String> allAssets) {

@@ -74,8 +74,15 @@ class _GalleryPageState extends State<GalleryPage> {
     super.didChangeDependencies();
     if (!_didInit) {
       _didInit = true;
+      _lastImages = widget.galleryController.images;
+      _lastLoading = widget.galleryController.loading;
       widget.galleryController.addListener(_onChanged);
       widget.galleryController.load();
+      if (_lastImages != null && _lastImages!.isNotEmpty && !_didPrecache) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _precacheFeatured();
+        });
+      }
     }
   }
 
@@ -182,7 +189,8 @@ class _GalleryPageState extends State<GalleryPage> {
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
-                onPressed: () => widget.galleryController.load(),
+                onPressed: () =>
+                    widget.galleryController.load(forceRefresh: true),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Retry'),
               ),
