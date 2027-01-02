@@ -1,11 +1,16 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:nanay_anita/core/utils/isolate_runner.dart';
 
 /// Pure-Dart ISO/IEC 18004 QR Code renderer (Byte mode, ECC Level L,
 /// Versions 1–5, up to 106 UTF-8 bytes) with zero external packages and
 /// zero network dependencies.
-class QrCodeBox extends StatelessWidget {
+///
+/// Offloads Reed-Solomon error correction and matrix generation to
+/// `Isolate.run` on native platforms (with an instant cache hit on repeat
+/// builds and a loading spinner while computing).
+class QrCodeBox extends StatefulWidget {
   final String data;
   final double size;
   final Color foregroundColor;
@@ -20,14 +25,70 @@ class QrCodeBox extends StatelessWidget {
   });
 
   @override
+  State<QrCodeBox> createState() => _QrCodeBoxState();
+}
+
+class _QrCodeBoxState extends State<QrCodeBox> {
+  List<List<bool>>? _matrix;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMatrix();
+  }
+
+  @override
+  void didUpdateWidget(covariant QrCodeBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.data != widget.data) {
+      _loadMatrix();
+    }
+  }
+
+  void _loadMatrix() {
+    final data = widget.data;
+    final cached = _QrEncoder.getCached(data);
+    if (cached != null) {
+      _matrix = cached;
+      return;
+    }
+    _matrix = null;
+    runInIsolate(() => _QrEncoder.encode(data)).then((matrix) {
+      _QrEncoder.putCached(data, matrix);
+      if (!mounted || widget.data != data) return;
+      setState(() => _matrix = matrix);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final matrix = _QrEncoder.encode(data);
-    return CustomPaint(
-      size: Size.square(size),
-      painter: _QrMatrixPainter(
-        matrix: matrix,
-        foreground: foregroundColor,
-        background: backgroundColor,
+    final matrix = _matrix;
+    if (matrix == null) {
+      return SizedBox.square(
+        dimension: widget.size,
+        child: ColoredBox(
+          color: widget.backgroundColor,
+          child: Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: widget.foregroundColor,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: Size.square(widget.size),
+        painter: _QrMatrixPainter(
+          matrix: matrix,
+          foreground: widget.foregroundColor,
+          background: widget.backgroundColor,
+        ),
       ),
     );
   }
@@ -94,8 +155,19 @@ class _QrEncoder {
 
   // ISO/IEC 18004 Format Info for ECC Level L (01) + Mask 0 (000): 0x77C4.
   static const int _formatBits = 0x77C4;
+  static final Map<String, List<List<bool>>> _cache = {};
+  static const int _cacheLimit = 32;
+
+  static List<List<bool>>? getCached(String text) => _cache[text];
+
+  static void putCached(String text, List<List<bool>> matrix) {
+    if (_cache.length >= _cacheLimit) _cache.clear();
+    _cache[text] = matrix;
+  }
 
   static List<List<bool>> encode(String text) {
+    final cached = _cache[text];
+    if (cached != null) return cached;
     var bytes = utf8.encode(text);
     if (bytes.length > 106) {
       bytes = bytes.sublist(0, 106);
@@ -266,6 +338,8 @@ class _QrEncoder {
       grid[8][size - 8 + i] = fmtBit(7 - i);
     }
 
+    if (_cache.length >= _cacheLimit) _cache.clear();
+    _cache[text] = grid;
     return grid;
   }
 

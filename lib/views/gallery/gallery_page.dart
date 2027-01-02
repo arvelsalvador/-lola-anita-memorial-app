@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -67,6 +66,8 @@ class _GalleryPageState extends State<GalleryPage> {
   bool _didInit = false;
   bool _didPrecache = false;
   bool _isPrecaching = false;
+  List<GalleryImageItem>? _lastImages;
+  bool _lastLoading = false;
 
   @override
   void didChangeDependencies() {
@@ -94,7 +95,13 @@ class _GalleryPageState extends State<GalleryPage> {
 
   void _onChanged() {
     if (!mounted) return;
-    setState(() {});
+    final current = widget.galleryController.images;
+    final loading = widget.galleryController.loading;
+    if (!identical(_lastImages, current) || _lastLoading != loading) {
+      _lastImages = current;
+      _lastLoading = loading;
+      setState(() {});
+    }
     if (!_didPrecache) _precacheFeatured();
   }
 
@@ -155,7 +162,7 @@ class _GalleryPageState extends State<GalleryPage> {
     final lang = context.watch<LanguageProvider>();
     final images = widget.galleryController.images;
 
-    if (images == null) {
+    if (images == null || widget.galleryController.loading) {
       return const Center(child: CircularProgressIndicator());
     }
     if (images.isEmpty) {

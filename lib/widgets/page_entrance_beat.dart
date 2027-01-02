@@ -34,6 +34,8 @@ class PageEntranceBeat extends StatefulWidget {
 class _PageEntranceBeatState extends State<PageEntranceBeat> {
   CurvedAnimation? _curved;
   CurvedAnimation? _reducedCurved;
+  Animation<double>? _parent;
+  bool _completed = false;
 
   @override
   void initState() {
@@ -53,7 +55,22 @@ class _PageEntranceBeatState extends State<PageEntranceBeat> {
   }
 
   void _attach(Animation<double>? anim) {
-    if (anim == null) return;
+    _parent = anim;
+    if (anim == null) {
+      _completed = true;
+      return;
+    }
+    anim.addStatusListener(_onStatusChanged);
+    if (anim.status == AnimationStatus.completed) {
+      _completed = true;
+      return;
+    }
+    _completed = false;
+    _createCurves(anim);
+  }
+
+  void _createCurves(Animation<double> anim) {
+    _disposeCurves();
     _curved = CurvedAnimation(
       parent: anim,
       curve: Interval(widget.begin, widget.end, curve: AppMotion.easeOut),
@@ -64,11 +81,32 @@ class _PageEntranceBeatState extends State<PageEntranceBeat> {
     );
   }
 
-  void _detach() {
+  void _onStatusChanged(AnimationStatus status) {
+    final parent = _parent;
+    if (parent == null || !mounted) return;
+    if (status == AnimationStatus.completed) {
+      if (_completed) return;
+      _completed = true;
+      _disposeCurves();
+      setState(() {});
+    } else if (_completed) {
+      _completed = false;
+      _createCurves(parent);
+      setState(() {});
+    }
+  }
+
+  void _disposeCurves() {
     _curved?.dispose();
     _curved = null;
     _reducedCurved?.dispose();
     _reducedCurved = null;
+  }
+
+  void _detach() {
+    _parent?.removeStatusListener(_onStatusChanged);
+    _parent = null;
+    _disposeCurves();
   }
 
   @override
@@ -80,10 +118,13 @@ class _PageEntranceBeatState extends State<PageEntranceBeat> {
   @override
   Widget build(BuildContext context) {
     final reduce = AppMotion.reduceMotion(context);
-    final Animation<double> opacity = _curved == null
+    final Animation<double> opacity = _completed || _curved == null
         ? kAlwaysCompleteAnimation
         : (reduce ? _reducedCurved! : _curved!);
-    final moves = !reduce && (widget.offsetY != 0 || widget.beginScale != 1.0);
+    final moves =
+        !_completed &&
+        !reduce &&
+        (widget.offsetY != 0 || widget.beginScale != 1.0);
 
     return FadeTransition(
       opacity: opacity,

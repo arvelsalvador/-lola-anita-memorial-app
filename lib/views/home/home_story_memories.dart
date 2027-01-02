@@ -28,7 +28,9 @@ class StoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     const data = HomeController.data;
     final lang = context.watch<LanguageProvider>();
-    final locked = context.watch<GuideController?>()?.inputLocked ?? false;
+    final locked = context.select<GuideController?, bool>(
+      (g) => g?.inputLocked ?? false,
+    );
     final isDesktop = Responsive.isDesktop(context);
     final hPad = Responsive.horizontalPadding(context);
 
@@ -196,15 +198,29 @@ class StoryPage extends StatelessWidget {
 /// homepage so web visitors can install the PWA anytime without waiting for
 /// the automatic pop-up. Automatically hides on native builds and when
 /// already running in standalone installed mode.
-class _HomepageDownloadAppButton extends StatelessWidget {
+class _HomepageDownloadAppButton extends StatefulWidget {
   const _HomepageDownloadAppButton();
+
+  @override
+  State<_HomepageDownloadAppButton> createState() =>
+      _HomepageDownloadAppButtonState();
+}
+
+class _HomepageDownloadAppButtonState
+    extends State<_HomepageDownloadAppButton> {
+  @override
+  void initState() {
+    super.initState();
+    final controller = InstallPromptController.shared;
+    if (controller.isEligibleDevice) {
+      controller.start();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = InstallPromptController.shared;
     if (!controller.isEligibleDevice) return const SizedBox.shrink();
-
-    controller.start();
 
     return ListenableBuilder(
       listenable: controller,
@@ -321,6 +337,8 @@ class AboutCard extends StatelessWidget {
 class MemoriesSection extends StatelessWidget {
   const MemoriesSection({super.key});
 
+  static final Map<(AppLanguage, double, TextScaler), double> _heightCache = {};
+
   @override
   Widget build(BuildContext context) {
     final memories = HomeController.memoriesData.memories;
@@ -342,20 +360,24 @@ class MemoriesSection extends StatelessWidget {
       context,
     ).clamp(maxScaleFactor: 1.4);
 
-    double maxContentHeight = 0;
-    for (final memory in memories) {
-      final height = MemoryCard.measureContentHeight(
-        title: lang.t(memory.titleKey),
-        body: lang.t(memory.bodyKey),
-        textWidth: textColumnWidth,
-        textScaler: textScaler,
+    final cacheKey = (lang.language, textColumnWidth, textScaler);
+    final cardHeight = _heightCache.putIfAbsent(cacheKey, () {
+      if (_heightCache.length >= 24) _heightCache.clear();
+      double maxContentHeight = 0;
+      for (final memory in memories) {
+        final height = MemoryCard.measureContentHeight(
+          title: lang.t(memory.titleKey),
+          body: lang.t(memory.bodyKey),
+          textWidth: textColumnWidth,
+          textScaler: textScaler,
+        );
+        if (height > maxContentHeight) maxContentHeight = height;
+      }
+      return math.max(
+        276.0,
+        (maxContentHeight + 56.0).ceilToDouble(),
       );
-      if (height > maxContentHeight) maxContentHeight = height;
-    }
-    final cardHeight = math.max(
-      276.0,
-      (maxContentHeight + 56.0).ceilToDouble(),
-    );
+    });
     final rowCount = useTwoColumns
         ? (memories.length + 1) ~/ 2
         : memories.length;
@@ -513,7 +535,7 @@ class MemoryCard extends StatelessWidget {
     color: AppColors.warmDeep,
   );
 
-  static TextStyle get _bodyStyle => TextStyle(
+  static const TextStyle _bodyStyle = TextStyle(
     fontFamily: 'Inter',
     fontSize: 13,
     height: 1.55,
@@ -535,6 +557,8 @@ class MemoryCard extends StatelessWidget {
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
     )..layout(maxWidth: textWidth);
+    final titleHeight = titlePainter.size.height;
+    titlePainter.dispose();
 
     final bodyPainter = TextPainter(
       text: TextSpan(text: body, style: _bodyStyle),
@@ -542,11 +566,12 @@ class MemoryCard extends StatelessWidget {
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
     )..layout(maxWidth: textWidth);
-
     final bodyHeight = bodyPainter.size.height + 18.0;
+    bodyPainter.dispose();
+
     return _TitleAccent.height +
         8 +
-        titlePainter.size.height +
+        titleHeight +
         8 +
         5 +
         14 +
@@ -1005,14 +1030,26 @@ class TimelineWidget extends StatelessWidget {
         final e = events[i];
         final isLast = i == events.length - 1;
 
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 48,
-                child: Column(
-                  children: [
+        return Stack(
+          children: [
+            if (!isLast)
+              Positioned(
+                left: 23.5,
+                top: 40,
+                bottom: 0,
+                width: 1,
+                child: ColoredBox(
+                  color: AppColors.warmBorder.withValues(alpha: 0.65),
+                ),
+              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 48,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Text(
                         e.year,
                         style: const TextStyle(
@@ -1022,75 +1059,68 @@ class TimelineWidget extends StatelessWidget {
                           color: AppColors.sage,
                         ),
                       ),
-                    const SizedBox(height: 6),
-                    // Crisp bullseye ring marker (outer hairline ring + dark sage core).
-                    Container(
-                      width: 14,
-                      height: 14,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.cream,
-                        border: Border.all(
-                          color: AppColors.warmBorder,
-                          width: 1.2,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Container(
-                        width: 5.5,
-                        height: 5.5,
-                        decoration: const BoxDecoration(
+                      const SizedBox(height: 6),
+                      // Crisp bullseye ring marker (outer hairline ring + dark sage core).
+                      Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.sage,
+                          color: AppColors.cream,
+                          border: Border.all(
+                            color: AppColors.warmBorder,
+                            width: 1.2,
+                          ),
                         ),
-                      ),
-                    ),
-                    if (!isLast)
-                      Expanded(
+                        alignment: Alignment.center,
                         child: Container(
-                          width: 1,
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          color: AppColors.warmBorder.withValues(alpha: 0.65),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: isLast ? 0 : 24, top: 2),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        lang.t(e.titleKey),
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.1,
-                          color: AppColors.warmDeep,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        lang.t(e.descriptionKey),
-                        textAlign: TextAlign.left,
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.warmMid,
-                          height: 1.55,
+                          width: 5.5,
+                          height: 5.5,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.sage,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: isLast ? 0 : 24, top: 2),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          lang.t(e.titleKey),
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.1,
+                            color: AppColors.warmDeep,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          lang.t(e.descriptionKey),
+                          textAlign: TextAlign.left,
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.warmMid,
+                            height: 1.55,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         );
       }),
     );

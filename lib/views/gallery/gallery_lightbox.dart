@@ -22,11 +22,6 @@ class GalleryLightbox extends StatefulWidget {
 }
 
 class _GalleryLightboxState extends State<GalleryLightbox> {
-  // Absolute pixel decode budget for the zoomable lightbox (the
-  // InteractiveViewer scales up to 3×), not a logical size — deliberately
-  // NOT DPR-multiplied, or high-DPI devices would decode 3000px+ bitmaps.
-  static const _lightboxWidth = 1080;
-
   late final PageController _controller = PageController(
     initialPage: _clampedInitial,
   );
@@ -71,8 +66,15 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
     }
   }
 
-  int _decodeWidth(BuildContext context) =>
-      Responsive.isDesktop(context) ? 1600 : _lightboxWidth;
+  int _decodeWidth(BuildContext context) {
+    final isDesktop = Responsive.isDesktop(context);
+    final stageWidth =
+        (MediaQuery.sizeOf(context).width - (isDesktop ? 152 : 32)).clamp(
+          1.0,
+          1600.0,
+        );
+    return ImageDecode.width(stageWidth, context).clamp(1, 1600);
+  }
 
   void _precacheNeighbors(int index) {
     final width = _decodeWidth(context);
@@ -444,9 +446,14 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                             child: Image.asset(
                               image.path,
                               fit: BoxFit.contain,
-                              cacheWidth: _decodeWidth(context),
+                              // Locked photos decode at 24px so bilinear
+                              // upscaling creates a soft blur without a
+                              // per-frame GPU ImageFiltered blur pass.
+                              cacheWidth: locked ? 24 : _decodeWidth(context),
                               gaplessPlayback: true,
-                              filterQuality: FilterQuality.medium,
+                              filterQuality: locked
+                                  ? FilterQuality.low
+                                  : FilterQuality.medium,
                               errorBuilder: (c, e, s) => const Icon(
                                 Icons.broken_image,
                                 size: 80,
@@ -459,15 +466,12 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                     ),
                   );
                   if (!locked) return viewer;
-                  // Sacred photos stay blurred until the visitor taps to see
-                  // them in full.
+                  // Sacred photos stay softened behind a sage veil until the
+                  // visitor taps to see them in full.
                   return Stack(
                     fit: StackFit.expand,
                     children: [
-                      ImageFiltered(
-                        imageFilter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                        child: viewer,
-                      ),
+                      IgnorePointer(child: viewer),
                       MouseRegion(
                         cursor: SystemMouseCursors.click,
                         child: GestureDetector(
@@ -482,8 +486,8 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  AppColors.leafPale.withValues(alpha: 0.20),
-                                  AppColors.sage.withValues(alpha: 0.54),
+                                  AppColors.leafPale.withValues(alpha: 0.36),
+                                  AppColors.sage.withValues(alpha: 0.72),
                                 ],
                               ),
                             ),
@@ -617,26 +621,26 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(24),
-                            child: BackdropFilter(
-                              filter: MediaQuery.highContrastOf(context)
-                                  ? ImageFilter.blur(sigmaX: 0, sigmaY: 0)
-                                  : ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.fromLTRB(
-                                  14,
-                                  16,
-                                  14,
-                                  10,
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.fromLTRB(
+                                14,
+                                16,
+                                14,
+                                10,
+                              ),
+                              decoration: AppDecorations.frostedChrome(
+                                radius: 24,
+                                highContrast: MediaQuery.highContrastOf(
+                                  context,
                                 ),
-                                decoration: AppDecorations.frostedChrome(
-                                  radius: 24,
-                                  highContrast: MediaQuery.highContrastOf(
-                                    context,
-                                  ),
-                                  boxShadow: const [],
-                                ),
-                                child: Column(
+                                boxShadow: const [],
+                              ).copyWith(
+                                color: MediaQuery.highContrastOf(context)
+                                    ? AppColors.paper
+                                    : AppColors.paper.withValues(alpha: 0.95),
+                              ),
+                              child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Row(
@@ -739,10 +743,16 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                                             width: _thumbSize,
                                             height: _thumbSize,
                                             fit: BoxFit.cover,
-                                            cacheWidth: ImageDecode.width(
-                                              _thumbSize,
-                                              context,
-                                            ),
+                                            cacheWidth: thumbLocked
+                                                ? 12
+                                                : ImageDecode.width(
+                                                    _thumbSize,
+                                                    context,
+                                                  ),
+                                            gaplessPlayback: true,
+                                            filterQuality: thumbLocked
+                                                ? FilterQuality.low
+                                                : FilterQuality.medium,
                                             errorBuilder: (_, _, _) =>
                                                 Container(
                                                   color: AppColors.cream,
@@ -800,13 +810,20 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                                                           selected ? 8 : 9,
                                                         ),
                                                     child: thumbLocked
-                                                        ? ImageFiltered(
-                                                            imageFilter:
-                                                                ImageFilter.blur(
-                                                                  sigmaX: 6,
-                                                                  sigmaY: 6,
-                                                                ),
-                                                            child: thumbImage,
+                                                        ? Stack(
+                                                            fit: StackFit
+                                                                .expand,
+                                                            children: [
+                                                              thumbImage,
+                                                              ColoredBox(
+                                                                color: AppColors
+                                                                    .sage
+                                                                    .withValues(
+                                                                      alpha:
+                                                                          0.48,
+                                                                    ),
+                                                              ),
+                                                            ],
                                                           )
                                                         : thumbImage,
                                                   ),
@@ -877,7 +894,6 @@ class _GalleryLightboxState extends State<GalleryLightbox> {
                         ),
                       ),
                     ),
-                  ),
                 ),
             ],
           ),

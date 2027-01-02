@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:nanay_anita/core/constants/app_constants.dart';
+import 'package:nanay_anita/core/utils/motion.dart';
 
 /// The Huling Araw candle: a wax pillar with drips on a golden saucer.
 ///
@@ -32,7 +33,7 @@ class _CandleWidgetState extends State<CandleWidget>
   late final AnimationController _flicker = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),
-  )..repeat(reverse: true);
+  );
 
   late final AnimationController _bloom = AnimationController(
     vsync: this,
@@ -46,12 +47,31 @@ class _CandleWidgetState extends State<CandleWidget>
     curve: Curves.easeOutCubic,
   );
 
+  late final Listenable _animation = Listenable.merge([_flicker, _bloomCurve]);
+
+  void _syncFlicker() {
+    final shouldAnimate = widget.isLit && !AppMotion.reduceMotion(context);
+    if (shouldAnimate) {
+      if (!_flicker.isAnimating) {
+        _flicker.repeat(reverse: true);
+      }
+    } else if (_flicker.isAnimating) {
+      _flicker.stop();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     // Already lit on mount: start at the settled lit state instead of
     // replaying the ignition every time this widget remounts.
     if (widget.isLit) _bloom.value = 1;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncFlicker();
   }
 
   @override
@@ -62,6 +82,7 @@ class _CandleWidgetState extends State<CandleWidget>
     } else if (oldWidget.isLit && !widget.isLit) {
       _bloom.value = 0;
     }
+    _syncFlicker();
   }
 
   @override
@@ -78,7 +99,7 @@ class _CandleWidgetState extends State<CandleWidget>
         width: widget.size.width,
         height: widget.size.height,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_flicker, _bloomCurve]),
+          animation: _animation,
           builder: (context, _) {
             // Two overlapping sine waves at different speeds instead of one
             // clean wave — this is what makes the flame's sway look organic

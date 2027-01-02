@@ -28,6 +28,8 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
       : widget.initialIndex.clamp(0, widget.images.length - 1);
   bool _playing = true;
   bool _hasMusic = false;
+  bool _musicLoading = true;
+  bool _switchingTrack = false;
   bool _muted = false;
   Timer? _timer;
   AudioPlayer? _music;
@@ -47,6 +49,32 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     super.initState();
     _initMusic();
     _scheduleNext();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _precacheNext(_current);
+    });
+  }
+
+  int _decodeWidth(BuildContext context) {
+    final isDesktop = Responsive.isDesktop(context);
+    final stageWidth =
+        (MediaQuery.sizeOf(context).width - (isDesktop ? 96 : 32)).clamp(
+          1.0,
+          1600.0,
+        );
+    return ImageDecode.width(stageWidth, context).clamp(1, 1600);
+  }
+
+  void _precacheNext(int index) {
+    if (!mounted || widget.images.length < 2) return;
+    final nextIndex = (index + 1) % widget.images.length;
+    precacheImage(
+      ResizeImage(
+        AssetImage(widget.images[nextIndex].path),
+        width: _decodeWidth(context),
+      ),
+      context,
+    );
   }
 
   @override
@@ -66,9 +94,13 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
       if (_disposed || !mounted || tracks.isEmpty) return;
       setState(() => _availableTracks = tracks);
 
-      final defaultPath = await widget.galleryController.findFirstAudioAsset();
-      if (_disposed || !mounted) return;
-      final startPath = defaultPath ?? tracks.first;
+      String startPath = tracks.first;
+      for (final track in tracks) {
+        if (track.toLowerCase().contains('kiss the rain')) {
+          startPath = track;
+          break;
+        }
+      }
 
       final player = AudioPlayer();
       _music = player;
@@ -93,6 +125,7 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
       if (_disposed || !mounted) return;
       setState(() {
         _hasMusic = true;
+        _musicLoading = false;
         _currentTrackPath = startPath;
       });
     } catch (_) {
@@ -100,6 +133,11 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
       final music = _music;
       _music = null;
       music?.dispose();
+      if (mounted) setState(() => _musicLoading = false);
+    } finally {
+      if (!_disposed && mounted && _musicLoading) {
+        setState(() => _musicLoading = false);
+      }
     }
   }
 
@@ -112,6 +150,7 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     final op = ++_musicOp;
     final music = _music;
     if (path == _currentTrackPath || music == null) return;
+    if (mounted) setState(() => _switchingTrack = true);
     try {
       await music.stop();
       if (_disposed || !mounted || op != _musicOp) return;
@@ -127,6 +166,10 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     } catch (_) {
       // Leave the previous track playing if switching fails, rather than
       // silently killing music the visitor was already enjoying.
+    } finally {
+      if (!_disposed && mounted && op == _musicOp) {
+        setState(() => _switchingTrack = false);
+      }
     }
   }
 
@@ -272,16 +315,18 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
     if (!_playing || widget.images.isEmpty) return;
     _timer = Timer(_photoDuration, () {
       if (!mounted || widget.images.isEmpty) return;
-      setState(() => _current = (_current + 1) % widget.images.length);
+      final next = (_current + 1) % widget.images.length;
+      setState(() => _current = next);
+      _precacheNext(next);
       _scheduleNext();
     });
   }
 
   void _goTo(int index) {
     if (widget.images.isEmpty) return;
-    setState(() {
-      _current = (index + widget.images.length) % widget.images.length;
-    });
+    final next = (index + widget.images.length) % widget.images.length;
+    setState(() => _current = next);
+    _precacheNext(next);
     _scheduleNext();
   }
 
@@ -520,7 +565,30 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                           ),
                         ),
                       ),
-                      if (_hasMusic && _availableTracks.length > 1)
+                      if (_musicLoading || _switchingTrack)
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.paper.withValues(alpha: 0.94),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.cardOutline,
+                              width: 1.4,
+                            ),
+                          ),
+                          child: const Center(
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.sage,
+                              ),
+                            ),
+                          ),
+                        )
+                      else if (_hasMusic && _availableTracks.length > 1)
                         _chromeCircleButton(
                           icon: Icons.library_music_rounded,
                           tooltip: lang.t('gallery_choose_music'),
@@ -577,7 +645,10 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16),
-                              child: _KenBurnsPhoto(item: item),
+                              child: _KenBurnsPhoto(
+                                item: item,
+                                decodeWidth: _decodeWidth(context),
+                              ),
                             ),
                           ),
                         ),
@@ -601,26 +672,24 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(24),
-                          child: BackdropFilter(
-                            filter: MediaQuery.highContrastOf(context)
-                                ? ImageFilter.blur(sigmaX: 0, sigmaY: 0)
-                                : ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.fromLTRB(
-                                18,
-                                16,
-                                18,
-                                14,
-                              ),
-                              decoration: AppDecorations.frostedChrome(
-                                radius: 24,
-                                highContrast: MediaQuery.highContrastOf(
-                                  context,
-                                ),
-                                boxShadow: const [],
-                              ),
-                              child: Column(
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(
+                              18,
+                              16,
+                              18,
+                              14,
+                            ),
+                            decoration: AppDecorations.frostedChrome(
+                              radius: 24,
+                              highContrast: MediaQuery.highContrastOf(context),
+                              boxShadow: const [],
+                            ).copyWith(
+                              color: MediaQuery.highContrastOf(context)
+                                  ? AppColors.paper
+                                  : AppColors.paper.withValues(alpha: 0.95),
+                            ),
+                            child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   AnimatedSwitcher(
@@ -752,24 +821,23 @@ class _HighlightSlideshowState extends State<HighlightSlideshow> {
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }
 
 class _KenBurnsPhoto extends StatelessWidget {
   final GalleryImageItem item;
+  final int decodeWidth;
 
-  const _KenBurnsPhoto({required this.item});
+  const _KenBurnsPhoto({required this.item, required this.decodeWidth});
 
   @override
   Widget build(BuildContext context) {
-    final decodeWidth = Responsive.isDesktop(context) ? 1600 : 1080;
     return Image.asset(
       item.path,
       fit: BoxFit.contain,

@@ -557,11 +557,12 @@ class _MemberDetailSheet extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.88,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).padding.bottom + (isDesktop ? 28 : 22),
+          bottom:
+              MediaQuery.paddingOf(context).bottom + (isDesktop ? 28 : 22),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

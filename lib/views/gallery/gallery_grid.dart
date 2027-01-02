@@ -27,11 +27,18 @@ class GalleryGridView extends StatefulWidget {
 }
 
 class _GalleryGridViewState extends State<GalleryGridView> {
+  static const int _pageSize = 24;
+
   GalleryGroup? _selectedGroup;
   // Search text the visitor typed. Empty string = no search filter.
   String _searchQuery = '';
+  int _visibleCount = _pageSize;
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
+  late final Listenable _searchBarListenable = Listenable.merge([
+    _searchFocus,
+    _searchController,
+  ]);
   Timer? _searchDebounce;
 
   /// Global rect source for the Gallery guide: the lit bar is the real one.
@@ -63,7 +70,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   // so the edge fade only shows when it's actually true — not as a
   // permanent decoration that lingers even at the end of the list.
   final ScrollController _pillsScrollController = ScrollController();
-  bool _pillsCanScrollMore = false;
+  final ValueNotifier<bool> _pillsCanScrollMore = ValueNotifier<bool>(false);
 
   // Featured-memory rotation lives in [HeroSlideshowCard] so its 5s timer
   // never rebuilds this grid state.
@@ -71,7 +78,6 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   Widget _searchBar(LanguageProvider lang) {
     final isDesktop = Responsive.isDesktop(context);
     final hPad = Responsive.horizontalPadding(context);
-    final focused = _searchFocus.hasFocus;
     return Padding(
       padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 16),
       child: Align(
@@ -80,68 +86,77 @@ class _GalleryGridViewState extends State<GalleryGridView> {
           constraints: BoxConstraints(
             maxWidth: isDesktop ? 680 : double.infinity,
           ),
-          child: AnimatedContainer(
-            key: _searchBarKey,
-            duration: AppMotion.fast,
-            curve: AppMotion.easeOut,
-            height: 50,
-            decoration: AppDecorations.searchField(focused: focused),
-            child: TextField(
-              controller: _searchController,
-              focusNode: _searchFocus,
-              onChanged: _onSearchChanged,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14.5,
-                color: AppColors.warmDark,
-              ),
-              decoration: InputDecoration(
-                hintText: lang.t('gallery_search_hint'),
-                hintStyle: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 14.5,
-                  color: AppColors.muted,
-                ),
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 14, right: 8),
-                  child: Icon(
-                    Icons.search_rounded,
-                    size: 21,
-                    color: focused ? AppColors.sage : AppColors.muted,
+          child: ListenableBuilder(
+            listenable: _searchBarListenable,
+            builder: (context, _) {
+              final focused = _searchFocus.hasFocus;
+              return AnimatedContainer(
+                key: _searchBarKey,
+                duration: AppMotion.fast,
+                curve: AppMotion.easeOut,
+                height: 50,
+                decoration: AppDecorations.searchField(focused: focused),
+                child: TextField(
+                  controller: _searchController,
+                  focusNode: _searchFocus,
+                  onChanged: _onSearchChanged,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14.5,
+                    color: AppColors.warmDark,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: lang.t('gallery_search_hint'),
+                    hintStyle: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 14.5,
+                      color: AppColors.muted,
+                    ),
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.only(left: 14, right: 8),
+                      child: Icon(
+                        Icons.search_rounded,
+                        size: 21,
+                        color: focused ? AppColors.sage : AppColors.muted,
+                      ),
+                    ),
+                    prefixIconConstraints: const BoxConstraints(
+                      minWidth: 42,
+                      minHeight: 42,
+                    ),
+                    suffixIcon:
+                        _searchController.text.isEmpty && _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: AppColors.muted,
+                            ),
+                            onPressed: () {
+                              _searchDebounce?.cancel();
+                              _searchController.clear();
+                              setState(() {
+                                _searchQuery = '';
+                                _visibleCount = _pageSize;
+                              });
+                            },
+                          ),
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 4,
+                    ),
                   ),
                 ),
-                prefixIconConstraints: const BoxConstraints(
-                  minWidth: 42,
-                  minHeight: 42,
-                ),
-                suffixIcon:
-                    _searchController.text.isEmpty && _searchQuery.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          size: 18,
-                          color: AppColors.muted,
-                        ),
-                        onPressed: () {
-                          _searchDebounce?.cancel();
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      ),
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 4,
-                ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),
@@ -161,49 +176,54 @@ class _GalleryGridViewState extends State<GalleryGridView> {
             key: _filterPillsKey,
             height: 50,
             width: double.infinity,
-            child: ShaderMask(
-              shaderCallback: (bounds) {
-                final fadeStart = bounds.width > 0
-                    ? (1.0 - 12.0 / bounds.width).clamp(0.95, 0.99)
-                    : 0.96;
-                return LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    AppColors.paper,
-                    AppColors.paper,
-                    _pillsCanScrollMore
-                        ? AppColors.paper.withValues(alpha: 0.20)
-                        : AppColors.paper,
-                  ],
-                  stops: [0.0, fadeStart, 1.0],
-                ).createShader(bounds);
-              },
-              blendMode: BlendMode.dstIn,
-              child: ListView(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _pillsCanScrollMore,
+              builder: (context, canScrollMore, child) => ShaderMask(
+                shaderCallback: (bounds) {
+                  final fadeStart = bounds.width > 0
+                      ? (1.0 - 12.0 / bounds.width).clamp(0.95, 0.99)
+                      : 0.96;
+                  return LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      AppColors.paper,
+                      AppColors.paper,
+                      canScrollMore
+                          ? AppColors.paper.withValues(alpha: 0.20)
+                          : AppColors.paper,
+                    ],
+                    stops: [0.0, fadeStart, 1.0],
+                  ).createShader(bounds);
+                },
+                blendMode: BlendMode.dstIn,
+                child: child,
+              ),
+              child: ListView.separated(
                 controller: _pillsScrollController,
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(top: 2, bottom: 12),
-                children: [
-                  _filterPill(
-                    label: lang.t('gallery_all'),
-                    selected: _selectedGroup == null,
-                    onTap: () => _selectGroup(null),
-                  ),
-                  for (final group in _groups) ...[
-                    SizedBox(width: isDesktop ? 8 : 6),
-                    _filterPill(
-                      label: lang.t(group.key),
-                      selected: _selectedGroup == group,
-                      onTap: () => _onFilterTap(group),
-                      isRemembrances: group == GalleryGroup.remembrances,
-                      key: group == GalleryGroup.remembrances
-                          ? _hulingArawKey
-                          : null,
-                    ),
-                  ],
-                  const SizedBox(width: 16),
-                ],
+                padding: const EdgeInsets.only(top: 2, bottom: 12, right: 16),
+                itemCount: _groups.length + 1,
+                separatorBuilder: (_, _) => SizedBox(width: isDesktop ? 8 : 6),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return _filterPill(
+                      label: lang.t('gallery_all'),
+                      selected: _selectedGroup == null,
+                      onTap: () => _selectGroup(null),
+                    );
+                  }
+                  final group = _groups[index - 1];
+                  return _filterPill(
+                    label: lang.t(group.key),
+                    selected: _selectedGroup == group,
+                    onTap: () => _onFilterTap(group),
+                    isRemembrances: group == GalleryGroup.remembrances,
+                    key: group == GalleryGroup.remembrances
+                        ? _hulingArawKey
+                        : null,
+                  );
+                },
               ),
             ),
           ),
@@ -324,6 +344,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     }
     setState(() {
       _selectedGroup = group;
+      _visibleCount = _pageSize;
       if (_selectedGroup != GalleryGroup.remembrances) {
         widget.galleryController.resetUnlocked();
       }
@@ -382,7 +403,6 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   @override
   void initState() {
     super.initState();
-    _searchFocus.addListener(_onSearchFocusChanged);
     _pillsScrollController.addListener(_updatePillsFade);
     widget.guideRequests?.addListener(_onGuideRequested);
     // Check once after the first frame, in case there are enough pills
@@ -401,6 +421,9 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     if (!identical(oldWidget.guideRequests, widget.guideRequests)) {
       oldWidget.guideRequests?.removeListener(_onGuideRequested);
       widget.guideRequests?.addListener(_onGuideRequested);
+    }
+    if (!identical(oldWidget.images, widget.images)) {
+      _visibleCount = _pageSize;
     }
   }
 
@@ -663,22 +686,28 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     // the end — a small epsilon avoids float-precision flicker right at
     // the boundary.
     final canScrollMore = position.maxScrollExtent - position.pixels > 0.5;
-    if (canScrollMore != _pillsCanScrollMore) {
-      setState(() => _pillsCanScrollMore = canScrollMore);
+    if (canScrollMore != _pillsCanScrollMore.value) {
+      _pillsCanScrollMore.value = canScrollMore;
     }
   }
 
   void _onSearchChanged(String value) {
     _searchDebounce?.cancel();
     if (value.isEmpty) {
-      if (_searchQuery.isNotEmpty) {
-        setState(() => _searchQuery = '');
+      if (_searchQuery.isNotEmpty || _visibleCount != _pageSize) {
+        setState(() {
+          _searchQuery = '';
+          _visibleCount = _pageSize;
+        });
       }
       return;
     }
     _searchDebounce = Timer(const Duration(milliseconds: 180), () {
       if (!mounted || _searchQuery == value) return;
-      setState(() => _searchQuery = value);
+      setState(() {
+        _searchQuery = value;
+        _visibleCount = _pageSize;
+      });
     });
   }
 
@@ -691,6 +720,12 @@ class _GalleryGridViewState extends State<GalleryGridView> {
   List<GalleryImageItem>? _cachedGroupsSource;
   late List<GalleryGroup> _cachedGroups;
 
+  List<GalleryImageItem>? _cachedFilteredSource;
+  GalleryGroup? _cachedFilteredGroup;
+  String? _cachedFilteredQuery;
+  AppLanguage? _cachedFilteredLang;
+  late List<GalleryImageItem> _cachedFiltered;
+
   /// The photos in shuffled order — computed once, then reused so every
   /// rebuild shows the same mixed order.
   late final List<GalleryImageItem> _shuffledImages = () {
@@ -699,24 +734,31 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     return list;
   }();
 
-  void _onSearchFocusChanged() {
-    if (mounted) setState(() {});
-  }
-
   @override
   void dispose() {
     _searchDebounce?.cancel();
-    _searchFocus.removeListener(_onSearchFocusChanged);
     _searchFocus.dispose();
     widget.guideRequests?.removeListener(_onGuideRequested);
     _hulingArawRect.dispose();
     _featuredCardRect.dispose();
+    _pillsCanScrollMore.dispose();
     _searchController.dispose();
     _pillsScrollController.dispose();
     super.dispose();
   }
 
-  List<GalleryImageItem> get _filtered {
+  List<GalleryImageItem> _filteredFor(LanguageProvider lang) {
+    if (identical(_cachedFilteredSource, widget.images) &&
+        _cachedFilteredGroup == _selectedGroup &&
+        _cachedFilteredQuery == _searchQuery &&
+        _cachedFilteredLang == lang.language) {
+      return _cachedFiltered;
+    }
+    _cachedFilteredSource = widget.images;
+    _cachedFilteredGroup = _selectedGroup;
+    _cachedFilteredQuery = _searchQuery;
+    _cachedFilteredLang = lang.language;
+
     // "All" deliberately excludes Remembrances — those locked photos only
     // appear once the visitor explicitly taps that category (and passes
     // the candle gate), not mixed anonymously into the general grid. It
@@ -726,18 +768,25 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     final byGroup = _selectedGroup == null
         ? _shuffledImages
               .where((i) => i.group != GalleryGroup.remembrances)
-              .toList()
-        : widget.images.where((i) => i.group == _selectedGroup).toList();
+              .toList(growable: false)
+        : widget.images
+              .where((i) => i.group == _selectedGroup)
+              .toList(growable: false);
 
     final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return byGroup;
+    if (query.isEmpty) {
+      _cachedFiltered = byGroup;
+      return _cachedFiltered;
+    }
 
-    final lang = context.read<LanguageProvider>();
-    return byGroup.where((item) {
-      final group = lang.t(item.group.key).toLowerCase();
-      final location = lang.t(item.location ?? 'loc_lipa').toLowerCase();
-      return group.contains(query) || location.contains(query);
-    }).toList();
+    _cachedFiltered = byGroup
+        .where((item) {
+          final group = lang.t(item.group.key).toLowerCase();
+          final location = lang.t(item.location ?? 'loc_lipa').toLowerCase();
+          return group.contains(query) || location.contains(query);
+        })
+        .toList(growable: false);
+    return _cachedFiltered;
   }
 
   /// Photos that may auto-play in the highlights slideshow; the final-day
@@ -784,13 +833,75 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     );
   }
 
+  Widget _buildPhotoCard(
+    List<GalleryImageItem> images,
+    int index,
+    double tileWidth,
+  ) {
+    final item = images[index];
+    if (item.group != GalleryGroup.remembrances) {
+      return _PhotoCard(
+        key: ValueKey(item.path),
+        item: item,
+        index: index,
+        tileWidth: tileWidth,
+        locked: false,
+        onTap: () => _openLightbox(images, index),
+      );
+    }
+    return ListenableBuilder(
+      key: ValueKey(item.path),
+      listenable: widget.galleryController,
+      builder: (context, _) {
+        final locked = !widget.galleryController.isUnlocked(item.path);
+        return _PhotoCard(
+          item: item,
+          index: index,
+          tileWidth: tileWidth,
+          locked: locked,
+          onTap: () {
+            if (locked) {
+              widget.galleryController.unlock(item.path);
+            } else {
+              _openLightbox(images, index);
+            }
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final images = _filtered;
+    final images = _filteredFor(lang);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isDesktop = Responsive.isDesktop(context);
+    final hPad = Responsive.horizontalPadding(context);
+    final columns = _columnsFor(screenWidth);
+    final spacing = isDesktop ? 16.0 : 12.0;
+    final pageWidth = math.min(
+      screenWidth,
+      Responsive.contentMaxWidth(context),
+    );
+    final gridTileWidth =
+        (pageWidth - hPad * 2 - spacing * (columns - 1)) / columns;
+    final visibleCount = math.min(_visibleCount, images.length);
 
     // primary must be false when a controller is supplied.
-    return CustomScrollView(
+    return NotificationListener<ScrollUpdateNotification>(
+      onNotification: (notification) {
+        if (notification.depth == 0 &&
+            notification.metrics.axis == Axis.vertical &&
+            notification.metrics.extentAfter < 600 &&
+            _visibleCount < images.length) {
+          setState(() {
+            _visibleCount = math.min(_visibleCount + _pageSize, images.length);
+          });
+        }
+        return false;
+      },
+      child: CustomScrollView(
       controller: widget.controller,
       primary: false,
       cacheExtent: 300,
@@ -854,83 +965,31 @@ class _GalleryGridViewState extends State<GalleryGridView> {
           ),
         ),
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            Responsive.horizontalPadding(context),
-            4,
-            Responsive.horizontalPadding(context),
-            0,
-          ),
-          sliver: Responsive.isDesktop(context) && images.length == 1
+          padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 0),
+          sliver: isDesktop && images.length == 1
               ? SliverToBoxAdapter(
-                  key: ValueKey(
-                    'gallery-grid-${_columnsFor(MediaQuery.sizeOf(context).width)}',
-                  ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns = _columnsFor(
-                        MediaQuery.sizeOf(context).width,
-                      );
-                      const spacing = 16.0;
-                      final tileWidth =
-                          (constraints.maxWidth - spacing * (columns - 1)) /
-                          columns;
-                      final item = images.single;
-                      final locked =
-                          item.group == GalleryGroup.remembrances &&
-                          !widget.galleryController.isUnlocked(item.path);
-                      return Center(
-                        child: SizedBox(
-                          width: tileWidth,
-                          child: PageEntranceBeat(
-                            animation: widget.entrance,
-                            begin: 0.40,
-                            end: 0.96,
-                            offsetY: 16,
-                            child: _PhotoCard(
-                              key: ValueKey(item.path),
-                              item: item,
-                              index: 0,
-                              locked: locked,
-                              onTap: () {
-                                if (locked) {
-                                  widget.galleryController.unlock(item.path);
-                                } else {
-                                  _openLightbox(images, 0);
-                                }
-                              },
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                  key: ValueKey('gallery-grid-$columns'),
+                  child: Center(
+                    child: SizedBox(
+                      width: gridTileWidth,
+                      child: PageEntranceBeat(
+                        animation: widget.entrance,
+                        begin: 0.40,
+                        end: 0.96,
+                        offsetY: 16,
+                        child: _buildPhotoCard(images, 0, gridTileWidth),
+                      ),
+                    ),
                   ),
                 )
               : SliverMasonryGrid.count(
-                  key: ValueKey(
-                    'gallery-grid-${_columnsFor(MediaQuery.sizeOf(context).width)}',
-                  ),
-                  crossAxisCount: _columnsFor(MediaQuery.sizeOf(context).width),
-                  mainAxisSpacing: Responsive.isDesktop(context) ? 16 : 12,
-                  crossAxisSpacing: Responsive.isDesktop(context) ? 16 : 12,
-                  childCount: images.length,
+                  key: ValueKey('gallery-grid-$columns'),
+                  crossAxisCount: columns,
+                  mainAxisSpacing: spacing,
+                  crossAxisSpacing: spacing,
+                  childCount: visibleCount,
                   itemBuilder: (context, index) {
-                    final item = images[index];
-                    final locked =
-                        item.group == GalleryGroup.remembrances &&
-                        !widget.galleryController.isUnlocked(item.path);
-                    final card = _PhotoCard(
-                      key: ValueKey(item.path),
-                      item: item,
-                      index: index,
-                      locked: locked,
-                      onTap: () {
-                        if (locked) {
-                          widget.galleryController.unlock(item.path);
-                        } else {
-                          _openLightbox(images, index);
-                        }
-                      },
-                    );
+                    final card = _buildPhotoCard(images, index, gridTileWidth);
                     if (index >= 6) return card;
                     return PageEntranceBeat(
                       animation: widget.entrance,
@@ -946,6 +1005,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
           child: SizedBox(height: Responsive.bottomNavClearance(context)),
         ),
       ],
+      ),
     );
   }
 
@@ -992,6 +1052,7 @@ class _GalleryGridViewState extends State<GalleryGridView> {
 class _PhotoCard extends StatelessWidget {
   final GalleryImageItem item;
   final int index;
+  final double tileWidth;
   final bool locked;
   final VoidCallback onTap;
 
@@ -1006,6 +1067,7 @@ class _PhotoCard extends StatelessWidget {
     super.key,
     required this.item,
     required this.index,
+    required this.tileWidth,
     required this.locked,
     required this.onTap,
   });
@@ -1014,31 +1076,22 @@ class _PhotoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final reduceMotion = AppMotion.reduceMotion(context);
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final columns = screenWidth >= Responsive.wideDesktopBreakpoint
-        ? 5
-        : (screenWidth >= Responsive.desktopBreakpoint
-              ? 4
-              : (screenWidth >= Responsive.mobileBreakpoint ? 3 : 2));
-    final pageWidth = math.min(
-      screenWidth,
-      Responsive.contentMaxWidth(context),
-    );
-    final horizontalPadding = Responsive.horizontalPadding(context);
-    final spacing = Responsive.isDesktop(context) ? 16.0 : 12.0;
-    final tileWidth =
-        (pageWidth - horizontalPadding * 2 - spacing * (columns - 1)) /
-        columns;
-    // BoxFit.cover can scale a wide source photo by its height, so keep
-    // modest decode headroom for landscape images without using 400px for
-    // every narrow phone tile.
-    final decodeWidth = ImageDecode.width(tileWidth * 1.7, context);
+    final aspectRatio = _aspectRatioFor(index);
+    final tileHeight = tileWidth / aspectRatio;
+    final decodeByHeight = tileHeight >= tileWidth;
     final photo = Image.asset(
       item.path,
       fit: BoxFit.cover,
-      cacheWidth: decodeWidth,
+      // When locked, decode a tiny 18px thumbnail so GPU bilinear upscaling
+      // produces a smooth, dreamy blur with zero per-frame blur shader cost.
+      cacheWidth: locked
+          ? 18
+          : (decodeByHeight ? null : ImageDecode.width(tileWidth, context)),
+      cacheHeight: locked
+          ? null
+          : (decodeByHeight ? ImageDecode.height(tileHeight, context) : null),
       gaplessPlayback: true,
-      filterQuality: FilterQuality.medium,
+      filterQuality: locked ? FilterQuality.low : FilterQuality.medium,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
         if (wasSynchronouslyLoaded || reduceMotion) return child;
         return AnimatedOpacity(
@@ -1081,13 +1134,7 @@ class _PhotoCard extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       const ColoredBox(color: AppColors.cream),
-                      if (locked)
-                        ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                          child: photo,
-                        )
-                      else
-                        photo,
+                      photo,
                       DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -1167,8 +1214,8 @@ class _PhotoCard extends StatelessWidget {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                AppColors.leafPale.withValues(alpha: 0.24),
-                                AppColors.sage.withValues(alpha: 0.64),
+                                AppColors.leafPale.withValues(alpha: 0.42),
+                                AppColors.sage.withValues(alpha: 0.76),
                               ],
                             ),
                           ),

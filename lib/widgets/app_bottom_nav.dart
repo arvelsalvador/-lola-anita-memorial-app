@@ -118,13 +118,6 @@ class AppBottomNav extends StatelessWidget {
       ),
     );
 
-    final barContent = highContrast || isScrolling
-        ? navRow
-        : BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: navRow,
-          );
-
     return SizedBox(
       width: double.infinity,
       height: barHeight + bottomInset + bottomGap,
@@ -150,16 +143,27 @@ class AppBottomNav extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(cornerRadius),
                   child: RepaintBoundary(
-                    child: DecoratedBox(
-                      decoration: AppDecorations.frostedChrome(
-                        radius: cornerRadius,
-                        highContrast: highContrast,
-                        boxShadow: const [],
-                      ),
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: barContent,
-                      ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (!highContrast && !isScrolling)
+                          BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                            child: const SizedBox.expand(),
+                          ),
+                        DecoratedBox(
+                          key: const ValueKey('bottom-nav-foreground'),
+                          decoration: AppDecorations.frostedChrome(
+                            radius: cornerRadius,
+                            highContrast: highContrast,
+                            boxShadow: const [],
+                          ),
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: navRow,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

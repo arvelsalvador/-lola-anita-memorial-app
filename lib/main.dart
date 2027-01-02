@@ -17,9 +17,26 @@ void main() async {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
+  // Run independent startup reads concurrently: language is needed for frame 0
+  // of SplashPage, and GuideController.hasEnteredInfo is needed immediately
+  // after frame 1 (and synchronously on /home deep links).
+  final (guideController, languageProvider) = await (
+    GuideController.create(),
+    LanguageProvider.create(),
+  ).wait;
+
+  runApp(
+    NanayAnitaApp(
+      guideController: guideController,
+      languageProvider: languageProvider,
+    ),
+  );
+
+  // Defer debug-only translation key verification until after the first frame
+  // so it never blocks app startup.
   if (kDebugMode) {
-    LanguageProvider.debugCheckTranslationKeysMatch();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      LanguageProvider.debugCheckTranslationKeysMatch();
+    });
   }
-  final guideController = await GuideController.create();
-  runApp(NanayAnitaApp(guideController: guideController));
 }

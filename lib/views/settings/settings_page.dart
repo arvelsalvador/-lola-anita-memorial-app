@@ -602,21 +602,24 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(surfaceRadius),
                   child: RepaintBoundary(
-                    child: DecoratedBox(
-                      decoration: AppDecorations.frostedChrome(
-                        radius: surfaceRadius,
-                        highContrast: highContrast,
-                        boxShadow: const [],
-                      ),
-                      child: highContrast
-                          ? barRow
-                          : BackdropFilter(
-                              filter: ImageFilter.blur(
-                                sigmaX: 14,
-                                sigmaY: 14,
-                              ),
-                              child: barRow,
-                            ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (!highContrast)
+                          BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                            child: const SizedBox.expand(),
+                          ),
+                        DecoratedBox(
+                          key: const ValueKey('settings-bar-foreground'),
+                          decoration: AppDecorations.frostedChrome(
+                            radius: surfaceRadius,
+                            highContrast: highContrast,
+                            boxShadow: const [],
+                          ),
+                          child: barRow,
+                        ),
+                      ],
                     ),
                   ),
                 ),

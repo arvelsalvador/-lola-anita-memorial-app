@@ -11,8 +11,13 @@ import 'package:nanay_anita/views/splash/splash_page.dart';
 
 class NanayAnitaApp extends StatelessWidget {
   final GuideController? guideController;
+  final LanguageProvider? languageProvider;
 
-  const NanayAnitaApp({super.key, this.guideController});
+  const NanayAnitaApp({
+    super.key,
+    this.guideController,
+    this.languageProvider,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +27,9 @@ class NanayAnitaApp extends StatelessWidget {
     // constructor injection — see `test/header_scroll_test.dart`.
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => LanguageProvider()),
+        ChangeNotifierProvider(
+          create: (_) => languageProvider ?? LanguageProvider(),
+        ),
         ChangeNotifierProvider(
           create: (_) => guideController ?? GuideController(),
         ),
@@ -34,21 +41,21 @@ class NanayAnitaApp extends StatelessWidget {
         theme: AppTheme.light,
         builder: (context, child) {
           if (child == null) return const SizedBox.shrink();
-          final mq = MediaQuery.of(context);
-          if (mq.size.width < Responsive.mobileBreakpoint) {
-            final widthFactor = mq.size.width < 380
-                ? 0.90
-                : (mq.size.width < 430 ? 0.94 : 1.0);
-            final effectiveScale =
-                (mq.textScaler.scale(1.0) * widthFactor).clamp(0.85, 1.15);
-            return MediaQuery(
-              data: mq.copyWith(
-                textScaler: TextScaler.linear(effectiveScale),
-              ),
-              child: child,
-            );
-          }
-          return child;
+          final width = MediaQuery.sizeOf(context).width;
+          if (width >= Responsive.mobileBreakpoint) return child;
+          final widthFactor = width < 380
+              ? 0.90
+              : (width < 430 ? 0.94 : 1.0);
+          final baseScale = MediaQuery.textScalerOf(context).scale(1.0);
+          final effectiveScale =
+              (baseScale * widthFactor).clamp(0.85, 1.15);
+          if ((effectiveScale - baseScale).abs() < 0.001) return child;
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(effectiveScale),
+            ),
+            child: child,
+          );
         },
         initialRoute: AppRoutes.splash,
         routes: {

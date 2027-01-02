@@ -39,6 +39,14 @@ class CandleSection extends StatefulWidget {
   State<CandleSection> createState() => _CandleSectionState();
 }
 
+final RegExp _candleNameTripleChar = RegExp(r'(.)\1\1');
+final RegExp _candleNameRepeatChunk3 = RegExp(r'(.{3})\1\1');
+final RegExp _candleNameRepeatWhole = RegExp(r'^(.{1,2})\1\1$');
+final RegExp _candleNameAllowed = RegExp(r"^[\p{L} '\-\u2019']+$", unicode: true);
+final RegExp _candleNameStripChars = RegExp(r"[ '\-\u2019']");
+final RegExp _candleNameSplitTokens = RegExp(r"[ '\-\u2019']+");
+RegExp? _candleNameVowelCached;
+
 /// Pangalan validator: blocks empty, digits/symbols, vowel-less
 /// strings, and keyboard-mash gibberish â€” so `lyca13` fails while
 /// `Marc`, `Princess`, `Maria Clara`, `Anne-Marie`, `D'Angelo`, `Sy`
@@ -49,29 +57,30 @@ String? validateCandleName(String input) {
   if (name.isEmpty) return 'candle_name_required';
   if (name.length > 50) return 'candle_name_invalid';
   // Letters (any language) + space + hyphen + apostrophes only.
-  if (!RegExp(r"^[\p{L} '\-â€™']+$", unicode: true).hasMatch(name)) {
+  if (!_candleNameAllowed.hasMatch(name)) {
     return 'candle_name_invalid';
   }
-  final letters = name.replaceAll(RegExp(r"[ '\-â€™']"), '');
+  final letters = name.replaceAll(_candleNameStripChars, '');
   if (letters.length < 2) return 'candle_name_invalid';
   // At least one vowel-like character (y counts, for names like Sy).
   const vowelPattern =
       r'[aeiouyAEIOUYÃ Ã¡Ã¢Ã£Ã¤Ã¥Ã¨Ã©ÃªÃ«Ã¬Ã­Ã®Ã¯Ã²Ã³Ã´ÃµÃ¶Ã¹ÃºÃ»Ã¼Ã½Ã¿Ã€ÃÃ‚ÃƒÃ„Ã…ÃˆÃ‰ÃŠÃ‹ÃŒÃÃŽÃÃ’Ã“Ã”Ã•Ã–Ã™ÃšÃ›ÃœÃ]';
-  if (!RegExp(vowelPattern).hasMatch(name)) {
+  final vowelRegex = _candleNameVowelCached ??= RegExp(vowelPattern);
+  if (!vowelRegex.hasMatch(name)) {
     return 'candle_name_invalid';
   }
   // Every word/token must contain a vowel (blocks `wxxz`, `qrst`).
   // Single-letter tokens are initials (`D'Angelo`, `O'Neil`) â€” skip them.
   for (final part
-      in name.split(RegExp(r"[ '\-â€™']+")).where((p) => p.isNotEmpty)) {
+      in name.split(_candleNameSplitTokens).where((p) => p.isNotEmpty)) {
     if (part.length <= 1) continue;
-    if (!RegExp(vowelPattern).hasMatch(part)) {
+    if (!vowelRegex.hasMatch(part)) {
       return 'candle_name_invalid';
     }
   }
   final compact = letters.toLowerCase();
   // Same character 3+ times in a row (`aaaa`, `www`).
-  if (RegExp(r'(.)\1\1').hasMatch(compact)) {
+  if (_candleNameTripleChar.hasMatch(compact)) {
     return 'candle_name_invalid';
   }
   // 4+ consonants in a row (`sdfghjkl`, `wdsdws`). y counts as vowel.
@@ -94,8 +103,8 @@ String? validateCandleName(String input) {
   // letters), or the whole name being one 1â€“2 letter chunk repeated
   // 3+ times. Repeated syllables are normal in Filipino nicknames
   // (`Chichi`, `Mama`) and must still pass.
-  if (RegExp(r'(.{3})\1\1').hasMatch(compact) ||
-      RegExp(r'^(.{1,2})\1\1$').hasMatch(compact)) {
+  if (_candleNameRepeatChunk3.hasMatch(compact) ||
+      _candleNameRepeatWhole.hasMatch(compact)) {
     return 'candle_name_invalid';
   }
   return null;
@@ -108,12 +117,12 @@ class _CandleSectionState extends State<CandleSection> {
   /// Full name from the local splash gate (sent with the message).
   /// Empty = anonymous / unreadable.
   String _visitorFull = '';
+  bool _savingRemote = false;
 
   @override
   void initState() {
     super.initState();
     widget.condolencesController.addListener(_onChanged);
-    _messageController.addListener(_onMessageChanged);
     _loadVisitor();
   }
 
@@ -125,15 +134,12 @@ class _CandleSectionState extends State<CandleSection> {
       full = '';
     }
     if (!mounted) return;
-    setState(() {
-      _visitorFull = full;
-    });
+    _visitorFull = full;
   }
 
   @override
   void dispose() {
     widget.condolencesController.removeListener(_onChanged);
-    _messageController.removeListener(_onMessageChanged);
     _messageController.dispose();
     super.dispose();
   }
@@ -145,10 +151,6 @@ class _CandleSectionState extends State<CandleSection> {
   /// Mensahe para kay Nanay, collected before lighting. Mandatory â€”
   /// the Sindihan button stays disabled until the draft is non-empty.
   final TextEditingController _messageController = TextEditingController();
-
-  void _onMessageChanged() {
-    if (mounted) setState(() {});
-  }
 
   void _handleLightTap() {
     final controller = widget.condolencesController;
@@ -182,9 +184,15 @@ class _CandleSectionState extends State<CandleSection> {
     // blocked, then send name + mensahe to Google Sheets in the background.
     controller.lightCandle();
     final name = _visitorFull.trim().isEmpty ? 'Anonymous' : _visitorFull;
+    if (PakikiramayConfig.isConfigured && mounted) {
+      setState(() => _savingRemote = true);
+    }
     // ignore: discarded_futures — background sync, UI already lit.
     _condolenceRepo.saveMessage(name: name, message: draft).then((ok) {
       if (!mounted) return;
+      if (_savingRemote) {
+        setState(() => _savingRemote = false);
+      }
       if (!ok && PakikiramayConfig.isConfigured) {
         debugPrint('CandleSection: candle save failed for "$name"');
         final lang = context.read<LanguageProvider>();
@@ -200,13 +208,6 @@ class _CandleSectionState extends State<CandleSection> {
     final lang = context.watch<LanguageProvider>();
     final controller = widget.condolencesController;
     final lit = controller.lit;
-    // Mandatory mensahe: the Sindihan button stays disabled until the
-    // draft is non-empty and within limit. Name comes from the splash
-    // gate; it is not re-shown as an attribution line here.
-    final messageErrorKey = CondolenceRepository.validateMessage(
-      _messageController.text,
-    );
-    final isMessageValid = messageErrorKey == null;
 
     return Column(
       children: [
@@ -250,20 +251,22 @@ class _CandleSectionState extends State<CandleSection> {
                   onTap: _handleLightTap,
                 ),
                 // Symmetrical white lilies + olive leaves matching the homepage.
-                Positioned(
+                const Positioned(
                   left: 0,
                   right: 0,
                   bottom: 0,
                   height: 236,
-                  child: IgnorePointer(
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      alignment: Alignment.bottomCenter,
-                      child: SizedBox(
-                        width: 376,
-                        height: 248,
-                        child: CustomPaint(
-                          painter: const SymmetricalArchLiliesPainter(),
+                  child: RepaintBoundary(
+                    child: IgnorePointer(
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        alignment: Alignment.bottomCenter,
+                        child: SizedBox(
+                          width: 376,
+                          height: 248,
+                          child: CustomPaint(
+                            painter: SymmetricalArchLiliesPainter(),
+                          ),
                         ),
                       ),
                     ),
@@ -367,83 +370,110 @@ class _CandleSectionState extends State<CandleSection> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 280),
-                  child: PressableScale(
-                    enabled: !controller.loading && isMessageValid,
-                    child: Container(
-                      width: double.infinity,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(99),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.warmDark.withValues(alpha: 0.07),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _messageController,
+                  builder: (context, value, _) {
+                    final messageErrorKey =
+                        CondolenceRepository.validateMessage(value.text);
+                    final isMessageValid = messageErrorKey == null;
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 280),
+                          child: PressableScale(
+                            enabled: !controller.loading && isMessageValid,
+                            child: Container(
+                              width: double.infinity,
+                              height: 54,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(99),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.warmDark.withValues(
+                                      alpha: 0.07,
+                                    ),
+                                    blurRadius: 14,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: ElevatedButton(
+                                onPressed:
+                                    (controller.loading || !isMessageValid)
+                                    ? null
+                                    : _handleLightTap,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.sage,
+                                  foregroundColor: AppColors.linen,
+                                  disabledBackgroundColor: AppColors.sage
+                                      .withValues(alpha: 0.45),
+                                  disabledForegroundColor: AppColors.linen
+                                      .withValues(alpha: 0.85),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  elevation: 0,
+                                  shadowColor: Colors.transparent,
+                                  textStyle: const TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                  ),
+                                ),
+                                child: controller.loading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: AppColors.linen,
+                                        ),
+                                      )
+                                    : Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const _MiniCandleIcon(),
+                                          const SizedBox(width: 10),
+                                          Text(lang.t('candle_light')),
+                                        ],
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Only show the error when there's actual input (e.g. too long).
+                        // Hiding the "required" hint on pristine empty field removes the
+                        // third duplicate line under the disabled button.
+                        if (messageErrorKey != null &&
+                            value.text.trim().isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            lang.t(messageErrorKey),
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 12,
+                              color: AppColors.warmDark,
+                              height: 1.4,
+                              shadows: [
+                                Shadow(
+                                  color: AppColors.blushPaper.withValues(
+                                    alpha: 0.6,
+                                  ),
+                                  blurRadius: 4,
+                                ),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
                           ),
                         ],
-                      ),
-                      child: ElevatedButton(
-                        onPressed: (controller.loading || !isMessageValid)
-                            ? null
-                            : _handleLightTap,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.sage,
-                          foregroundColor: AppColors.linen,
-                          disabledBackgroundColor: AppColors.sage.withValues(
-                            alpha: 0.45,
-                          ),
-                          disabledForegroundColor: AppColors.linen.withValues(
-                            alpha: 0.85,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          elevation: 0,
-                          shadowColor: Colors.transparent,
-                          textStyle: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const _MiniCandleIcon(),
-                            const SizedBox(width: 10),
-                            Text(lang.t('candle_light')),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // Only show the error when there's actual input (e.g. too long).
-                // Hiding the "required" hint on pristine empty field removes the
-                // third duplicate line under the disabled button.
-                if (messageErrorKey != null &&
-                    _messageController.text.trim().isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    lang.t(messageErrorKey),
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12,
-                      color: AppColors.warmDark,
-                      height: 1.4,
-                      shadows: [
-                        Shadow(
-                          color: AppColors.blushPaper.withValues(alpha: 0.6),
-                          blurRadius: 4,
-                        ),
                       ],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -458,7 +488,7 @@ class _CandleSectionState extends State<CandleSection> {
               padding: const EdgeInsets.only(top: 20),
               child: KeyedSubtree(
                 key: widget.privateMessageKey,
-                child: const _ThankYouCard(),
+                child: _ThankYouCard(saving: _savingRemote),
               ),
             ),
           ),
@@ -470,7 +500,8 @@ class _CandleSectionState extends State<CandleSection> {
 /// Simple, warm thank-you card displayed after the visitor lights a candle
 /// and submits their Pakikiramay message. Does not fetch any remote data.
 class _ThankYouCard extends StatelessWidget {
-  const _ThankYouCard();
+  final bool saving;
+  const _ThankYouCard({this.saving = false});
 
   @override
   Widget build(BuildContext context) {
@@ -489,11 +520,22 @@ class _ThankYouCard extends StatelessWidget {
               color: AppColors.sage.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.favorite_rounded,
-              size: 24,
-              color: AppColors.sage,
-            ),
+            child: saving
+                ? const Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: AppColors.sage,
+                      ),
+                    ),
+                  )
+                : const Icon(
+                    Icons.favorite_rounded,
+                    size: 24,
+                    color: AppColors.sage,
+                  ),
           ),
           const SizedBox(height: 14),
           Text(
@@ -661,11 +703,15 @@ class _MiniCandleIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(size: const Size(15, 22), painter: _MiniCandlePainter());
+    return const CustomPaint(
+      size: Size(15, 22),
+      painter: _MiniCandlePainter(),
+    );
   }
 }
 
 class _MiniCandlePainter extends CustomPainter {
+  const _MiniCandlePainter();
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;

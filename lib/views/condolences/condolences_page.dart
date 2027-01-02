@@ -235,7 +235,9 @@ class _CondolencesPageState extends State<CondolencesPage> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final locked = context.watch<GuideController?>()?.inputLocked ?? false;
+    final locked = context.select<GuideController?, bool>(
+      (g) => g?.inputLocked ?? false,
+    );
     final isDesktop = Responsive.isDesktop(context);
     final hPad = Responsive.horizontalPadding(context);
 

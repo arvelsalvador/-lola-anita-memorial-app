@@ -62,13 +62,22 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // Composition root: every feature controller is created here (and only
-  // here) and injected into the views below, so views never own or mutate
-  // application state themselves.
+  // Composition root: HomeController is needed immediately for the initial
+  // tab, while secondary tab controllers are created lazily on first visit
+  // (Provider equivalent of lazy binding) so unused tabs allocate nothing.
   final HomeController _controller = HomeController();
-  final GalleryController _galleryController = GalleryController();
-  final WordsController _wordsController = WordsController();
-  final CondolencesController _condolencesController = CondolencesController();
+  GalleryController? _galleryController;
+  WordsController? _wordsController;
+  CondolencesController? _condolencesController;
+
+  GalleryController _ensureGalleryController() =>
+      _galleryController ??= GalleryController();
+
+  WordsController _ensureWordsController() =>
+      _wordsController ??= WordsController();
+
+  CondolencesController _ensureCondolencesController() =>
+      _condolencesController ??= CondolencesController();
 
   // Deep-link gate guard: on the web a link/bookmark/refresh containing
   // #/home lands directly on this route and never passes the splash
@@ -153,9 +162,9 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _controller.removeListener(_onTabChanged);
     _controller.dispose();
-    _galleryController.dispose();
-    _wordsController.dispose();
-    _condolencesController.dispose();
+    _galleryController?.dispose();
+    _wordsController?.dispose();
+    _condolencesController?.dispose();
     super.dispose();
   }
 
@@ -170,9 +179,9 @@ class _HomePageState extends State<HomePage> {
       selectedTab: _controller.selectedTab,
       onTabChanged: _controller.selectTab,
       homeController: _controller,
-      galleryController: _galleryController,
-      wordsController: _wordsController,
-      condolencesController: _condolencesController,
+      galleryControllerBuilder: _ensureGalleryController,
+      wordsControllerBuilder: _ensureWordsController,
+      condolencesControllerBuilder: _ensureCondolencesController,
     );
   }
 }
@@ -181,19 +190,36 @@ class HomeShell extends StatefulWidget {
   final int selectedTab;
   final ValueChanged<int> onTabChanged;
   final HomeController homeController;
-  final GalleryController galleryController;
-  final WordsController wordsController;
-  final CondolencesController condolencesController;
+  final GalleryController? galleryController;
+  final WordsController? wordsController;
+  final CondolencesController? condolencesController;
+  final GalleryController Function()? galleryControllerBuilder;
+  final WordsController Function()? wordsControllerBuilder;
+  final CondolencesController Function()? condolencesControllerBuilder;
 
   const HomeShell({
     super.key,
     required this.selectedTab,
     required this.onTabChanged,
     required this.homeController,
-    required this.galleryController,
-    required this.wordsController,
-    required this.condolencesController,
-  });
+    this.galleryController,
+    this.wordsController,
+    this.condolencesController,
+    this.galleryControllerBuilder,
+    this.wordsControllerBuilder,
+    this.condolencesControllerBuilder,
+  }) : assert(
+         galleryController != null || galleryControllerBuilder != null,
+         'Provide galleryController or galleryControllerBuilder',
+       ),
+       assert(
+         wordsController != null || wordsControllerBuilder != null,
+         'Provide wordsController or wordsControllerBuilder',
+       ),
+       assert(
+         condolencesController != null || condolencesControllerBuilder != null,
+         'Provide condolencesController or condolencesControllerBuilder',
+       );
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -214,21 +240,10 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   // Lets fixed chrome temporarily skip backdrop blur while a page scrolls.
   final ValueNotifier<bool> _isScrolling = ValueNotifier<bool>(false);
 
-  // Bumped by the top-bar `?` on the Gallery tab. The grid owns the guide's
-  // measured rects, so it opens the tour itself rather than the shell.
-  final ValueNotifier<int> _galleryGuideRequest = ValueNotifier<int>(0);
-
-  // Bumped by the top-bar `?` on the Family tab. The page owns its card
-  // rect, so (like the Gallery) it opens the guide itself.
-  final ValueNotifier<int> _familyGuideRequest = ValueNotifier<int>(0);
-
-  // Bumped by the top-bar `?` on the Words (Mga Salita) tab.
-  final ValueNotifier<int> _wordsGuideRequest = ValueNotifier<int>(0);
-
-  // Bumped by the top-bar `?` on the Condolences (Pakikiramay) tab.
-  final ValueNotifier<int> _condolencesGuideRequest = ValueNotifier<int>(0);
-
-  late final List<ScrollController> _controllers;
+  // Lazily created per-tab guide request notifiers and scroll controllers so
+  // unvisited tabs allocate nothing on startup.
+  final List<ValueNotifier<int>?> _tabGuideRequests = List.filled(5, null);
+  final List<ScrollController?> _controllers = List.filled(5, null);
   late final Set<int> _visitedTabs = {widget.selectedTab};
   GuideController? _guideController;
 
@@ -242,6 +257,18 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
     _tabEntranceControllers[index] = ctrl;
     return ctrl;
   }
+
+  ScrollController _ensureScrollController(int index) {
+    final existing = _controllers[index];
+    if (existing != null) return existing;
+    final ctrl = ScrollController();
+    _controllers[index] = ctrl;
+    _guideController?.registerScrollController(_tabIdFor(index), ctrl);
+    return ctrl;
+  }
+
+  ValueNotifier<int> _ensureGuideRequest(int index) =>
+      _tabGuideRequests[index] ??= ValueNotifier<int>(0);
 
   void _selectTabFromKeyboard(int index) {
     widget.onTabChanged(index);
@@ -259,59 +286,64 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
       duration: _entranceDuration,
     )..forward();
     _ensureTabEntrance(widget.selectedTab).forward();
-    _controllers = List.generate(5, (_) => ScrollController());
+    _ensureScrollController(widget.selectedTab);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final guideController = context.read<GuideController>();
       _guideController = guideController;
       guideController.onStartGuide = _openTourForTabId;
-      // The guide finishes through one shared path. Register each tab's main
-      // vertical controller so that path can return the page to the top.
-      guideController
-        ..registerScrollController('home', _controllers[0])
-        ..registerScrollController('gallery', _controllers[1])
-        ..registerScrollController('family', _controllers[2])
-        ..registerScrollController('tribute', _controllers[3])
-        ..registerScrollController('favorites', _controllers[4]);
-      guideController.setCurrentTab('home');
-      guideController.maybeAutoStart('home');
+      // Register any scroll controllers already created (e.g. initial tab);
+      // remaining tabs register lazily when first visited.
+      for (var i = 0; i < _controllers.length; i++) {
+        final ctrl = _controllers[i];
+        if (ctrl != null) {
+          guideController.registerScrollController(_tabIdFor(i), ctrl);
+        }
+      }
+      guideController.setCurrentTab(_tabIdFor(widget.selectedTab));
+      guideController.maybeAutoStart(_tabIdFor(widget.selectedTab));
     });
   }
 
   Widget _buildTabBody(int index) {
     final entrance = _ensureTabEntrance(index);
+    final scrollController = _ensureScrollController(index);
     return switch (index) {
       0 => StoryPage(
-        controller: _controllers[0],
+        controller: scrollController,
         onOpenGallery: () => _selectTabInteractive(1),
         homeController: widget.homeController,
         entrance: entrance,
       ),
       1 => GalleryPage(
-        controller: _controllers[1],
+        controller: scrollController,
         activeTab: _activeTab,
-        guideRequests: _galleryGuideRequest,
-        galleryController: widget.galleryController,
+        guideRequests: _ensureGuideRequest(1),
+        galleryController:
+            widget.galleryController ?? widget.galleryControllerBuilder!(),
         entrance: entrance,
       ),
       2 => FamilyPage(
-        controller: _controllers[2],
+        controller: scrollController,
         activeTab: _activeTab,
-        guideRequests: _familyGuideRequest,
+        guideRequests: _ensureGuideRequest(2),
         entrance: entrance,
       ),
       3 => WordsPage(
-        controller: _controllers[3],
+        controller: scrollController,
         activeTab: _activeTab,
-        guideRequests: _wordsGuideRequest,
-        wordsController: widget.wordsController,
+        guideRequests: _ensureGuideRequest(3),
+        wordsController:
+            widget.wordsController ?? widget.wordsControllerBuilder!(),
         entrance: entrance,
       ),
       _ => CondolencesPage(
-        controller: _controllers[4],
+        controller: scrollController,
         activeTab: _activeTab,
-        guideRequests: _condolencesGuideRequest,
-        condolencesController: widget.condolencesController,
+        guideRequests: _ensureGuideRequest(4),
+        condolencesController:
+            widget.condolencesController ??
+            widget.condolencesControllerBuilder!(),
         entrance: entrance,
       ),
     };
@@ -334,13 +366,13 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
     if (!mounted) return;
     switch (tabId) {
       case 'gallery':
-        _galleryGuideRequest.value++;
+        _ensureGuideRequest(1).value++;
       case 'family':
-        _familyGuideRequest.value++;
+        _ensureGuideRequest(2).value++;
       case 'tribute':
-        _wordsGuideRequest.value++;
+        _ensureGuideRequest(3).value++;
       case 'favorites':
-        _condolencesGuideRequest.value++;
+        _ensureGuideRequest(4).value++;
       case 'home':
       default:
         Navigator.of(
@@ -363,21 +395,16 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
     }
     _activeTab.dispose();
     _isScrolling.dispose();
-    _galleryGuideRequest.dispose();
-    _familyGuideRequest.dispose();
-    _wordsGuideRequest.dispose();
-    _condolencesGuideRequest.dispose();
-    final guideController = _guideController;
-    if (guideController != null) {
-      guideController
-        ..unregisterScrollController('home', _controllers[0])
-        ..unregisterScrollController('gallery', _controllers[1])
-        ..unregisterScrollController('family', _controllers[2])
-        ..unregisterScrollController('tribute', _controllers[3])
-        ..unregisterScrollController('favorites', _controllers[4]);
+    for (final req in _tabGuideRequests) {
+      req?.dispose();
     }
-    for (final controller in _controllers) {
-      controller.dispose();
+    final guideController = _guideController;
+    for (var i = 0; i < _controllers.length; i++) {
+      final controller = _controllers[i];
+      if (controller != null) {
+        guideController?.unregisterScrollController(_tabIdFor(i), controller);
+        controller.dispose();
+      }
     }
     super.dispose();
   }
@@ -409,7 +436,9 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     _visitedTabs.add(widget.selectedTab);
     final isDesktop = Responsive.isDesktop(context);
-    final locked = context.watch<GuideController?>()?.inputLocked ?? false;
+    final locked = context.select<GuideController?, bool>(
+      (g) => g?.inputLocked ?? false,
+    );
 
     final topBar = PageEntranceBeat(
       animation: _chromeEntranceController,
@@ -486,7 +515,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
                                 visitedTabs: _visitedTabs,
                                 onTabHidden: (i) {
                                   final c = _controllers[i];
-                                  if (c.hasClients && c.offset != 0) {
+                                  if (c != null && c.hasClients && c.offset != 0) {
                                     c.jumpTo(0);
                                   }
                                 },
@@ -625,7 +654,7 @@ class _TopBarState extends State<_TopBar> {
       // Prefs unreadable — stay brand-only. Never blocks the bar.
       first = '';
     }
-    if (!mounted) return;
+    if (!mounted || first == _firstName) return;
     setState(() => _firstName = first);
   }
 

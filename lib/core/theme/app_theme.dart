@@ -39,7 +39,7 @@ class AppTheme {
     inversePrimary: AppColors.paleGold,
   );
 
-  static ThemeData get light => ThemeData(
+  static final ThemeData light = ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
     scaffoldBackgroundColor: AppColors.cream,

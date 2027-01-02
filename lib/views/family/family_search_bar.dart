@@ -13,10 +13,13 @@ class FamilySearchBar extends StatefulWidget {
 }
 
 class _FamilySearchBarState extends State<FamilySearchBar> {
+  static const int _pageSize = 15;
+
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focus = FocusNode();
   Timer? _debounce;
   String _query = '';
+  int _visibleCount = _pageSize;
 
   /// Cached flat roster of every searchable person (root + groups + spouses).
   late final List<FamilyMember> _people = _buildAllPeople(
@@ -45,12 +48,20 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
   void _onSearchChanged(String value) {
     _debounce?.cancel();
     if (value.isEmpty) {
-      if (_query.isNotEmpty) setState(() => _query = '');
+      if (_query.isNotEmpty || _visibleCount != _pageSize) {
+        setState(() {
+          _query = '';
+          _visibleCount = _pageSize;
+        });
+      }
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 150), () {
       if (!mounted || _query == value) return;
-      setState(() => _query = value);
+      setState(() {
+        _query = value;
+        _visibleCount = _pageSize;
+      });
     });
   }
 
@@ -159,7 +170,10 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                     _debounce?.cancel();
                     _controller.clear();
                     _focus.unfocus();
-                    setState(() => _query = '');
+                    setState(() {
+                      _query = '';
+                      _visibleCount = _pageSize;
+                    });
                   },
                   icon: const Icon(
                     Icons.close_rounded,
@@ -199,32 +213,53 @@ class _FamilySearchBarState extends State<FamilySearchBar> {
                   )
                 : ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 220),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                lang.t('family_search_results', {
-                                  'count': '${results.length}',
-                                }),
-                                style: const TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.6,
-                                  color: AppColors.warmMid,
-                                ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              lang.t('family_search_results', {
+                                'count': '${results.length}',
+                              }),
+                              style: const TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.6,
+                                color: AppColors.warmMid,
                               ),
                             ),
                           ),
-                          for (final member in results)
-                            _SearchResultTile(member: member),
-                        ],
-                      ),
+                        ),
+                        Flexible(
+                          child: NotificationListener<ScrollUpdateNotification>(
+                            onNotification: (notification) {
+                              if (notification.metrics.extentAfter < 160 &&
+                                  _visibleCount < results.length) {
+                                setState(() {
+                                  _visibleCount = math.min(
+                                    _visibleCount + _pageSize,
+                                    results.length,
+                                  );
+                                });
+                              }
+                              return false;
+                            },
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: math.min(
+                                _visibleCount,
+                                results.length,
+                              ),
+                              itemBuilder: (context, index) =>
+                                  _SearchResultTile(member: results[index]),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
           ),
@@ -276,8 +311,11 @@ class _SearchResultTile extends StatelessWidget {
                   : ClipOval(
                       child: Image.asset(
                         member.photoPath!,
+                        width: 38,
+                        height: 38,
                         fit: BoxFit.cover,
-                        filterQuality: FilterQuality.high,
+                        gaplessPlayback: true,
+                        filterQuality: FilterQuality.medium,
                         cacheWidth: ImageDecode.width(38, context),
                         errorBuilder: (_, _, _) => Center(
                           child: Text(

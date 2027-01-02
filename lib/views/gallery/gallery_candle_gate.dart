@@ -347,11 +347,13 @@ class _CandleGateState extends State<CandleGate> with TickerProviderStateMixin {
             right: 0,
             bottom: 0,
             height: 118,
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _SymmetricalLiliesClusterPainter(
-                  lilyRadius: 27,
-                  spreadFactor: 0.34,
+            child: RepaintBoundary(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _SymmetricalLiliesClusterPainter(
+                    lilyRadius: 27,
+                    spreadFactor: 0.34,
+                  ),
                 ),
               ),
             ),

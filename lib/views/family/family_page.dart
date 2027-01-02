@@ -394,10 +394,11 @@ class _FamilyPageState extends State<FamilyPage> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final guide = context.watch<GuideController?>();
-    final locked = guide?.inputLocked ?? false;
-    final suppressIdleHint =
-        locked || _guideOpen || (guide?.isGuideOpen ?? false);
+    final (locked, guideOpen) =
+        context.select<GuideController?, (bool, bool)>(
+          (g) => (g?.inputLocked ?? false, g?.isGuideOpen ?? false),
+        );
+    final suppressIdleHint = locked || _guideOpen || guideOpen;
     final isDesktop = Responsive.isDesktop(context);
     final hPad = Responsive.horizontalPadding(context);
 

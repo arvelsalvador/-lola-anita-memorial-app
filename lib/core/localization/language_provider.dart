@@ -23,14 +23,44 @@ class LanguageProvider extends ChangeNotifier {
   /// no longer resets to Tagalog.
   static const String savedLanguageKey = 'visitor_lang';
 
-  AppLanguage _language = AppLanguage.tagalog;
+  AppLanguage _language;
 
-  LanguageProvider() {
-    // Fire-and-forget restore: the constructor can't await, so the
-    // saved choice applies a moment after startup and notifies
-    // listeners (missing key = keep the Tagalog default).
-    _restoreSavedLanguage();
+  LanguageProvider({
+    AppLanguage initialLanguage = AppLanguage.tagalog,
+    bool restoreSaved = true,
+  }) : _language = initialLanguage {
+    if (restoreSaved) {
+      // Fire-and-forget restore when constructed directly (e.g. in tests):
+      // missing key keeps the default.
+      _restoreSavedLanguage();
+    }
   }
+
+  /// Factory that loads the persisted language from SharedPreferences before
+  /// [runApp] so the first frame renders in the visitor's saved language with
+  /// no post-boot rebuild flash.
+  static Future<LanguageProvider> create() async {
+    try {
+      final prefs = await SharedPreferences.getInstance().timeout(
+        AppTimeouts.local,
+      );
+      final restored = _parseLanguage(prefs.getString(savedLanguageKey));
+      return LanguageProvider(
+        initialLanguage: restored ?? AppLanguage.tagalog,
+        restoreSaved: false,
+      );
+    } catch (e) {
+      debugPrint('LanguageProvider.create() failed: $e');
+      return LanguageProvider(restoreSaved: false);
+    }
+  }
+
+  static AppLanguage? _parseLanguage(String? code) => switch (code) {
+        'en' => AppLanguage.english,
+        'tl' => AppLanguage.tagalog,
+        'bi' => AppLanguage.bicol,
+        _ => null,
+      };
 
   /// Reads [savedLanguageKey] and applies it. Missing or unrecognized
   /// value = keep the current default; a read failure never throws.
@@ -39,12 +69,7 @@ class LanguageProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance().timeout(
         AppTimeouts.local,
       );
-      final restored = switch (prefs.getString(savedLanguageKey)) {
-        'en' => AppLanguage.english,
-        'tl' => AppLanguage.tagalog,
-        'bi' => AppLanguage.bicol,
-        _ => null,
-      };
+      final restored = _parseLanguage(prefs.getString(savedLanguageKey));
       if (restored == null || restored == _language) return;
       _language = restored;
       notifyListeners();

@@ -9,9 +9,13 @@ import 'package:nanay_anita/models/gallery_model.dart';
 /// owns loaded items + unlock consent state.
 class GalleryController extends ChangeNotifier {
   List<GalleryImageItem>? _images;
+  bool _loading = false;
 
   /// Null until the asset manifest has been read.
   List<GalleryImageItem>? get images => _images;
+
+  /// True while the gallery manifest is being read and classified.
+  bool get loading => _loading;
 
   /// Photo paths the visitor has consented to see (the "Last Day"
   /// remembrances stay blurred until tapped). Single source of truth for
@@ -33,15 +37,18 @@ class GalleryController extends ChangeNotifier {
   }
 
   Future<void> load() async {
+    if (_loading) return;
+    _loading = true;
+    notifyListeners();
     try {
-      final imagePaths = await GalleryRepository.loadImagePaths().timeout(
+      _images = await GalleryRepository.loadItems().timeout(
         AppTimeouts.manifest,
       );
-      _images = GalleryRepository.toItems(imagePaths);
-      notifyListeners();
     } catch (e) {
       debugPrint('[Gallery] load failed, showing empty: $e');
       _images = [];
+    } finally {
+      _loading = false;
       notifyListeners();
     }
   }

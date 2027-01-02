@@ -205,7 +205,9 @@ class _WordsPageState extends State<WordsPage> {
   Widget build(BuildContext context) {
     const data = WordsController.data;
     final lang = context.watch<LanguageProvider>();
-    final locked = context.watch<GuideController?>()?.inputLocked ?? false;
+    final locked = context.select<GuideController?, bool>(
+      (g) => g?.inputLocked ?? false,
+    );
 
     final quotes = _filter == null
         ? data.familyQuotes

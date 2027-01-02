@@ -426,21 +426,27 @@ class AppBrandBar extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(surfaceRadius),
                     child: RepaintBoundary(
-                      child: DecoratedBox(
-                        decoration: AppDecorations.frostedChrome(
-                          radius: surfaceRadius,
-                          highContrast: highContrast,
-                          boxShadow: const [],
-                        ),
-                        child: highContrast || isScrolling
-                            ? paddedRow
-                            : BackdropFilter(
-                                filter: ImageFilter.blur(
-                                  sigmaX: 14,
-                                  sigmaY: 14,
-                                ),
-                                child: paddedRow,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (!highContrast && !isScrolling)
+                            BackdropFilter(
+                              filter: ImageFilter.blur(
+                                sigmaX: 14,
+                                sigmaY: 14,
                               ),
+                              child: const SizedBox.expand(),
+                            ),
+                          DecoratedBox(
+                            key: const ValueKey('brand-bar-foreground'),
+                            decoration: AppDecorations.frostedChrome(
+                              radius: surfaceRadius,
+                              highContrast: highContrast,
+                              boxShadow: const [],
+                            ),
+                            child: paddedRow,
+                          ),
+                        ],
                       ),
                     ),
                   ),

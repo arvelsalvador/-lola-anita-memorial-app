@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:nanay_anita/core/constants/app_timeouts.dart';
 import 'package:nanay_anita/core/utils/gallery_assets.dart';
+import 'package:nanay_anita/core/utils/isolate_runner.dart';
 import 'package:nanay_anita/models/gallery_model.dart';
 
 /// Data-layer mapping for gallery assets.
@@ -63,11 +64,24 @@ class GalleryRepository {
 
   static Future<List<String>> loadImagePaths() => loadGalleryPhotoPaths();
 
-  static Future<List<String>> _listAudioAssets() async {
-    final assetManifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+  /// Loads gallery photo paths from the asset manifest and filters, sorts,
+  /// and classifies them into [GalleryImageItem]s inside a background isolate
+  /// (`Isolate.run` on native) in a single hop.
+  static Future<List<GalleryImageItem>> loadItems() async {
+    final assetManifest = await AssetManifest.loadFromAssetBundle(rootBundle)
+        .timeout(AppTimeouts.manifest);
+    final allAssets = assetManifest.listAssets();
+    return runInIsolate(() => _buildGalleryItems(allAssets));
+  }
+
+  static List<GalleryImageItem> _buildGalleryItems(List<String> allAssets) {
+    final imagePaths = filterAndSortGalleryPhotoPaths(allAssets);
+    return toItems(imagePaths);
+  }
+
+  static List<String> _extractAudioAssets(List<String> allAssets) {
     final audioFiles =
-        assetManifest
-            .listAssets()
+        allAssets
             .where(
               (key) =>
                   key.startsWith('assets/audio/') &&
@@ -78,6 +92,27 @@ class GalleryRepository {
             .toList()
           ..sort();
     return audioFiles;
+  }
+
+  static Future<List<String>>? _audioAssetsFuture;
+
+  static Future<List<String>> _listAudioAssets() {
+    final cached = _audioAssetsFuture;
+    if (cached != null) return cached;
+
+    final future = () async {
+      final assetManifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final allAssets = assetManifest.listAssets();
+      return runInIsolate(() => _extractAudioAssets(allAssets));
+    }();
+    _audioAssetsFuture = future;
+    future.catchError((_) {
+      if (identical(_audioAssetsFuture, future)) {
+        _audioAssetsFuture = null;
+      }
+      return <String>[];
+    });
+    return future;
   }
 
   /// Default slideshow track: "Kiss the Rain — Yiruma", the canonical

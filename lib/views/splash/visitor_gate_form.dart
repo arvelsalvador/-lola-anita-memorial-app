@@ -38,15 +38,12 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
   final _addressController = TextEditingController();
   final _nameFocus = FocusNode();
   final _addressFocus = FocusNode();
+  late final Listenable _fieldsListenable = Listenable.merge([
+    _nameController,
+    _addressController,
+  ]);
   bool _sending = false;
   bool _submitted = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController.addListener(_refresh);
-    _addressController.addListener(_refresh);
-  }
 
   @override
   void dispose() {
@@ -55,10 +52,6 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
     _nameFocus.dispose();
     _addressFocus.dispose();
     super.dispose();
-  }
-
-  void _refresh() {
-    if (mounted) setState(() {});
   }
 
   /// Returns the error key to display, or null when the field is still
@@ -101,13 +94,6 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final nameErrorKey = validateCandleName(_nameController.text);
-    final addressErrorKey = VisitorRepository.validateAddress(
-      _addressController.text,
-    );
-    final hasText = _nameController.text.trim().isNotEmpty &&
-        _addressController.text.trim().isNotEmpty;
-    final isValid = hasText && nameErrorKey == null && addressErrorKey == null;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
@@ -142,94 +128,134 @@ class _VisitorGateFormState extends State<VisitorGateForm> {
             ),
           ),
           const SizedBox(height: 20),
-          _GateField(
-            controller: _nameController,
-            focusNode: _nameFocus,
-            label: lang.t('visitor_name_label'),
-            hint: lang.t('visitor_name_hint'),
-            prefixIcon: Icons.person_outline,
-            error: switch (_shownKey(_nameController.text, nameErrorKey)) {
-              null => null,
-              final key => lang.t(key),
-            },
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            onSubmitted: (_) => _addressFocus.requestFocus(),
-          ),
-          const SizedBox(height: 14),
-          _GateField(
-            controller: _addressController,
-            focusNode: _addressFocus,
-            label: lang.t('visitor_address_label'),
-            hint: lang.t('visitor_address_hint'),
-            prefixIcon: Icons.location_on_outlined,
-            error: switch (_shownKey(
-              _addressController.text,
-              addressErrorKey,
-            )) {
-              null => null,
-              final key => lang.t(key),
-            },
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-          ),
-          if (!isValid &&
-              (_submitted ||
-                  _nameController.text.trim().isNotEmpty ||
-                  _addressController.text.trim().isNotEmpty)) ...[
-            const SizedBox(height: 8),
-            Text(
-              lang.t('visitor_required'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 12,
-                color: AppColors.warmDark,
-                height: 1.5,
-              ),
-            ),
-          ],
-          const SizedBox(height: 18),
-          PressableScale(
-            enabled: isValid && !_sending,
-            child: SizedBox(
-              height: 52,
-              child: ElevatedButton(
-              onPressed: (isValid && !_sending) ? _submit : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.sage,
-                foregroundColor: AppColors.linen,
-                disabledBackgroundColor: AppColors.sage.withValues(alpha: 0.4),
-                disabledForegroundColor: AppColors.linen.withValues(
-                  alpha: 0.85,
-                ),
-                elevation: 0,
-                shadowColor: Colors.transparent,
-                shape: const StadiumBorder(),
-                textStyle: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              child: _sending
-                  ? Text(lang.t('visitor_sending'))
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(lang.t('visitor_enter')),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 18,
-                          color: AppColors.linen,
-                        ),
-                      ],
+          ListenableBuilder(
+            listenable: _fieldsListenable,
+            builder: (context, _) {
+              final nameErrorKey = validateCandleName(_nameController.text);
+              final addressErrorKey = VisitorRepository.validateAddress(
+                _addressController.text,
+              );
+              final hasText =
+                  _nameController.text.trim().isNotEmpty &&
+                  _addressController.text.trim().isNotEmpty;
+              final isValid =
+                  hasText && nameErrorKey == null && addressErrorKey == null;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _GateField(
+                    controller: _nameController,
+                    focusNode: _nameFocus,
+                    label: lang.t('visitor_name_label'),
+                    hint: lang.t('visitor_name_hint'),
+                    prefixIcon: Icons.person_outline,
+                    error: switch (_shownKey(
+                      _nameController.text,
+                      nameErrorKey,
+                    )) {
+                      null => null,
+                      final key => lang.t(key),
+                    },
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    onSubmitted: (_) => _addressFocus.requestFocus(),
+                  ),
+                  const SizedBox(height: 14),
+                  _GateField(
+                    controller: _addressController,
+                    focusNode: _addressFocus,
+                    label: lang.t('visitor_address_label'),
+                    hint: lang.t('visitor_address_hint'),
+                    prefixIcon: Icons.location_on_outlined,
+                    error: switch (_shownKey(
+                      _addressController.text,
+                      addressErrorKey,
+                    )) {
+                      null => null,
+                      final key => lang.t(key),
+                    },
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _submit(),
+                  ),
+                  if (!isValid &&
+                      (_submitted ||
+                          _nameController.text.trim().isNotEmpty ||
+                          _addressController.text.trim().isNotEmpty)) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      lang.t('visitor_required'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        color: AppColors.warmDark,
+                        height: 1.5,
+                      ),
                     ),
-            ),
-            ),
+                  ],
+                  const SizedBox(height: 18),
+                  PressableScale(
+                    enabled: isValid && !_sending,
+                    child: SizedBox(
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: (isValid && !_sending) ? _submit : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.sage,
+                          foregroundColor: AppColors.linen,
+                          disabledBackgroundColor: AppColors.sage.withValues(
+                            alpha: 0.4,
+                          ),
+                          disabledForegroundColor: AppColors.linen.withValues(
+                            alpha: 0.85,
+                          ),
+                          elevation: 0,
+                          shadowColor: Colors.transparent,
+                          shape: const StadiumBorder(),
+                          textStyle: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        child: _sending
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.linen,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text(lang.t('visitor_sending')),
+                                ],
+                              )
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(lang.t('visitor_enter')),
+                                  const SizedBox(width: 8),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 18,
+                                    color: AppColors.linen,
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 14),
           _PrivacyNote(

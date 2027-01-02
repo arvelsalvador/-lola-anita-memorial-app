@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -32,6 +33,7 @@ class _SplashPageState extends State<SplashPage> {
   static const _autoAdvanceDelay = Duration(seconds: 3);
 
   bool _navigated = false;
+  Timer? _advanceTimer;
 
   /// Visitor gate state: required name + address, asked once per device.
   /// Returning visitors (saved locally) skip the form entirely.
@@ -42,28 +44,51 @@ class _SplashPageState extends State<SplashPage> {
   void initState() {
     super.initState();
     _autoAdvance();
-
-    // Warm the homepage hero portrait while the visitor is still on the
-    // splash. EntryPage warms the single illustration used by its dialog.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      precacheHomeHeroArt(context);
-    });
   }
 
-  /// Waits for both the [_autoAdvanceDelay] and the remember-me check, then
-  /// leaves the splash automatically.
+  @override
+  void dispose() {
+    _advanceTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Checks whether this device is a returning visitor. Returning visitors
+  /// skip the 3-second splash delay and enter Home as soon as the first frame
+  /// and hero portrait warmup complete; first-time visitors keep the full
+  /// splash before the visitor form.
   Future<void> _autoAdvance() async {
-    await Future.wait([
-      Future<void>.delayed(_autoAdvanceDelay),
-      _checkVisitor(),
-    ]);
-    _proceed();
+    final startedAt = DateTime.now();
+    final visitorCheck = _checkVisitor();
+
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    // Warm the homepage hero portrait while resolving the visitor check.
+    // EntryPage warms the single illustration used by its dialog.
+    final heroWarmup = precacheHomeHeroArt(context);
+
+    final hasVisitor = await visitorCheck;
+    if (!mounted) return;
+
+    final hasEntered =
+        context.read<GuideController>().hasEnteredInfo || hasVisitor;
+    if (hasEntered) {
+      await heroWarmup;
+      _proceed();
+      return;
+    }
+
+    final elapsed = DateTime.now().difference(startedAt);
+    final remaining = _autoAdvanceDelay - elapsed;
+    if (remaining <= Duration.zero) {
+      _proceed();
+      return;
+    }
+    _advanceTimer = Timer(remaining, _proceed);
   }
 
   /// Remember-me: returning devices go straight to home; new visitors get
   /// the form.
-  Future<void> _checkVisitor() async {
+  Future<bool> _checkVisitor() async {
     bool hasVisitor = false;
     try {
       hasVisitor = await _visitorRepo.hasVisitor().timeout(
@@ -74,11 +99,10 @@ class _SplashPageState extends State<SplashPage> {
       // via the form. Never blocks.
       hasVisitor = false;
     }
-    if (!mounted) return;
-    setState(() {
-      _hasVisitor = hasVisitor;
-    });
+    if (!mounted) return false;
+    _hasVisitor = hasVisitor;
     debugPrint('SplashGate: hasVisitor=$hasVisitor');
+    return hasVisitor;
   }
 
   /// Leaves the splash: remembered devices enter straight away; everyone
