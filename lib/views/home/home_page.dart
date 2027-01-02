@@ -241,19 +241,37 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   final ValueNotifier<bool> _isScrolling = ValueNotifier<bool>(false);
 
   // Lazily created per-tab guide request notifiers and scroll controllers so
-  // unvisited tabs allocate nothing on startup.
+  // unvisited tabs allocate nothing before they mount.
   final List<ValueNotifier<int>?> _tabGuideRequests = List.filled(5, null);
   final List<ScrollController?> _controllers = List.filled(5, null);
+
+  /// Tabs currently mounted in [_AnimatedTabStack] (active tab plus tabs
+  /// preloaded offstage in the background so switching to them is instant).
+  late final Set<int> _mountedTabs = {widget.selectedTab};
+
+  /// Tabs the visitor has actually clicked/visited. Each tab plays its
+  /// choreographed entrance animation only on its first visit.
   late final Set<int> _visitedTabs = {widget.selectedTab};
+
+  Timer? _preloadTimer;
+  final List<int> _preloadQueue = [];
   GuideController? _guideController;
 
-  Duration get _entranceDuration =>
-      animationsDisabled() ? AppMotion.reducedFade : AppMotion.homeEntrance;
+  Duration get _entranceDuration => animationsDisabled()
+      ? AppMotion.reducedFade
+      : const Duration(milliseconds: 850);
+
+  Duration get _tabSwitchEntranceDuration => animationsDisabled()
+      ? AppMotion.reducedFade
+      : const Duration(milliseconds: 520);
 
   AnimationController _ensureTabEntrance(int index) {
     final existing = _tabEntranceControllers[index];
     if (existing != null) return existing;
-    final ctrl = AnimationController(vsync: this, duration: _entranceDuration);
+    final ctrl = AnimationController(
+      vsync: this,
+      duration: index == 0 ? _entranceDuration : _tabSwitchEntranceDuration,
+    );
     _tabEntranceControllers[index] = ctrl;
     return ctrl;
   }
@@ -278,6 +296,41 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
     widget.onTabChanged(index);
   }
 
+  void _scheduleTabPreload() {
+    _preloadTimer?.cancel();
+    _preloadQueue
+      ..clear()
+      ..addAll([
+        for (var i = 0; i < HomeController.tabCount; i++)
+          if (!_mountedTabs.contains(i)) i,
+      ]);
+    if (_preloadQueue.isEmpty) return;
+    // Let the initial page settle its first frames, then pre-mount the
+    // remaining tabs one by one offstage so switching to them is instant.
+    _preloadTimer = Timer(
+      const Duration(milliseconds: 350),
+      _mountNextPreloadTab,
+    );
+  }
+
+  void _mountNextPreloadTab() {
+    _preloadTimer = null;
+    if (!mounted) return;
+    while (_preloadQueue.isNotEmpty) {
+      final next = _preloadQueue.removeAt(0);
+      if (!_mountedTabs.contains(next)) {
+        setState(() => _mountedTabs.add(next));
+        break;
+      }
+    }
+    if (_preloadQueue.isNotEmpty) {
+      _preloadTimer = Timer(
+        const Duration(milliseconds: 180),
+        _mountNextPreloadTab,
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -293,7 +346,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
       _guideController = guideController;
       guideController.onStartGuide = _openTourForTabId;
       // Register any scroll controllers already created (e.g. initial tab);
-      // remaining tabs register lazily when first visited.
+      // remaining tabs register lazily when mounted.
       for (var i = 0; i < _controllers.length; i++) {
         final ctrl = _controllers[i];
         if (ctrl != null) {
@@ -302,6 +355,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
       }
       guideController.setCurrentTab(_tabIdFor(widget.selectedTab));
       guideController.maybeAutoStart(_tabIdFor(widget.selectedTab));
+      _scheduleTabPreload();
     });
   }
 
@@ -389,6 +443,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _preloadTimer?.cancel();
     _chromeEntranceController.dispose();
     for (final c in _tabEntranceControllers) {
       c?.dispose();
@@ -413,15 +468,27 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   void didUpdateWidget(covariant HomeShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.selectedTab != oldWidget.selectedTab) {
-      _visitedTabs.add(widget.selectedTab);
-      _activeTab.value = widget.selectedTab;
-      _ensureTabEntrance(widget.selectedTab).forward(from: 0.0);
-      final tabId = _tabIdFor(widget.selectedTab);
-      // The new tab always starts at the very top: each tab's scroll is reset
-      // while it is hidden (see `_AnimatedTabStack.onTabHidden`), so there's
-      // no visible jump on the first frame.
+      final targetTab = widget.selectedTab;
+      _mountedTabs.add(targetTab);
+      final isFirstVisit = _visitedTabs.add(targetTab);
+      _activeTab.value = targetTab;
+      final entrance = _ensureTabEntrance(targetTab);
+      if (isFirstVisit) {
+        entrance.value = 0.0;
+      } else if (entrance.status != AnimationStatus.completed) {
+        entrance.value = 1.0;
+      }
+      final tabId = _tabIdFor(targetTab);
+      // Wait for Frame 1 to paint and upload the newly visible tab's GPU
+      // textures at alpha 1/255 before starting the clock, so Frame 1 work
+      // never causes the entrance curve to jump or flicker.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        if (isFirstVisit && widget.selectedTab == targetTab) {
+          entrance.forward(from: 0.0);
+        } else if (isFirstVisit && entrance.status != AnimationStatus.completed) {
+          entrance.value = 1.0;
+        }
         // Guide bookkeeping notifies its listeners, so it must run after the
         // build phase — notifying during this widget's update marks provider
         // dependents dirty mid-build.
@@ -434,6 +501,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    _mountedTabs.add(widget.selectedTab);
     _visitedTabs.add(widget.selectedTab);
     final isDesktop = Responsive.isDesktop(context);
     final locked = context.select<GuideController?, bool>(
@@ -512,7 +580,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
                               child: _AnimatedTabStack(
                                 selectedIndex: widget.selectedTab,
                                 tabCount: 5,
-                                visitedTabs: _visitedTabs,
+                                visitedTabs: _mountedTabs,
                                 onTabHidden: (i) {
                                   final c = _controllers[i];
                                   if (c != null && c.hasClients && c.offset != 0) {

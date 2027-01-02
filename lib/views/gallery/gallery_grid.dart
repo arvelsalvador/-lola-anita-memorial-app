@@ -406,13 +406,53 @@ class _GalleryGridViewState extends State<GalleryGridView> {
     _pillsScrollController.addListener(_updatePillsFade);
     widget.guideRequests?.addListener(_onGuideRequested);
     // Check once after the first frame, in case there are enough pills
-    // to overflow even before the user touches the row.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _updatePillsFade());
+    // to overflow even before the user touches the row. Also precache the
+    // exact top 6 shuffled photos while mounted offstage so the first-visit
+    // entrance renders every visible tile synchronously with zero pop-in.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updatePillsFade();
+      _precacheInitialShuffledTiles();
+    });
     // One fixed shuffle order per page instance: the "Lahat na Larawan"
     // grid shows the photos in a mixed-up order instead of the sorted
     // source order. Built once in initState so the grid doesn't reshuffle
     // on filter/search setStates.
     _shuffleRandom = math.Random();
+  }
+
+  Future<void> _precacheInitialShuffledTiles() async {
+    if (!mounted) return;
+    final ctx = context;
+    final screenWidth = MediaQuery.sizeOf(ctx).width;
+    final isDesktop = Responsive.isDesktop(ctx);
+    final hPad = Responsive.horizontalPadding(ctx);
+    final columns = _columnsFor(screenWidth);
+    final spacing = isDesktop ? 16.0 : 12.0;
+    final pageWidth = math.min(screenWidth, Responsive.contentMaxWidth(ctx));
+    final tileWidth =
+        (pageWidth - hPad * 2 - spacing * (columns - 1)) / columns;
+
+    final visible = _shuffledImages
+        .where((i) => i.group != GalleryGroup.remembrances)
+        .take(6)
+        .toList(growable: false);
+
+    for (var i = 0; i < visible.length; i++) {
+      if (!mounted) return;
+      final aspect = _PhotoCard._aspectRatioFor(i);
+      final tileHeight = tileWidth / aspect;
+      final decodeByHeight = tileHeight >= tileWidth;
+      try {
+        await precacheImage(
+          ResizeImage(
+            AssetImage(visible[i].path),
+            width: decodeByHeight ? null : ImageDecode.width(tileWidth, ctx),
+            height: decodeByHeight ? ImageDecode.height(tileHeight, ctx) : null,
+          ),
+          ctx,
+        );
+      } catch (_) {}
+    }
   }
 
   @override
